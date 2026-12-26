@@ -2,6 +2,13 @@
 (function(){
   "use strict";
   function out(w,txt){var o=w.querySelector(".out");if(o)o.textContent=txt;}
+  /* Repornește o animație CSS pe un element (șterge clasa, forțează reflow, o pune la loc). */
+  function replay(el,cls){
+    if(!el)return;
+    el.classList.remove(cls);
+    void el.getBoundingClientRect();
+    el.classList.add(cls);
+  }
   function init(){
     document.querySelectorAll("[data-widget]").forEach(function(w){
       var kind=w.getAttribute("data-widget");
@@ -10,7 +17,7 @@
           +'<p class="out" aria-live="polite"></p>';
         var f=function(){var v=parseInt(w.querySelector("#cv-dec").value||"0",10);
           out(w,"binar: "+v.toString(2)+" · hexa: "+v.toString(16).toUpperCase()+" · BCD: "+String(v).split("").map(function(d){return parseInt(d,10).toString(2).padStart(4,"0");}).join(" "));};
-        w.querySelector("#cv-dec").addEventListener("input",f); f();
+        w.querySelector("#cv-dec").addEventListener("input",function(){ f(); replay(w.querySelector(".out"),"is-carrying"); }); f();
       }
       if(kind==="truthtable"){
         var rows=[["0","0","0","0"],["0","1","1","1"],["1","0","1","1"],["1","1","0","0"]];
