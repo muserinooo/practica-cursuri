@@ -111,8 +111,8 @@
       b.textContent = (tip==='RS' ? name+'̄' : name) + ' = ' + v;
       b.onclick = function(){
         ins[name] = 1 - ins[name];
-        if (tip === 'RS') applyRS();
-        else if (tip === 'Dlatch') { if (CK === 1) { Q = ins.D; } }
+        if (tip === 'RS') { applyRS(); pushHist(); }
+        else if (tip === 'Dlatch') { if (CK === 1 && !applyAsync()) { Q = ins.D; } pushHist(); }
         renderAll();
       };
       inBtns.appendChild(b);
@@ -121,7 +121,7 @@
     document.getElementById('btnPR').textContent = 'PR = ' + PR + (PR===0 ? ' (preset activ!)' : ' (inactiv)');
   }
   function applyAsync(){
-    if (CLR === 0 && PR === 0) { document.getElementById('stareInfo').textContent = 'CLR și PR active simultan — interzis (contradicție logică).'; return false; }
+    if (CLR === 0 && PR === 0) { document.getElementById('stareInfo').textContent = 'CLR și PR active simultan — interzis (contradicție logică).'; return true; }
     if (CLR === 0) { Q = 0; return true; }
     if (PR === 0) { Q = 1; return true; }
     return false;
@@ -142,7 +142,7 @@
     CK = 1 - CK;
     if (tip === 'RS') { renderAll(); return; }
     if (tip === 'Dlatch') {
-      if (CK === 1) Q = ins.D;
+      if (CK === 1 && !applyAsync()) Q = ins.D;
     } else if (CK === 1) { // rising edge only
       if (!applyAsync()) Q = nextQ();
     }
@@ -187,9 +187,12 @@
   function renderAll(){
     renderInputs();
     var qb = document.getElementById('qBox'), qnb = document.getElementById('qnBox');
+    var qn = (tip==='RS'&&!ins.S&&!ins.R) ? 1 : 1-Q;
     qb.textContent = Q; qb.className = 'qbox ' + (Q ? 'q1' : 'q0');
-    qnb.textContent = 1 - Q; qnb.className = 'qbox ' + (Q ? 'q0' : 'q1');
-    if (tip !== 'RS' && !(CLR===0 && PR===0)) {
+    qnb.textContent = qn; qnb.className = 'qbox ' + (qn ? 'q1' : 'q0');
+    if (tip === 'RS') {
+      if (!(ins.S===0 && ins.R===0)) document.getElementById('stareInfo').textContent = 'Starea prezentă Q = ' + Q + '. Latch RS (NAND, activ pe 0): S̄ = 0 setează, R̄ = 0 resetează.';
+    } else if (!(CLR===0 && PR===0)) {
       document.getElementById('stareInfo').textContent = 'Starea prezentă Q = ' + Q + '. ' +
         (tip === 'Dlatch' ? 'Latch transparent: Q urmărește D cât timp CK = 1.' : 'La următorul front activ, Q⁺ = ' + nextQ() + ' cu intrările curente.');
     }
@@ -212,12 +215,12 @@
   document.getElementById('waveClear').onclick = function(){ hist = []; drawWave(); };
 
   var CONV = {
-    'D>T': 'T = D ⊕ Q. Verificare: dacă Q = 0, T = D și Q⁺ = D; dacă Q = 1, T = D̄ și Q⁺ = D. Deci Q⁺ = D în ambele cazuri.',
-    'D>JK': 'J = D, K = D̄. Cu J = D și K = D̄, ecuația JK dă Q⁺ = D·Q̄ + D·Q = D.',
-    'T>D': 'D = T·Q̄ + T̄·Q (adică D = T ⊕ Q). Bistabilul D copiază această combinație la front.',
-    'T>JK': 'T = J·Q̄ + K̄·Q. Înlocuit în ecuația bistabilului T, după simplificări se obține exact Q⁺ = J·Q̄ + K̄·Q.',
-    'JK>D': 'D = J·Q̄ + K̄·Q. Bistabilul D copiază direct expresia funcției JK.',
-    'JK>T': 'T = J·Q̄ + K·Q. Cu J = K = 1, T = 1 (basculare); cu J = K = 0, T = 0 (memorare).'
+    'D>T':  'D = T ⊕ Q.',
+    'D>JK': 'D = J·Q̄ + K̄·Q.',
+    'T>D':  'T = D ⊕ Q.',
+    'T>JK': 'T = J·Q̄ + K·Q.',
+    'JK>D': 'J = D, K = D̄.',
+    'JK>T': 'J = K = T.'
   };
   document.getElementById('convBtn').onclick = function(){
     var a = document.getElementById('din').value, b = document.getElementById('in').value;
