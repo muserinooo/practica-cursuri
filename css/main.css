@@ -10,6 +10,7 @@
   --c-logica:#1d5c57; --t-logica:#e3ece8;
   --c-algebra:#7a2a2f; --t-algebra:#f2e5e2;
   --c-analiza:#6e5614; --t-analiza:#eee8d5;
+  --c-informatica:#6d2a5e; --t-informatica:#f0e3ec;
   --ok:#2f6b3a; --ok-tint:#e5eddf;
   --bad:#9b2c22; --bad-tint:#f5e3de;
   --warn:#85560d; --warn-tint:#f3e9d0;
@@ -29,6 +30,7 @@
 html body[data-clasa="logica"]{--accent:var(--c-logica);--tint:var(--t-logica);--accent-ink:var(--accent);--hub-accent:var(--accent)}
 html body[data-clasa="algebra"]{--accent:var(--c-algebra);--tint:var(--t-algebra);--accent-ink:var(--accent);--hub-accent:var(--accent)}
 html body[data-clasa="analiza"]{--accent:var(--c-analiza);--tint:var(--t-analiza);--accent-ink:var(--accent);--hub-accent:var(--accent)}
+html body[data-clasa="informatica"]{--accent:var(--c-informatica);--tint:var(--t-informatica);--accent-ink:var(--accent);--hub-accent:var(--accent)}
 
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
@@ -37,6 +39,7 @@ html body[data-clasa="analiza"]{--accent:var(--c-analiza);--tint:var(--t-analiza
     --rule:#3a372f; --control:#7d7666; --on-accent:#171613;
     --c-hub:#a3bdd6; --t-hub:#222a31; --c-logica:#7fc0b6; --t-logica:#1c2b29;
     --c-algebra:#e0999b; --t-algebra:#33201f; --c-analiza:#cdb56a; --t-analiza:#2d2817;
+    --c-informatica:#c98bb8; --t-informatica:#2c1f28;
     --ok:#93c79b; --ok-tint:#1f2c20; --bad:#ee9d92; --bad-tint:#35201d; --warn:#dfb866; --warn-tint:#322815;
   }
 }
@@ -46,6 +49,7 @@ html body[data-clasa="analiza"]{--accent:var(--c-analiza);--tint:var(--t-analiza
   --rule:#3a372f; --control:#7d7666; --on-accent:#171613;
   --c-hub:#a3bdd6; --t-hub:#222a31; --c-logica:#7fc0b6; --t-logica:#1c2b29;
   --c-algebra:#e0999b; --t-algebra:#33201f; --c-analiza:#cdb56a; --t-analiza:#2d2817;
+  --c-informatica:#c98bb8; --t-informatica:#2c1f28;
   --ok:#93c79b; --ok-tint:#1f2c20; --bad:#ee9d92; --bad-tint:#35201d; --warn:#dfb866; --warn-tint:#322815;
 }
 
@@ -95,6 +99,7 @@ input.bad{border:2px solid var(--bad);background:var(--bad-tint)}
 .hub-card-clasa[href*="classes/logica/"]{--accent:var(--c-logica)!important;--tint:var(--t-logica)}
 .hub-card-clasa[href*="classes/algebra/"]{--accent:var(--c-algebra)!important;--tint:var(--t-algebra)}
 .hub-card-clasa[href*="classes/analiza/"]{--accent:var(--c-analiza)!important;--tint:var(--t-analiza)}
+.hub-card-clasa[href*="classes/informatica/"]{--accent:var(--c-informatica)!important;--tint:var(--t-informatica)}
 a.hub-card-clasa:hover .hub-card-titlu{text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:.18em}
 .hub-card-icon{font-size:0;line-height:1}
 .hub-card-icon::before{content:counter(curs,upper-roman);font:400 1.75rem/1 var(--serif);color:var(--accent)}
