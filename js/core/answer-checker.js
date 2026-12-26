@@ -17,7 +17,7 @@
   function parseNum(s){var m=String(s).replace(/\s/g,"").match(/-?\d+(?:[.,]\d+)?/);return m?parseFloat(m[0].replace(",",".")):NaN;}
   function eqSet(a,b){if(a.length!==b.length)return false;var s=a.slice().sort().join("|");return s===b.slice().sort().join("|");}
   function canon(s){
-    return String(s==null?"":s).normalize("NFKD")
+    return String(s==null?"":s).replace(/\u2260/g,"<>").normalize("NFKD")
       .replace(/[\u0304\u0305\u00af\u203e]/g,"'").replace(/[\u0300-\u036f]/g,"")
       .toLowerCase().replace(/[\u2019\u2032]/g,"'").replace(/[!~\u00ac]\s*([a-z]\d*)/g,"$1'")
       .replace(/[\s\u00b7*]/g,"").replace(/[.;,]+$/,"").replace(/^0[bx]/,"").replace(/^[fy]=/,"");
@@ -58,9 +58,11 @@
       return {corect:u===!!exp};
     }
     if(tip==="numeric"||tip==="calc"){
-      var m=String(raspunsUtilizator).match(/-?\d+([.,]\d+)?/g); if(!m||m.length!==1) return {corect:false};
-      var a=parseNum(raspunsUtilizator), b=parseNum(exp);
-      if(isNaN(a)||isNaN(b))return {corect:false};
+      var s=String(raspunsUtilizator).replace(/\u2212/g,"-").trim();
+      var m=s.match(/-?\d+([.,]\d+)?/g);
+      if(!m||m.length!==1||/^[a-z]/i.test(s)) return {corect:false};   // rejects "x5"
+      var a=parseNum(s), b=parseNum(String(exp).replace(/\u2212/g,"-"));
+      if(isNaN(a)||isNaN(b)) return {corect:false};
       return {corect:Math.abs(a-b)<=tol};
     }
     if(tip==="ordering"){

@@ -89,6 +89,8 @@
       if(scor > celMaiBunScor || (scor === celMaiBunScor && scor > 0 && lung > celMaiBunLung)){ celMaiBunScor = scor; celMaiBunLung = lung; celMaiBun = a; }
     });
     if(celMaiBun)celMaiBun.classList.add("activ");
+    var nav=container.querySelector(".chrome-nav");
+    if(celMaiBun&&nav) nav.scrollLeft=celMaiBun.offsetLeft-nav.offsetLeft-16;
     if(!clasa)return;
     var et=container.querySelector(".chrome-clasa-activa");
     if(et){

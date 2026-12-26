@@ -21,37 +21,42 @@
      vizor animația se pune pe pauză și se reia la revenire — altfel bucla
      merge la nesfârșit și în afara ecranului. */
   function stepper(fig, n, render){
-    var cur=0, timer=null, playing=false, autoStarted=false;
+    var cur=0, timer=0, due=0, playing=false, visible=false, started=false;
     var bar=ctl(fig, [[T("f.play","Redă"),"play"],[T("f.step","Pas"),"step"],[T("f.reset","De la capăt"),"reset"]]);
     var playBtn=bar.querySelector('[data-act="play"]');
     function arata(i){ cur=Math.max(0,Math.min(n,i)); render(cur); }
-    function porneste(){ if(timer) return;
-      timer=setInterval(function(){ if(cur>=n){ opreste(); } else { arata(cur+1); } }, 1000);
-      playBtn.textContent=T("f.pause","Pauză"); }
-    function opreste(){ if(timer){clearInterval(timer);timer=null;} playing=false; playBtn.textContent=T("f.play","Redă"); }
-    function pauza(){ if(timer){clearInterval(timer);timer=null; playBtn.textContent=T("f.play","Redă");} }
-    bar.addEventListener("click", function(e){
+    function plan(){
+      clearTimeout(timer);
+      if(!playing || !visible || document.hidden){ due=0; return; }
+      if(!due) due=performance.now()+1000;
+      timer=setTimeout(tick, Math.max(0, due-performance.now()));
+    }
+    function tick(){
+      if(cur>=n){ setPlay(false); return; }
+      arata(cur+1);
+      due+=1000; if(due<performance.now()) due=performance.now()+1000;
+      plan();
+    }
+    function setPlay(p){
+      playing=p; started=true; due=0;
+      if(p && cur>=n) arata(0);
+      playBtn.textContent=p?T("f.pause","Pauză"):T("f.play","Redă");
+      plan();
+    }
+    bar.addEventListener("click",function(e){
       var b=e.target.closest("button"); if(!b) return;
       var a=b.getAttribute("data-act");
-      if(a==="play"){
-        if(timer){ opreste(); }
-        else { if(cur>=n) arata(0); playing=true; porneste(); }
-      } else if(a==="step"){ opreste(); arata(cur>=n?0:cur+1); }
-      else if(a==="reset"){ opreste(); arata(0); }
+      if(a==="play") setPlay(!playing);
+      else { setPlay(false); arata(a==="reset" ? 0 : (cur>=n?0:cur+1)); }
     });
-    if(REDUS){ for (var k=0;k<=n;k++) arata(k); return; }
-    arata(0);
+    if(REDUS){ for(var k=0;k<=n;k++) arata(k); started=true; } else arata(0);
     if("IntersectionObserver" in window){
-      var io=new IntersectionObserver(function(en){
-        en.forEach(function(x){
-          if(x.isIntersecting){
-            if(!autoStarted){ autoStarted=true; playing=true; arata(0); porneste(); }
-            else if(playing && !timer && cur<n){ porneste(); }
-          } else if(timer){ pauza(); }
-        });
-      },{threshold:.4});
-      io.observe(fig);
-    }
+      new IntersectionObserver(function(en){
+        visible=en[en.length-1].isIntersecting;
+        if(visible && !started) setPlay(true); else plan();
+      },{threshold:.4}).observe(fig);
+    } else visible=true;
+    document.addEventListener("visibilitychange", plan);
   }
   /* --- ajutoare de desen --- */
   function andPath(x,y,w,h){ return "M"+x+","+y+" H"+(x+w-h/2)+" A"+(h/2)+","+(h/2)+" 0 0 1 "+(x+w-h/2)+","+(y+h)+" H"+x+" Z"; }
@@ -72,7 +77,12 @@
     });
   }
   function bitTxt(x,y,v){ return '<text x="'+x+'" y="'+y+'" class="fig-txt">'+v+'</text>'; }
-  function pulse(path, dur){ return '<circle r="4.5" class="fig-pulse"><animateMotion dur="'+(dur||"2.2s")+'" repeatCount="indefinite" path="'+path+'"/></circle>'; }
+  function pulse(path,dur){
+    var d=dur||"2.2s";
+    return '<circle r="4.5" class="fig-pulse" opacity="0">'
+     +'<animateMotion dur="'+d+'" repeatCount="indefinite" calcMode="spline" keyPoints="0;1" keyTimes="0;1" keySplines=".4 0 .6 1" path="'+path+'"/>'
+     +'<animate attributeName="opacity" dur="'+d+'" repeatCount="indefinite" values="0;1;1;0" keyTimes="0;.12;.85;1"/></circle>';
+  }
 
   var FIG = {
     /* S0 — 193 → binar prin împărțiri repetate la 2. */
@@ -229,8 +239,8 @@
         +wire(230,100,300,100)
         +'<text x="306" y="106" class="fig-h">Y</text>'+dot(336,100,11,"fig-bitbtn out-y","1")
         , "0 0 560 220"));
-      stepper(fig, 4, function(i){
-        cur=i%4;
+      stepper(fig, 3, function(i){
+        cur=i;
         var s1=(cur>>1)&1, s0=cur&1;
         fig.querySelector(".sel-s1 .fig-bit-t").textContent=s1;
         fig.querySelector(".sel-s0 .fig-bit-t").textContent=s0;
@@ -300,19 +310,22 @@
             t.textContent="Q"+bit+" = "+b[3-bit];
           });
         }
+        var timers=[];
         stepper(fig, 8, function(i){
-          var prev=v; v=i;
-          show();
-          var changed=[];
-          for(var k=0;k<4;k++){ if(((prev>>k)&1)!==((v>>k)&1)) changed.push(k); }
+          timers.forEach(clearTimeout); timers=[];
+          var prev=v, changed=[];
+          for(var k=0;k<4;k++) if(((prev>>k)&1)!==((i>>k)&1)) changed.push(k);
           fig.querySelectorAll("[data-box]").forEach(function(r){ r.classList.remove("on"); });
-          if(REDUS) return;
+          function later(fn,ms){ timers.push(setTimeout(fn,ms)); }
           function flash(k){
             var r=fig.querySelector('[data-box="'+k+'"]');
-            if(r){ r.classList.add("on"); setTimeout(function(){ r.classList.remove("on"); }, 300); }
+            if(r){ r.classList.add("on"); later(function(){ r.classList.remove("on"); },300); }
           }
-          if(async){ changed.forEach(function(k,j){ setTimeout(function(){ flash(k); }, j*260); }); }
-          else { changed.forEach(flash); }
+          if(REDUS){ v=i; show(); return; }
+          if(async && i===prev+1){              // ripple only when counting forward
+            v=prev;
+            changed.forEach(function(k,j){ later(function(){ v^=(1<<k); show(); flash(k); }, j*180); });
+          } else { v=i; show(); changed.forEach(flash); }
         });
       };
     },
@@ -337,6 +350,9 @@
         fig.querySelectorAll(".fig-bitv").forEach(function(t,j){
           t.textContent=bits[j];
           t.classList.toggle("on", j===0 && i>0);
+          if(i>0 && !REDUS && t.animate)
+            t.animate([{transform:"translateX("+(j?-90:-40)+"px)",opacity:.3},{transform:"none",opacity:1}],
+              {duration:300,easing:"cubic-bezier(.2,.8,.2,1)"});
         });
       });
     },
@@ -415,6 +431,12 @@
       document.querySelectorAll(".fig-svg").forEach(function(s){
         try{ if(s.pauseAnimations) s.pauseAnimations(); }catch(e){}
       });
+    }
+    if(!REDUS && "IntersectionObserver" in window){
+      var io=new IntersectionObserver(function(es){
+        es.forEach(function(e){ e.target[e.isIntersecting?"unpauseAnimations":"pauseAnimations"](); });
+      });
+      document.querySelectorAll(".fig-svg").forEach(function(s){ if(s.pauseAnimations) io.observe(s); });
     }
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init); else init();

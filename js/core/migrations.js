@@ -24,6 +24,14 @@
 
   function migrate() {
     if (!window.Progres) return false;
+    /* Rescue o singură dată: un build vechi a scris clasa Informatică sub
+       cheia "undefined" (CHEI nu avea atunci intrarea informatica); se mută
+       conținutul sub cheia corectă și se șterge cheia greșită. */
+    try{
+      var vechi=localStorage.getItem("undefined");
+      if(vechi && !localStorage.getItem(window.Progres.CHEI.informatica)) localStorage.setItem(window.Progres.CHEI.informatica,vechi);
+      localStorage.removeItem("undefined");
+    }catch(e){}
     var cheieGlobal = window.Progres.CHEI.global;
     var global = window.Progres.citesteCheie(cheieGlobal);
     if (!global) return true; /* nimic de migrat încă */

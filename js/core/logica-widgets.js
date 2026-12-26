@@ -4,12 +4,12 @@
   function T(k,v){return window.I18N?I18N.t(k,v):null;}
   function S(k,v,d){var x=T(k,v);return x!=null&&x!==k?x:d;}
   function out(w,txt){var o=w.querySelector(".out");if(o)o.textContent=txt;}
-  /* Repornește o animație CSS pe un element (șterge clasa, forțează reflow, o pune la loc). */
-  function replay(el,cls){
-    if(!el)return;
-    el.classList.remove(cls);
-    void el.getBoundingClientRect();
-    el.classList.add(cls);
+  /* Repornește o animație pe un element prin WAAPI (fără reflow forțat). */
+  function replay(el){
+    if(!el||!el.animate||matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if(el._a) el._a.cancel();
+    el._a=el.animate([{transform:"translateX(.4em)",opacity:.4},{transform:"none",opacity:1}],
+      {duration:200,easing:"cubic-bezier(.2,.8,.2,1)"});
   }
   function init(){
     document.querySelectorAll("[data-widget]").forEach(function(w){
@@ -20,7 +20,7 @@
         var f=function(){var v=parseInt(w.querySelector("#cv-dec").value||"0",10);
           v=Math.max(0,v||0);
           out(w,S("w.outBinar",{a:v.toString(2),b:v.toString(16).toUpperCase(),c:String(v).split("").map(function(d){return parseInt(d,10).toString(2).padStart(4,"0");}).join(" ")},"binar: "+v.toString(2)+" · hexa: "+v.toString(16).toUpperCase()+" · BCD: "+String(v).split("").map(function(d){return parseInt(d,10).toString(2).padStart(4,"0");}).join(" ")));};
-        w.querySelector("#cv-dec").addEventListener("input",function(){ f(); replay(w.querySelector(".out"),"is-carrying"); }); f();
+        w.querySelector("#cv-dec").addEventListener("input",function(){ f(); replay(w.querySelector(".out")); }); f();
       }
       if(kind==="truthtable"){
         var rows=[["0","0","0","1"],["0","1","1","0"],["1","0","1","0"],["1","1","0","1"]];
@@ -63,16 +63,22 @@
         show();
       }
       if(kind==="ff"){
-        var qv=0, j=1, k=1, hist=[0], ticks=0;
+        /* Grafic populat de la încărcare: 4 tacte deja desenate. hist ține
+           valorile Q; histCk marchează care sloturi sunt tacte de ceas (1)
+           și care sunt evenimente CLR (0, fără puls și fără etichetă).
+           CLR adaugă un eveniment pe cronologie în loc să șteargă istoricul. */
+        var qv=0, j=1, k=1, hist=[0,1,0,1,0], histCk=[0,1,1,1,1], ticks=4;
+        var X0=40, ST=40, grid="";
+        for(var g=0;g<=12;g++) grid+="M"+(X0+g*ST)+",14 V174 ";
         w.innerHTML='<p>'+S("w.ffText",null,"Bistabil JK, J = K = 1. Apasă „Tact de ceas” ca să basculezi.")+'</p>'
           +'<div class="btnrow"><button type="button" class="btn" id="ff-ck">'+S("w.tact",null,"Tact de ceas ↑")+'</button>'
           +'<button type="button" class="btn o" id="ff-clr">'+S("w.clr",null,"CLR = 0 (șterge)")+'</button></div>'
           +'<svg class="fig-svg ff-graph" viewBox="0 0 560 190" role="img" aria-hidden="true">'
+          +'<path class="ff-grid" d="'+grid+'"/>'
           +'<text x="10" y="54" class="fig-h">CLK</text><text x="10" y="114" class="fig-h">Q</text><text x="10" y="174" class="fig-h">Q̄</text>'
           +'<path class="fig-wave ff-clk" d=""/><path class="fig-wave ff-q" d=""/><path class="fig-wave ff-qb" d=""/>'
           +'<g class="ff-ticks"></g></svg><p class="out"></p>';
         /* Grafic în trepte: Q și Q̄ pe tacte; cu J = K = 1, Q basculează la fiecare tact. */
-        var X0=40, ST=40;
         function stepD(vs,yLo,yHi){
           var d="M"+X0+","+(vs[0]?yHi:yLo);
           for(var i=0;i<vs.length-1;i++){
@@ -82,22 +88,26 @@
           return d+" L"+(X0+vs.length*ST)+","+(vs[vs.length-1]?yHi:yLo);
         }
         function draw(){
-          var vs=hist.slice(-13), n=vs.length-1;
+          var vs=hist.slice(-13), cks=histCk.slice(-13), n=vs.length-1;
           var clk="M"+X0+",50 L"+(X0+ST)+",50";
           for(var t=0;t<n;t++){
             var x=X0+(t+1)*ST;
-            clk+=" L"+x+",50 L"+x+",24 L"+(x+ST/2)+",24 L"+(x+ST/2)+",50 L"+(x+ST)+",50";
+            clk+=cks[t+1] ? " L"+x+",50 L"+x+",24 L"+(x+ST/2)+",24 L"+(x+ST/2)+",50 L"+(x+ST)+",50" : " L"+(x+ST)+",50";
           }
           w.querySelector(".ff-clk").setAttribute("d",clk);
           w.querySelector(".ff-q").setAttribute("d",stepD(vs,110,84));
           w.querySelector(".ff-qb").setAttribute("d",stepD(vs.map(function(v){return 1-v;}),170,144));
-          var first=ticks-n+1, lab="";
-          for(var u=0;u<n;u++){ lab+='<text x="'+(X0+(u+1)*ST)+'" y="188" class="fig-w">'+(first+u)+'</text>'; }
+          var inWin=0, u, lab="";
+          for(u=0;u<cks.length;u++) if(cks[u]) inWin++;
+          var tn=ticks-inWin;
+          for(u=0;u<n;u++){ if(cks[u+1]){ tn++; lab+='<text x="'+(X0+(u+1)*ST)+'" y="188" class="fig-w">'+tn+'</text>'; } }
           w.querySelector(".ff-ticks").innerHTML=lab;
         }
         var show=function(){out(w,S("w.q",{q:qv,n:1-qv},"Q = "+qv+" · Q̄ = "+(1-qv)));draw();};
-        w.querySelector("#ff-ck").addEventListener("click",function(){qv=1-qv;hist.push(qv);ticks++;show();});
-        w.querySelector("#ff-clr").addEventListener("click",function(){qv=0;hist=[0];ticks=0;show();});
+        var push=function(v,ck){ hist.push(v); histCk.push(ck);
+          if(hist.length>13){ hist.shift(); histCk.shift(); } };
+        w.querySelector("#ff-ck").addEventListener("click",function(){qv=1-qv;push(qv,1);ticks++;show();});
+        w.querySelector("#ff-clr").addEventListener("click",function(){qv=0;push(0,0);show();});
         show();
       }
       if(kind==="counter"){

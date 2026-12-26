@@ -69,6 +69,7 @@
     box.querySelector(".verifica").addEventListener("click",function(){
       var val=readAnswer(box,q,ns);
       if(q.tip==="truefalse"&&val===null){fb.textContent=S("q.alegeTF",null,"Alege Adevărat sau Fals.");fb.className="fb";return;}
+      if(val===""||(Array.isArray(val)&&!val.length)){fb.textContent=document.documentElement.lang==="en"?"Write or pick an answer first.":"Scrie sau alege un răspuns.";fb.className="fb";return;}
       var r=AnswerChecker.check(q,val);
       if(r.corect){fb.textContent=S("q.corect",null,"Corect ✓");fb.className="fb good";AnswerChecker.record(clasa,sapt,q.id,true);}
       else if(r.auto==="incert"){
@@ -105,7 +106,10 @@
     if(!ex)return;
     var url=ex.getAttribute("data-intrebari"), clasa=ex.getAttribute("data-clasa")||"logica",
         sapt=ex.getAttribute("data-saptamana");
-    fetch(url).then(function(r){return r.json();}).then(function(d){
+    var load=el('<div class="skeleton" role="status" aria-label="Loading"><i></i><i></i><i></i></div>');
+    ex.appendChild(load);
+    fetch(url).then(function(r){ if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); }).then(function(d){
+      load.remove();
       var qs=d.intrebari||d;
       qs.forEach(function(q,i){ex.appendChild(renderQuestion(q,clasa,sapt,"ex"+i));});
       var quiz=document.getElementById("quiz-box");
@@ -146,7 +150,7 @@
         };
         startQuiz();
       }
-    }).catch(function(){ex.appendChild(el('<p>'+S("q.eroare",null,"Nu s-au putut încărca întrebările. Verifică conexiunea și reîncarcă pagina.")+'</p>'));});
+    }).catch(function(){ load.remove(); ex.appendChild(el('<p>'+S("q.eroare",null,"Nu s-au putut încărca întrebările. Verifică conexiunea și reîncarcă pagina.")+'</p>'));});
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init); else init();
 })();

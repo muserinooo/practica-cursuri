@@ -224,7 +224,7 @@
       noteazaActivitate(clasa,etichetaSaptamana(clasa,sapt),"quiz",(TITLU_CLASA[clasa]||clasa)+" — "+sapt,linkActivitate(clasa,sapt,"quiz"));
       salveaza(clasa,st);},
     recordExercise:function(clasa,sapt,id,corect){var st=incarca(clasa);
-      st.exercitii[sapt]=st.exercitii[sapt]||{};st.exercitii[sapt][id]=!!corect;
+      st.exercitii[sapt]=st.exercitii[sapt]||{};st.exercitii[sapt][id]=st.exercitii[sapt][id]===true||!!corect;
       noteazaActivitate(clasa,etichetaSaptamana(clasa,sapt),"exercițiu",(TITLU_CLASA[clasa]||clasa)+" — "+sapt,linkActivitate(clasa,sapt,"exercițiu"));
       salveaza(clasa,st);},
     recordObjective:function(clasa,sapt,idx,bifat){var st=incarca(clasa);
@@ -257,7 +257,7 @@
     document.querySelectorAll("[data-progress]").forEach(function(elm){
       var clasa=elm.getAttribute("data-clasa")||"logica",sapt=elm.getAttribute("data-saptamana");
       var p=sapt?api.procentSaptamana(clasa,sapt):Math.round(100*(api.getProgress(clasa).progres||0));
-      var bar=elm.querySelector(".prog>i");if(bar)bar.style.width=p+"%";
+      var bar=elm.querySelector(".prog>i");if(bar)bar.style.transform="scaleX("+(p/100)+")";
       var txt=elm.querySelector("[data-procent]");if(txt)txt.textContent=p+"%";
     });
   }

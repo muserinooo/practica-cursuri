@@ -71,8 +71,8 @@
       '<span class="hub-card-descriere">' + descrEn(clasa) + "</span>" +
       '<span class="hub-card-meta">' + meta + "</span>" +
       '<span class="hub-bara-progres" role="progressbar" aria-label="Progres ' + titluEn(clasa) + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '">' +
-      '<span class="hub-bara-progres-umplere" style="width: ' + pct + '%"></span></span>' +
-      '<span class="hub-card-progres-text">' + S("h.completat",{p:pct},pct + "% completat") + "</span>" +
+      '<span class="hub-bara-progres-umplere" style="transform:scaleX(' + (pct/100) + ')"></span></span>' +
+      '<span class="hub-card-progres-text">' + (pct ? S("h.completat",{p:pct},pct + "% completat") : (document.documentElement.lang==="en" ? "Not started yet" : "Neînceput")) + "</span>" +
       '<span class="hub-card-actiune">' + actiune + " →</span>";
     return card;
   }
@@ -119,7 +119,7 @@
     if (bara) {
       bara.setAttribute("aria-valuenow", String(pctTotal));
       var umplere = bara.querySelector(".hub-bara-progres-umplere");
-      if (umplere) umplere.style.width = pctTotal + "%";
+      if (umplere) umplere.style.transform = "scaleX(" + (pctTotal/100) + ")";
     }
     var elQ = document.getElementById("widget-quizuri");
     if (elQ) elQ.textContent = String(quizuri);
