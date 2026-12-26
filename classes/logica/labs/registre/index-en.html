@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Registers and Monostables — Logic Design</title>
+<link rel="stylesheet" href="../../../../css/main.css">
+<link rel="stylesheet" href="../../../../css/chrome.css">
+<link rel="stylesheet" href="../_lib/lab.css">
+<style>
+.cellbit{display:inline-block;min-width:52px;text-align:center;font-size:1.5rem;font-weight:700;border:2px solid #334155;border-radius:8px;padding:8px 4px;margin:3px;font-family:monospace;transition:background .3s}
+.cellbit.b1{background:#dcfce7;border-color:var(--ok)}
+.cellbit.new{background:#bfdbfe}
+.wave{width:100%;height:90px;border:1px solid var(--line);border-radius:8px;background:#fff}
+</style>
+</head>
+<body data-clasa="logica">
+<div id="header"></div>
+<main>
+<h1>Registers and monostable circuits</h1>
+<p class="muted">S9 — A register is a row of flip-flops: serial loading (n pulses) or parallel loading (one pulse), serial or parallel reading. Shifting left multiplies by 2, shifting right divides by 2.</p>
+
+<div class="card">
+  <h2>Shift register</h2>
+  <div class="row">
+    <label for="tipReg">Type:</label>
+    <select id="tipReg"><option value="SIPO">SIPO (serial in, parallel out)</option><option value="PIPO">PIPO (parallel in, parallel out)</option><option value="PISO">PISO (parallel in, serial out)</option><option value="SISO">SISO (serial in, serial out)</option></select>
+    <label for="dirReg">Direction:</label>
+    <select id="dirReg"><option value="R">to the right</option><option value="L">to the left</option></select>
+  </div>
+  <p class="muted">74LS194: S₁S₀ = 00 hold, 01 shift right (RSI), 10 shift left (LSI), 11 parallel load.</p>
+  <div class="row">
+    <label for="mod194">74LS194 mode (S₁S₀):</label>
+    <select id="mod194"><option value="01">01 — shift right</option><option value="10">10 — shift left</option><option value="11">11 — parallel load</option><option value="00">00 — hold</option></select>
+  </div>
+  <div id="regBits" style="margin:12px 0"></div>
+  <div class="row">
+    <label for="serIn">Serial input:</label>
+    <button id="serIn" type="button">0</button>
+    <label for="parIn">Parallel input:</label>
+    <input id="parIn" class="mono" value="1010" style="width:90px" maxlength="8">
+    <button id="clkReg" type="button" class="primary">Clock pulse</button>
+    <button id="resetReg" type="button">Reset</button>
+  </div>
+  <p id="regInfo" class="muted"></p>
+  <p id="regOut" class="mono"></p>
+</div>
+
+<div class="card">
+  <h2>Ring, Johnson and LFSR</h2>
+  <p class="muted">Ring: the serial output is fed back to the input — the contents recirculate. Johnson: the negated output is fed back — 2n distinct states. LFSR: XOR feedback — a pseudorandom number generator (2^m − 1 states, without 000…0).</p>
+  <div class="row">
+    <button id="ringBtn" type="button">Ring register (4 bits)</button>
+    <button id="johnBtn" type="button">Johnson counter (4 bits)</button>
+    <button id="lfsrBtn" type="button">LFSR (4 bits, feedback on Q₃⊕Q₂)</button>
+  </div>
+  <div id="demoBits" style="margin:10px 0"></div>
+  <div class="row"><button id="demoClk" type="button" class="primary">Clock (demo)</button><button id="demoReset" type="button">Reset demo</button></div>
+  <p id="demoInfo" class="muted"></p>
+</div>
+
+<div class="card">
+  <h2>Monostable (CBM) simulator</h2>
+  <p class="muted">The monostable has a stable state (Q = 0) and a metastable one (Q = 1, duration τ set by the external RC). The retriggerable one restarts τ at each new trigger; the non-retriggerable one ignores triggers while Q = 1.</p>
+  <div class="row">
+    <label for="tau">τ (pulses):</label>
+    <input id="tau" type="number" min="1" max="10" value="3" style="width:70px">
+    <label for="retrig">Type:</label>
+    <select id="retrig"><option value="1">Retriggerable (74LS123)</option><option value="0">Non-retriggerable (74LS121)</option></select>
+    <button id="trigBtn" type="button" class="primary">Trigger (TR)</button>
+    <button id="cbmClk" type="button">Clock</button>
+  </div>
+  <p class="big">Q retriggerable = <span id="qR">0</span> · Q non-retriggerable = <span id="qN">0</span></p>
+  <svg id="cbmWave" class="wave" viewBox="0 0 600 90" preserveAspectRatio="none"></svg>
+  <p id="cbmInfo" class="muted">Press "Trigger" several times in a row, with pulses in between, and compare the two outputs: if triggers come more often than τ, the retriggerable one stays high, the other falls.</p>
+</div>
+</main>
+<div id="footer"></div>
+<script src="../_lib/logic.js"></script>
+<script src="../../../../js/core/chrome.js"></script>
+<script src="../../../../js/core/progress.js"></script>
+<script>
+(function(){
+  var N = 4;
+  var reg = [0,1,0,1], serIn = 0, lastNew = -1;
+  var regBitsEl = document.getElementById('regBits');
+  function renderReg(){
+    regBitsEl.innerHTML = '';
+    reg.forEach(function(b, i){
+      var s = document.createElement('span');
+      s.className = 'cellbit' + (b ? ' b1' : '') + (i === lastNew ? ' new' : '');
+      s.textContent = 'Q' + i + '=' + b;
+      regBitsEl.appendChild(s);
+    });
+    var val = reg.reduce(function(a,b){ return (a<<1)|b; }, 0);
+    document.getElementById('regInfo').textContent = 'Contents: ' + reg.join('') + '₂ = ' + val + '₁₀ · shifting left multiplies by 2, shifting right divides by 2.';
+    document.getElementById('regOut').textContent = 'Serial output (last bit): ' + (document.getElementById('dirReg').value === 'R' ? reg[N-1] : reg[0]);
+  }
+  document.getElementById('serIn').onclick = function(){ serIn = 1 - serIn; this.textContent = serIn; };
+  document.getElementById('clkReg').onclick = function(){
+    var tip = document.getElementById('tipReg').value;
+    var dir = document.getElementById('dirReg').value;
+    var mod = document.getElementById('mod194').value;
+    if (mod === '00') { document.getElementById('regInfo').textContent = 'Mode 00 — hold: the contents do not change.'; return; }
+    if (mod === '11' || tip === 'PIPO') {
+      var pin = document.getElementById('parIn').value.replace(/[^01]/g,'').padStart(N,'0').slice(-N);
+      reg = pin.split('').map(Number);
+      lastNew = -1;
+      document.getElementById('regInfo').textContent = 'Parallel load in a single pulse: ' + pin + '.';
+    } else {
+      if (dir === 'R') { reg.pop(); reg.unshift(serIn); lastNew = 0; }
+      else { reg.shift(); reg.push(serIn); lastNew = N-1; }
+    }
+    renderReg();
+    if (window.Progress && typeof Progress.setProgress === 'function') { try { Progress.setProgress('logica','lab:registre',1); } catch(e){} }
+  };
+  document.getElementById('resetReg').onclick = function(){ reg = [0,0,0,0]; lastNew = -1; renderReg(); };
+  document.getElementById('mod194').onchange = function(){
+    var m = this.value;
+    if (m === '01') document.getElementById('dirReg').value = 'R';
+    if (m === '10') document.getElementById('dirReg').value = 'L';
+  };
+
+  /* Ring / Johnson / LFSR demo */
+  var demoMode = 'ring', demo = [1,0,0,0], demoHist = [];
+  function renderDemo(){
+    var el = document.getElementById('demoBits');
+    el.innerHTML = '';
+    demo.forEach(function(b,i){
+      var s = document.createElement('span');
+      s.className = 'cellbit' + (b ? ' b1' : '');
+      s.textContent = 'Q' + i + '=' + b;
+      el.appendChild(s);
+    });
+    var val = demo.reduce(function(a,b){ return (a<<1)|b; }, 0);
+    document.getElementById('demoInfo').textContent = 'Contents: ' + demo.join('') + '₂ = ' + val + ' · states visited in this session: ' + demoHist.length + '.';
+  }
+  function demoStep(){
+    var next;
+    if (demoMode === 'ring') next = [demo[3], demo[0], demo[1], demo[2]];
+    else if (demoMode === 'johnson') next = [1 - demo[3], demo[0], demo[1], demo[2]];
+    else { // LFSR 4 bits, feedback Q3 xor Q2 -> enters on the left, shift right
+      var fb = demo[3] ^ demo[2];
+      next = [fb, demo[0], demo[1], demo[2]];
+    }
+    demo = next;
+    demoHist.push(demo.join(''));
+    renderDemo();
+  }
+  document.getElementById('ringBtn').onclick = function(){ demoMode='ring'; demo=[1,0,0,0]; demoHist=[]; renderDemo(); };
+  document.getElementById('johnBtn').onclick = function(){ demoMode='johnson'; demo=[0,0,0,0]; demoHist=[]; renderDemo(); };
+  document.getElementById('lfsrBtn').onclick = function(){ demoMode='lfsr'; demo=[1,0,0,0]; demoHist=[]; renderDemo(); };
+  document.getElementById('demoClk').onclick = demoStep;
+  document.getElementById('demoReset').onclick = function(){ demo = demoMode==='ring'||demoMode==='lfsr' ? [1,0,0,0] : [0,0,0,0]; demoHist=[]; renderDemo(); };
+
+  /* CBM simulator: both types side by side, shared trigger clock. */
+  var qR = 0, qN = 0, tR = 0, tN = 0, cbmHist = [];
+  function cbmRender(){
+    document.getElementById('qR').textContent = qR;
+    document.getElementById('qN').textContent = qN;
+    var svg = document.getElementById('cbmWave');
+    svg.innerHTML = '';
+    var NS = 'http://www.w3.org/2000/svg';
+    [['Q retrig.', function(h){ return h.r; }, '#15803d'], ['Q non-retrig.', function(h){ return h.n; }, '#b91c1c']].forEach(function(row, ri){
+      var y0 = 8 + ri*42, y1 = y0 + 26;
+      var t = document.createElementNS(NS,'text');
+      t.setAttribute('x',4); t.setAttribute('y',y0+16); t.setAttribute('font-size','11');
+      t.textContent = row[0]; svg.appendChild(t);
+      if (!cbmHist.length) return;
+      var step = (600-110)/24, x = 110, prev = row[1](cbmHist[0]);
+      var path = 'M '+x+' '+(prev?y0+2:y1);
+      cbmHist.forEach(function(h,i){
+        var v = row[1](h), nx = 110+(i+1)*step;
+        if (v!==prev){ path += ' L '+(110+i*step)+' '+(prev?y0+2:y1)+' L '+(110+i*step)+' '+(v?y0+2:y1); prev=v; }
+        path += ' L '+nx+' '+(v?y0+2:y1);
+      });
+      var p = document.createElementNS(NS,'path');
+      p.setAttribute('d',path); p.setAttribute('stroke',row[2]); p.setAttribute('stroke-width','2'); p.setAttribute('fill','none');
+      svg.appendChild(p);
+    });
+  }
+  document.getElementById('trigBtn').onclick = function(){
+    var tau = +document.getElementById('tau').value || 3;
+    tR = tau; qR = 1; // retriggerable: always restarts tau
+    if (qN === 0) { tN = tau; qN = 1; } // non-retriggerable: ignored while Q=1
+    cbmHist.push({r:qR, n:qN}); if (cbmHist.length>24) cbmHist.shift();
+    cbmRender();
+  };
+  document.getElementById('cbmClk').onclick = function(){
+    if (tR > 0) { tR--; if (tR === 0) qR = 0; }
+    if (tN > 0) { tN--; if (tN === 0) qN = 0; }
+    cbmHist.push({r:qR, n:qN}); if (cbmHist.length>24) cbmHist.shift();
+    cbmRender();
+  };
+  renderReg(); renderDemo(); cbmRender();
+})();
+</script>
+</body>
+</html>
