@@ -65,8 +65,6 @@
   <div class="row">
     <label for="tau">τ (tacte):</label>
     <input id="tau" type="number" min="1" max="10" value="3" style="width:70px">
-    <label for="retrig">Tip:</label>
-    <select id="retrig"><option value="1">Retrigerabil (74LS123)</option><option value="0">Neretrigerabil (74LS121)</option></select>
     <button id="trigBtn" type="button" class="primary">Declanșează (TR)</button>
     <button id="cbmClk" type="button">Tact</button>
   </div>
@@ -134,7 +132,7 @@
       el.appendChild(s);
     });
     var val = demo.reduce(function(a,b){ return (a<<1)|b; }, 0);
-    document.getElementById('demoInfo').textContent = 'Conținut: ' + demo.join('') + '₂ = ' + val + ' · stări vizitate în această sesiune: ' + demoHist.length + '.';
+    document.getElementById('demoInfo').textContent = 'Conținut: ' + demo.join('') + '₂ = ' + val + ' · stări vizitate în această sesiune: ' + new Set(demoHist).size + '.';
   }
   function demoStep(){
     var next;
@@ -181,7 +179,7 @@
     });
   }
   document.getElementById('trigBtn').onclick = function(){
-    var tau = +document.getElementById('tau').value || 3;
+    var v = document.getElementById('tau').value; var tau = Math.max(1, Math.floor(+v) || 3);
     tR = tau; qR = 1; // retriggerable: always restarts tau
     if (qN === 0) { tN = tau; qN = 1; } // non-retriggerable: ignored while Q=1
     cbmHist.push({r:qR, n:qN}); if (cbmHist.length>24) cbmHist.shift();
