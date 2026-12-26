@@ -143,8 +143,8 @@
       t.setAttribute('x',s.x); t.setAttribute('y',s.y-2); t.setAttribute('text-anchor','middle'); t.setAttribute('font-size','14'); t.setAttribute('font-weight','bold');
       t.textContent = nameOf(s);
       var t2 = document.createElementNS(NS,'text');
-      t2.setAttribute('x',s.x); t2.setAttribute('y',s.y+14); t2.setAttribute('text-anchor','middle'); t2.setAttribute('font-size','11');
-      t2.textContent = type==='Moore' ? codeOf(s) + ' / Y=' + s.out : codeOf(s);
+      t2.setAttribute('x',s.x); t2.setAttribute('y',s.y+14); t2.setAttribute('text-anchor','middle'); t2.setAttribute('font-size','10');
+      t2.textContent = type==='Moore' ? codeOf(s) + '/Y=' + s.out : codeOf(s);
       g.appendChild(c); g.appendChild(t); g.appendChild(t2);
       g.addEventListener('click', function(ev){
         ev.stopPropagation();
