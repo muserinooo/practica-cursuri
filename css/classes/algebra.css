@@ -1,0 +1,6 @@
+/* Accent + mici ajustări pentru clasa Algebră Liniară. */
+body[data-clasa="algebra"] { --accent: #059669; }
+
+.hub-card-clasa[href*="classes/algebra/"] {
+  border-top-color: #059669;
+}

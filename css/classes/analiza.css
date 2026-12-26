@@ -1,0 +1,6 @@
+/* Accent + mici ajustări pentru clasa Analiză Matematică. */
+body[data-clasa="analiza"] { --accent: #d97706; }
+
+.hub-card-clasa[href*="classes/analiza/"] {
+  border-top-color: #d97706;
+}
