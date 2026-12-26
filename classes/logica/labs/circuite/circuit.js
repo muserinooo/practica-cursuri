@@ -277,6 +277,13 @@
     compsSvg.innerHTML = h;
     updateToolbar(); updateClockbar();
   }
+  /* one render per frame */
+  var renderQueued = false;
+  function requestRender(){
+    if (renderQueued) return;
+    renderQueued = true;
+    requestAnimationFrame(function(){ renderQueued = false; render(); });
+  }
   function portHTML(c, p, kind, idx, filled){
     var label = kind==='out' ? 'Y' : portLabel(c, idx);
     var lx = kind==='out' ? p[0]+12 : p[0]-12;
@@ -345,19 +352,29 @@
   }
 
   /* ---------- clock ---------- */
+  /* drift-free clock; rAF stops by itself in a hidden tab */
+  var clockRaf = 0;
+  function setClockRunning(on){
+    state.clock.running = on;
+    cancelAnimationFrame(clockRaf);
+    if (on){
+      var half = Math.max(50, 1000/(2*state.clock.speed)), next = performance.now() + half;
+      clockRaf = requestAnimationFrame(function loop(t){
+        if (!state.clock.running) return;
+        if (t >= next){
+          clockTick();
+          next += half;
+          if (next < t) next = t + half;   // do not fire a burst after a stall
+        }
+        clockRaf = requestAnimationFrame(loop);
+      });
+    }
+    updateClockbar();
+  }
   function clockTick(){
     var changed = false;
     state.comps.forEach(function(c){ if (c.type==='CLK'){ c.value = c.value===1?0:1; changed = true; } });
-    if (changed){ simulate(); render(); saveSoon(); }
-  }
-  function setClockRunning(on){
-    state.clock.running = on;
-    if (state.clock.timer){ clearInterval(state.clock.timer); state.clock.timer = null; }
-    if (on){
-      var ms = Math.max(50, Math.round(1000/(2*state.clock.speed)));
-      state.clock.timer = setInterval(clockTick, ms);
-    }
-    updateClockbar();
+    if (changed){ simulate(); render(); }   // no saveSoon(): clock phase is reset on load anyway
   }
   function clockStep(){
     clockTick(); clockTick(); // un ciclu complet 0→1→0
@@ -572,7 +589,13 @@
   }
 
   /* ---------- view helpers ---------- */
-  function stageRect(){ return stage.getBoundingClientRect(); }
+  /* measure once per gesture */
+  var rectCache = null;
+  function stageRect(){ return rectCache || stage.getBoundingClientRect(); }
+  svg.addEventListener('pointerdown', function(){ rectCache = stage.getBoundingClientRect(); }, true);
+  ['pointerup','pointercancel','resize','scroll'].forEach(function(n){
+    window.addEventListener(n, function(){ rectCache = null; }, {capture:true, passive:true});
+  });
   function toWorld(cx, cy){
     var r = stageRect();
     return {x: (cx - r.left - state.view.x)/state.view.k, y: (cy - r.top - state.view.y)/state.view.k};
@@ -735,9 +758,10 @@
     } else if (gesture.kind==='comp'){
       if (gesture.moved){
         if (!gesture.undoPushed){ pushUndo(); gesture.undoPushed = true; }
-        gesture.comp.x = snap(gesture.ox + (pt.x - gesture.wx));
-        gesture.comp.y = snap(gesture.oy + (pt.y - gesture.wy));
-        render();
+        var nx = snap(gesture.ox + (pt.x - gesture.wx)), ny = snap(gesture.oy + (pt.y - gesture.wy));
+        if (nx !== gesture.comp.x || ny !== gesture.comp.y){
+          gesture.comp.x = nx; gesture.comp.y = ny; requestRender();
+        }
       }
     } else if (gesture.kind==='wire'){
       showTempWire(gesture.start, [snap(pt.x), snap(pt.y)]);
