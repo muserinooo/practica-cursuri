@@ -7,7 +7,10 @@
   function prefix(){
     var parts=location.pathname.split("/").filter(Boolean);
     if(parts.length&&/\.html?$/.test(parts[parts.length-1]))parts.pop();
-    return parts.length?"../".repeat(parts.length):"./";
+    /* Primul segment e rădăcina site-ului (numele repo-ului pe GitHub Pages),
+       deci spre rădăcină urcăm cu un nivel mai puțin decât numărul segmentelor.
+       Înainte era parts.length și toate fetch-urile de partials dădeau 404. */
+    return parts.length>1?"../".repeat(parts.length-1):"./";
   }
   function rescrieHref(html,r){
     return html.replace(/href="([^"#][^"]*)"/g,function(m,u){
@@ -20,24 +23,42 @@
       +'<a class="chrome-sigla" href="'+r+'index.html">Practică interactivă</a>'
       +'<nav class="chrome-nav" aria-label="Navigație principală">'
       +'<a href="'+r+'index.html">Toate clasele</a>'
-      +'<a href="'+r+'classes/logica/"'+(clasa==="logica"?' class="activ"':"")+'>Proiectare Logică</a>'
-      +'<a href="'+r+'classes/logica/resurse/">Resurse</a>'
-      +'<a href="'+r+'classes/logica/glosar/">Glosar</a>'
+      +'<a href="'+r+'classes/logica/"'+(scorActiv(r+'classes/logica/')?' class="activ"':"")+'>Proiectare Logică</a>'
+      +'<a href="'+r+'classes/logica/resurse/"'+(scorActiv(r+'classes/logica/resurse/')?' class="activ"':"")+'>Resurse</a>'
+      +'<a href="'+r+'classes/logica/glosar/"'+(scorActiv(r+'classes/logica/glosar/')?' class="activ"':"")+'>Glosar</a>'
       +'<a href="'+r+'pages/progres/">Progres</a>'
       +'</nav>'
       +(clasa?'<span class="chrome-clasa-activa">Clasa: '+clasa+'</span>':"")
       +'</div></header>';
   }
   function subsol(r){
+    return '<footer class="chrome-foot"><div class="chrome-container">'
       +'<p>Site de practică — exerciții, quizuri și laboratoare. Conținut original de exercițiu; materialele de curs rămân în arhiva cursului, nu pe site.</p>'
       +'<p><a href="'+r+'index.html">Toate clasele</a> · <a href="'+r+'pages/progres/">Progres</a></p>'
       +'</div></footer>';
   }
+  function normalizata(p){ return (p||"").replace(/\/index\.html$/, "").replace(/\/$/, "") || "/"; }
+  /* Scor de potrivire între un link din navigație și pagina curentă:
+     2 = pagina însăși, 1 = secțiunea ei, 0 = altceva. Doar cel mai bun
+     scor primește .activ, ca să nu fie toate cele trei linkuri Logică active. */
+  function scorActiv(href){
+    try{
+      var tinta = normalizata(new URL(href, location.href).pathname);
+      var aici = normalizata(location.pathname);
+      if(tinta === aici) return 2;
+      if(aici.indexOf(tinta + "/") === 0) return 1;
+      return 0;
+    }catch(e){ return 0; }
+  }
   function marcheaza(container,clasa){
     if(!clasa)return;
+    var celMaiBun = null, celMaiBunScor = 0;
     container.querySelectorAll("a[data-clasa]").forEach(function(a){
-      if(a.getAttribute("data-clasa")===clasa)a.classList.add("activ");
+      if(a.getAttribute("data-clasa")!==clasa)return;
+      var scor = scorActiv(a.getAttribute("href")||"");
+      if(scor > celMaiBunScor){ celMaiBunScor = scor; celMaiBun = a; }
     });
+    if(celMaiBun)celMaiBun.classList.add("activ");
     var et=container.querySelector(".chrome-clasa-activa");
     if(et)et.textContent="Clasa: "+clasa;
   }
