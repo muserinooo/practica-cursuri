@@ -1,33 +1,129 @@
-/* labs/_lib/lab.css — shared lab styling, mobile-first, tap targets >= 44px */
-:root{--accent:#2563eb;--ok:#15803d;--bad:#b91c1c;--warn:#b45309;--ink:#1e293b;--mut:#64748b;--line:#cbd5e1;--bg:#f8fafc;--card:#fff}
+/* lab.css — interactive labs. Tokens come from main.css; :where() = fallbacks only. */
+:where(:root){--paper:#f6f3ec;--surface:#fcfaf5;--inset:#eeeadf;--ink:#1f1d1a;--ink-2:#45413a;--muted:#6a645a;--rule:#d9d3c5;--control:#8a8375;--accent:#1d5c57;--tint:#e3ece8;--on-accent:#fcfaf5;--ok:#2f6b3a;--ok-tint:#e5eddf;--bad:#9b2c22;--bad-tint:#f5e3de;--warn:#85560d;--warn-tint:#f3e9d0;--serif:Georgia,serif;--sans:system-ui,sans-serif;--mono:ui-monospace,Menlo,Consolas,monospace}
+:root{--line:var(--rule);--card:var(--surface);--mut:var(--muted)}
 *{box-sizing:border-box}
-body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
-main{max-width:960px;margin:0 auto;padding:12px 14px 48px}
-h1{font-size:1.4rem;margin:.4em 0}h2{font-size:1.15rem;margin:1.2em 0 .4em}h3{font-size:1rem;margin:1em 0 .3em}
-p{margin:.4em 0}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}
-.note{background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:10px 12px;margin:10px 0}
-.warn{background:#fef3c7;border:1px solid #fcd34d;border-radius:10px;padding:10px 12px;margin:10px 0}
-.good{color:var(--ok);font-weight:700}.bad{color:var(--bad);font-weight:700}
-button,.btn{min-height:44px;min-width:44px;padding:10px 16px;font-size:1rem;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer}
-button.primary,.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
-button.sel{background:var(--accent);color:#fff;border-color:var(--accent)}
-button:disabled{opacity:.5;cursor:not-allowed}
-input,select{font-size:1rem;padding:10px;border:1px solid var(--line);border-radius:8px;min-height:44px;background:#fff}
-input.err{border-color:var(--bad);background:#fef2f2}
-label{display:block;font-weight:600;margin:8px 0 4px}
-.grid{display:grid;gap:10px}.g2{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
-table{border-collapse:collapse;width:100%;margin:8px 0}
-td,th{border:1px solid var(--line);padding:8px;text-align:center}
-th{background:#f1f5f9}
-.cell{cursor:pointer;min-width:44px;min-height:44px}
-.cell.on{background:#dcfce7}.cell.off{background:#fee2e2}.cell.dc{background:#fef9c3}
-.mono{font-family:ui-monospace,Menlo,Consolas,monospace}
-.bits{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.1em;word-break:break-all}
-.big{font-size:1.3rem;font-weight:700}
-.tag{display:inline-block;background:#e0e7ff;border-radius:999px;padding:2px 10px;font-size:.85rem;margin:2px}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--serif);line-height:1.6}
+main{max-width:60rem;margin:0 auto;padding:1rem clamp(.75rem,3vw,2rem) 3rem}
+h1{font-size:clamp(1.6rem,1.3rem + 1.5vw,2.25rem);line-height:1.15;margin:.5em 0}
+h2{font-size:1.25rem;line-height:1.25;margin:0 0 .6em}
+h3{font-size:1.0625rem;margin:1em 0 .4em}
+p{margin:.6em 0}
+
+/* panels */
+.card{margin:2rem 0;padding:1rem .25rem 0;border-top:1px solid var(--ink);min-width:0;overflow-x:auto}
+.card .card{margin:1rem 0;padding:.75rem 1rem;background:var(--inset);border-top:2px solid var(--accent)}
+
+/* callouts */
+.note,.warn{margin:1rem 0;padding:.75rem 1rem;border-left:3px solid var(--accent);background:var(--tint);font:.9375rem/1.55 var(--sans)}
+.warn{border-color:var(--warn);background:var(--warn-tint)}
+.good{color:var(--ok);font-weight:700}
+.bad{color:var(--bad);font-weight:700}
+.bad:empty{display:none}
+
+/* controls (element specificity so lab inline styles still apply) */
+button{min-height:44px;min-width:44px;padding:.5rem 1rem;font:600 .9375rem/1.2 var(--sans);color:var(--ink);background:var(--surface);border:1px solid var(--control);border-radius:2px;cursor:pointer;touch-action:manipulation}
+button:where(:hover){border-color:var(--accent);background:var(--tint)}
+button:where(:active){transform:translateY(1px)}
+button.primary,.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+button.sel,button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+button:where(:disabled){opacity:.45;cursor:not-allowed}
+input,select{min-height:44px;max-width:100%;padding:.5rem .6rem;font:1rem var(--sans);color:var(--ink);background:var(--surface);border:1px solid var(--control);border-radius:2px}
+select{width:auto}
+input.mono,input[type=number]{font-family:var(--mono)}
+input.err{border:2px solid var(--bad);background:var(--bad-tint)}
+label{display:block;margin:.5rem 0 .25rem;font:600 .875rem var(--sans)}
+.row label{margin:0}
+
+/* layout */
+.row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.grid{display:grid;gap:.75rem}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr))}
+
+/* tables and cells */
+table{width:100%;margin:.75rem 0;border-collapse:collapse;font:.9375rem/1.3 var(--mono);font-variant-numeric:tabular-nums;border-block:2px solid var(--ink)}
+td,th{padding:.5rem;text-align:center;border:0;border-bottom:1px solid var(--rule)}
+th{background:var(--inset);border-bottom:1px solid var(--ink);font-weight:600}
+.cell{min-width:44px;min-height:44px;cursor:pointer}
+.cell.on{background:var(--ok-tint);font-weight:700}
+.cell.off{background:var(--surface);color:var(--muted)}
+.cell.dc{background:var(--warn-tint);color:var(--warn)}
+
+/* Karnaugh */
+table.kmap{width:auto;max-width:100%;margin-inline:auto;border:2px solid var(--ink)}
+table.kmap th{font-size:.75rem;padding:.25rem .4rem;border:1px solid var(--rule)}
+table.kmap td{width:64px;min-width:44px;height:56px;border:1px solid var(--control)}
+table.kmap td.grp{background:var(--tint);animation:kmap-mark .45s ease-out}
+table.kmap td.sel{outline:3px solid var(--accent);outline-offset:-3px}
+td.is-grouped[data-group="1"]{--g:var(--accent)}
+td.is-grouped[data-group="2"]{--g:var(--bad)}
+td.is-grouped[data-group="3"]{--g:var(--warn)}
+td.is-grouped[data-group="4"]{--g:var(--ink)}
+table.kmap td.is-grouped{box-shadow:inset 0 0 0 3px var(--g,var(--accent));animation:kmap-group .9s ease-out}
+
+/* circuit builder */
+body #stage{background-color:var(--surface);background-image:linear-gradient(var(--rule) 1px,transparent 1px),linear-gradient(90deg,var(--rule) 1px,transparent 1px);background-size:20px 20px;border:1px solid var(--ink);border-radius:0}
+main .comp{color:var(--ink);background:var(--surface);border:2px solid var(--ink);border-radius:2px;font-family:var(--mono)}
+main .comp.out1{border-color:var(--ok);background:var(--ok-tint)}
+main .comp.out0{border-color:var(--bad);background:var(--bad-tint)}
+main .comp.outX{border-color:var(--warn);background:var(--warn-tint)}
+main .comp.sel{outline:3px solid var(--accent);outline-offset:2px}
+main .port{color:var(--ink);background:var(--surface);border-color:var(--ink);font-family:var(--mono)}
+main .port::after{content:"";position:absolute;inset:-8px;border-radius:50%}
+main .port.out{background:var(--tint)}
+main .port.filled{background:var(--ok-tint)}
+main .port.src{background:var(--accent);color:var(--on-accent)}
+#wires line,#wires path{stroke-linecap:square}
+
+/* FSM */
+body #fsmCanvas{background:var(--surface);border:1px solid var(--ink);border-radius:0;max-width:100%}
+#fsmCanvas text{fill:var(--ink);font-family:var(--mono)}
+#fsmCanvas line,#fsmCanvas>circle,#fsmCanvas>path{stroke:var(--ink-2)}
+#fsmCanvas polygon{fill:var(--ink-2)}
+#fsmCanvas .state circle{fill:var(--surface);stroke:var(--ink);stroke-width:1.5}
+#fsmCanvas .state.sel circle{fill:var(--tint);stroke:var(--accent);stroke-width:3}
+#fsmCanvas .state.cur circle,#fsmCanvas [data-state="active"] circle{fill:var(--tint);stroke:var(--accent);stroke-width:4;animation:state-enter .6s ease-out}
+
+/* counters and waveforms */
+main .bitbox{color:var(--ink);background:var(--surface);border:1px solid var(--ink);border-radius:0;font-family:var(--mono);font-size:clamp(1rem,4.5vw,1.6rem);min-width:3.5rem}
+main .bitbox.b1{background:var(--tint);border-color:var(--accent);box-shadow:inset 0 -4px 0 var(--accent)}
+main .bitbox.mid{background:var(--warn-tint);border:2px dashed var(--warn);animation:digit-flip .28s ease-out}
+main .bitbox.is-flipping{animation:digit-flip .28s ease-out}
+main .wave{display:block;width:100%;background-color:var(--surface);background-image:repeating-linear-gradient(90deg,transparent 0 23px,var(--rule) 23px 24px);border:1px solid var(--ink);border-radius:0}
+.wave text{fill:var(--ink);font-family:var(--mono)}
+.wave path[stroke]{stroke:var(--accent);vector-effect:non-scaling-stroke}
+.wave.is-drawing path{stroke-dasharray:100;animation:wave-draw .6s linear}
+.is-ticking{animation:clock-tick .4s steps(2,jump-none)}
+
+/* misc */
 svg{display:block;max-width:100%;height:auto}
-.katex-fallback{font-family:ui-monospace,monospace;background:#f1f5f9;padding:2px 6px;border-radius:6px}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.muted{color:var(--mut);font-size:.9rem}
-footer{color:var(--mut);font-size:.85rem;text-align:center;padding:20px}
+.mono,.bits{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.bits{letter-spacing:.1em;word-break:break-all}
+.big{font-size:1.375rem;font-weight:700}
+.muted{color:var(--muted);font:.875rem/1.55 var(--sans)}
+footer{color:var(--muted);font:.875rem var(--sans);padding:1.25rem}
+
+/* signal pulse */
+.lab-wire{fill:none;stroke:var(--ink-2);stroke-width:2}
+.lab-wire.is-propagating{stroke:var(--accent);stroke-width:3;stroke-dasharray:10 6;animation:signal-flow .5s linear 3}
+#wires .lab-impuls{fill:none;stroke:var(--accent)!important;stroke-width:5;stroke-dasharray:14 100;pointer-events:none;animation:signal-pulse .9s linear forwards}
+#fsmCanvas .is-firing{stroke:var(--accent);animation:edge-fire .7s ease-out}
+
+@keyframes signal-pulse{from{stroke-dashoffset:14}to{stroke-dashoffset:-100}}
+@keyframes signal-flow{to{stroke-dashoffset:-16}}
+@keyframes clock-tick{0%{box-shadow:inset 0 -6px 0 var(--accent)}100%{box-shadow:inset 0 0 0 var(--accent)}}
+@keyframes wave-draw{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+@keyframes kmap-mark{from{background:var(--surface)}to{background:var(--tint)}}
+@keyframes kmap-group{0%{box-shadow:inset 0 0 0 14px var(--g,var(--accent))}100%{box-shadow:inset 0 0 0 3px var(--g,var(--accent))}}
+@keyframes digit-flip{0%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
+@keyframes state-enter{0%{stroke-width:11;stroke-opacity:.35}100%{stroke-width:4;stroke-opacity:1}}
+@keyframes edge-fire{0%,60%{stroke-width:6}100%{stroke-width:2}}
+
+@media (max-width:30rem){
+  .card .row>button{flex:1 1 auto}
+  td,th{padding:.4rem .25rem}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  #wires .lab-impuls{display:none}
+  .wave.is-drawing path,.lab-wire.is-propagating{stroke-dasharray:none}
+}
