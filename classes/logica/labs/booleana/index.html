@@ -74,13 +74,28 @@
     document.getElementById('rezultat').innerHTML = '<p><b>Rezultat minim:</b> <span class="mono big">' + res.result + '</span></p>'
       + '<p class="muted">Verificat cu tabelul de adevăr: forma minimă are aceiași 1 ca expresia inițială (mintermenii ' + (res.ones.join(', ') || 'niciunul') + ').</p>';
   }
-  function simplifica(){
+  function simplifica(skipProgress){
     errEl.textContent = '';
     var src = document.getElementById('expr').value;
     try {
       var res = L.simplifyBool(src);
+      // Etapa 2: înregistrează fiecare fuziune (mintermeni canonici -> cub minim), cu regula numită
+      (function(){
+        var rule = null;
+        L.RULES.forEach(function(r){ if (r.id==='factor-comun') rule = r; });
+        var merges = [];
+        var cubesRes = L.cubes(res.vars.length, res.ones, []);
+        function mintermStr(m){ var s=''; for (var i=0;i<res.vars.length;i++) s += res.vars[i] + (((m>>(res.vars.length-1-i))&1)?'':"'"); return s; }
+        function cubeStr(c){ var s=''; for (var i=0;i<c.length;i++){ if (c[i]==='-') continue; s += res.vars[i] + (c[i]==='0' ? "'" : ''); } return s || '1'; }
+        res.terms.forEach(function(cube){
+          var ms = cubesRes.cubeMinterms(cube).filter(function(m){ return res.ones.indexOf(m) >= 0; });
+          if (ms.length < 2) return;
+          merges.push({ rule: 'Etapa 2 — ' + (rule ? rule.name : 'Factor comun'), desc: 'Termenii diferă doar prin variabila (variabilele) eliminată, deci se reduc la partea comună.', expr: ms.map(mintermStr).join(' + ') + ' → ' + cubeStr(cube) });
+        });
+        if (merges.length) res.steps.splice.apply(res.steps, [1, 1].concat(merges));
+      })();
       showSteps(res);
-      if (window.Progress && typeof Progress.setProgress === 'function') { try { Progress.setProgress('logica','lab:booleana',1); } catch(e){} }
+      if (skipProgress !== true && window.Progress && typeof Progress.setProgress === 'function') { try { Progress.setProgress('logica','lab:booleana',1); } catch(e){} }
     } catch(e) {
       errEl.textContent = 'Eroare: ' + e.message + ' Verifică parantezele și operatorii.';
       document.getElementById('pasi').innerHTML = '';
@@ -135,7 +150,7 @@
     }
     document.getElementById('quizScor').textContent = qOk + ' / ' + qTot;
   };
-  simplifica();
+  simplifica(true);
 })();
 </script>
 </body>
