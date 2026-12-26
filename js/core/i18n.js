@@ -1,6 +1,6 @@
 /* i18n.js — suport RO/EN pentru site.
    Pagini cu geamăn EN (același director, index-en.html): hub, indexul de clasă,
-   cele 12 săptămâni, glosar, resurse, progres, cele 11 laboratoare.
+   cele 12 săptămâni, glosar, resurse, progres, cele 11 laboratoare, clasa Informatică Aplicată și cele 2 laboratoare ale ei.
    Comutatorul din antet navighează între gemeni; pe paginile fără geamăn
    (Algebră, Analiză) comută doar textele din antet/subsol, pe loc.
    Alegerea se păstrează în localStorage ("st:lang"). La încărcare NU se
@@ -23,13 +23,14 @@
     "classes/logica/labs/karnaugh/","classes/logica/labs/booleana/","classes/logica/labs/mux/",
     "classes/logica/labs/decodor/","classes/logica/labs/bistabili/","classes/logica/labs/numaratoare/",
     "classes/logica/labs/registre/","classes/logica/labs/fsm/",
-    "pages/progres/"];
+    "pages/progres/",
+    "classes/informatica/","classes/informatica/labs/writer/","classes/informatica/labs/calc/"];
   var DICT = {
     ro: {
       "chrome.brand":"Practică interactivă","chrome.toate":"Toate clasele",
       "chrome.logica":"Proiectare Logică","chrome.resurse":"Resurse","chrome.glosar":"Glosar",
       "chrome.progres":"Progres","chrome.clasa":"Clasa: {x}",
-      "chrome.clasa.logica":"logica","chrome.clasa.algebra":"algebră","chrome.clasa.analiza":"analiză",
+      "chrome.clasa.logica":"logica","chrome.clasa.algebra":"algebră","chrome.clasa.analiza":"analiză","chrome.clasa.informatica":"Informatică Aplicată",
       "chrome.limba":"Limbă / Language",
       "chrome.nav":"Navigație principală",
       "chrome.footer1":"Site de practică — exerciții, quizuri și laboratoare. Conținut original de exercițiu; materialele de curs rămân în arhiva cursului, nu pe site.",
@@ -87,7 +88,7 @@
       "chrome.brand":"Interactive Practice","chrome.toate":"All classes",
       "chrome.logica":"Digital Logic Design","chrome.resurse":"Resources","chrome.glosar":"Glossary",
       "chrome.progres":"Progress","chrome.clasa":"Class: {x}",
-      "chrome.clasa.logica":"Digital Logic","chrome.clasa.algebra":"Linear Algebra","chrome.clasa.analiza":"Mathematical Analysis",
+      "chrome.clasa.logica":"Digital Logic","chrome.clasa.algebra":"Linear Algebra","chrome.clasa.analiza":"Mathematical Analysis","chrome.clasa.informatica":"Applied Informatics",
       "chrome.limba":"Language",
       "chrome.nav":"Main navigation",
       "chrome.footer1":"Practice site — exercises, quizzes and labs. Original practice content; course materials stay in the course archive, not on this site.",
