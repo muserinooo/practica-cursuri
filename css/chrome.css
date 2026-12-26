@@ -1,0 +1,74 @@
+/* chrome.css — doar stiluri pentru header / footer / navigație (chrome). */
+
+.chrome-container {
+  max-width: var(--hub-latime, 64rem);
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+.chrome-header {
+  background: var(--hub-suprafata, #f8fafc);
+  border-bottom: 1px solid var(--hub-bordura, #e2e8f0);
+}
+
+.chrome-header .chrome-container {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+}
+
+.chrome-sigla {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--hub-text, #0f172a);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.chrome-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+  align-items: center;
+}
+
+.chrome-nav a {
+  color: var(--hub-text, #0f172a);
+  text-decoration: none;
+  padding: 0.4rem 0.6rem;
+  border-radius: 0.5rem;
+  font-size: 0.95rem;
+  white-space: nowrap;
+}
+
+.chrome-nav a:hover {
+  background: var(--hub-bordura, #e2e8f0);
+}
+
+.chrome-nav a.activ {
+  background: var(--hub-accent, #2563eb);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.chrome-clasa-activa {
+  font-size: 0.9rem;
+  color: var(--hub-muted, #64748b);
+}
+
+.chrome-footer {
+  border-top: 1px solid var(--hub-bordura, #e2e8f0);
+  margin-top: 2.5rem;
+  padding: 1.5rem 0 2rem;
+  color: var(--hub-muted, #64748b);
+  font-size: 0.9rem;
+}
+
+.chrome-footer p { margin: 0 0 0.4rem; }
+
+@media (max-width: 40rem) {
+  .chrome-nav { overflow-x: auto; flex-wrap: nowrap; }
+}
