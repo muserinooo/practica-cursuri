@@ -1,0 +1,75 @@
+{
+  "intrebari": [
+    {
+      "explicatie": "Code 110₂ = 6, so output 6 is active (0), the rest are 1: Ȳ₀=1, Ȳ₁=1, Ȳ₂=1, Ȳ₃=1, Ȳ₄=1, Ȳ₅=1, Ȳ₆=0, Ȳ₇=1.",
+      "id": "S4.1",
+      "intrebare": "A 3:8 decoder (DCD) has active-low outputs and receives the select code CBA = 110. What is the logic state of the outputs?",
+      "raspuns": "Ȳ₆ = 0, the other outputs are 1",
+      "tip": "text"
+    },
+    {
+      "explicatie": "Code 011₂ = 3, so output 3 is 1, the rest 0: Y₀=0, Y₁=0, Y₂=0, Y₃=1, Y₄=0, Y₅=0, Y₆=0, Y₇=0.",
+      "id": "S4.2",
+      "intrebare": "A 3:8 decoder has active-high outputs and receives S₂S₁S₀ = 011. What is the state of the outputs?",
+      "raspuns": "Y₃ = 1, the rest are 0",
+      "tip": "text"
+    },
+    {
+      "explicatie": "(a) E = 0 enables: the selected output Y₂ = 0, the rest 1. (b) E = 1 blocks: all outputs are 1, regardless of the selects.",
+      "id": "S4.3",
+      "intrebare": "A 1:4 demultiplexer (DMUX) with active-low outputs receives S₁S₀ = 10. What are the outputs if (a) E = 0, (b) E = 1?",
+      "raspuns": "(a) Y₂ = 0, the rest 1; (b) all outputs are 1",
+      "tip": "text"
+    },
+    {
+      "explicatie": "All must hold at the same time: G1 = 1, G2A = 0 and G2B = 0. If any one is not satisfied, all outputs stay inactive (logic 1).",
+      "id": "S4.4",
+      "intrebare": "Under what conditions is an output of the 74LS138 circuit activated?",
+      "optiuni": [
+        "G1 = 1, G2A = 0 and G2B = 0",
+        "G1 = 0, G2A = 1 and G2B = 1",
+        "G1 = 1, G2A = 1 and G2B = 1",
+        "Any time, if the selection is valid"
+      ],
+      "raspuns": "G1 = 1, G2A = 0 and G2B = 0",
+      "tip": "mcq"
+    },
+    {
+      "explicatie": "(a) Variables a, b, c to the selects (with the weights respected); outputs 2 and 5 go into an OR gate: F = m₂ + m₅. (b) Outputs 2̄ and 5̄ go into a NAND gate: F = ¬(m̄₂·m̄₅) = m₂ + m₅ (DeMorgan).",
+      "id": "S4.5",
+      "intrebare": "Implement F(a, b, c) = Σm(2, 5) using (a) a decoder with active-high outputs and an OR gate; (b) a decoder with active-low outputs and a NAND gate.",
+      "raspuns": "(a) F = m₂ + m₅ with OR; (b) F = ¬(m̄₂·m̄₅) with NAND",
+      "tip": "text"
+    },
+    {
+      "explicatie": "Second canonical form: F = ΠM(0, 1, 3, 4, 6, 7). With M_i = m̄_i, F = ¬(m₀+m₁+m₃+m₄+m₆+m₇) = NOR(m₀, m₁, m₃, m₄, m₆, m₇) — a single 6-input NOR gate tied to the decoder outputs corresponding to the function's zeros. The OR variant (S4.5a) is more economical here, because the function has fewer 1 values than 0 values.",
+      "id": "S4.6",
+      "intrebare": "Implement F(a, b, c) = Σm(2, 5) using a decoder with active-high outputs and a NOR gate. (Hint: start from the second canonical form.)",
+      "raspuns": "F = NOR(m₀, m₁, m₃, m₄, m₆, m₇)",
+      "tip": "text"
+    },
+    {
+      "explicatie": "5 circuits: 4 on the lower stage + 1 on the upper stage. The select word S₃S₂S₁S₀ is split into two fields: S₃S₂ (the high bits) to the upper stage, S₁S₀ to the lower one; the upper stage's outputs enable one circuit of the lower stage; the upper circuit's E input becomes the enable of the whole 1:16 DMUX.",
+      "id": "S4.7",
+      "intrebare": "How many 1:4 DMUX circuits do you need to make a 1:16 DMUX? Draw the block diagram.",
+      "raspuns": 5,
+      "tip": "numeric",
+      "toleranta": 0
+    },
+    {
+      "explicatie": "74LS42 is a decimal decoder (10 outputs). Tie input D (the most significant bit) permanently to ground (logic 0); then codes 8 and 9 can no longer occur, outputs 8̄ and 9̄ never activate again and stay unused. The first 8 outputs form a 3:8 decoder with active-low outputs.",
+      "id": "S4.8",
+      "intrebare": "How do you use the 74LS42 circuit as an 8-output decoder?",
+      "raspuns": "Tie input D permanently to ground (logic 0)",
+      "tip": "text"
+    },
+    {
+      "explicatie": "For each segment write the truth table (4 BCD inputs, 7 outputs) and simplify with the Karnaugh map. Segment a (active-low): it is off (logic 1) only for digits 1 and 4, don't care for 10–15, so a = C̄·(B ⊕ D), where B, C, D are the BCD bits (A = MSB). Check: digit 0 (0000) → a = 1·0 = 0 (on ✓); digit 1 (0001) → a = 1·1 = 1 (off ✓); digit 4 (0100) → a = 1·1 = 1 (off ✓); digit 8 (1000) → a = 1·0 = 0 (on ✓). The other 6 segments are derived the same way, each with its own Karnaugh map.",
+      "id": "S4.9",
+      "intrebare": "Design the BCD → 7-segment display decoder (segments light up with logic 0). For decimal digits, input codes > 9 keep all segments off. Give the expression for segment a.",
+      "raspuns": "a = C̄·(B ⊕ D)",
+      "tip": "text"
+    }
+  ],
+  "saptamana": "S4"
+}

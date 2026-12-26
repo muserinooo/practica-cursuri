@@ -1,0 +1,68 @@
+{
+  "intrebari": [
+    {
+      "explicatie": "Number of selects = log₂(number of data inputs). For 8 inputs → 3 selects; for 32 → 5 selects.",
+      "id": "S5.1",
+      "intrebare": "How many select inputs must a multiplexer with 8 data inputs have? And one with 32?",
+      "raspuns": "8 inputs → 3 selects; 32 inputs → 5 selects",
+      "tip": "text"
+    },
+    {
+      "explicatie": "Select 10₂ = 2, so Y = I₂ = 1. If E = 1 (not enabled), the output is blocked (Y = 0), regardless of the selects and data inputs.",
+      "id": "S5.2",
+      "intrebare": "A 4:1 MUX has S₁S₀ = 10, I₀ = 0, I₁ = 0, I₂ = 1, I₃ = 0. What is Y? And if E = 1 (active-low enable)?",
+      "raspuns": "Y = 1; with E = 1, Y = 0 (blocked)",
+      "tip": "text"
+    },
+    {
+      "explicatie": "Selects: x₀ → A, x₁ → B, x₂ → C (with the weights respected). The data inputs are copied from the truth table: I₀=0, I₁=1, I₂=1, I₃=0, I₄=1, I₅=1, I₆=0, I₇=1.",
+      "id": "S5.3",
+      "intrebare": "Implement F(x₂, x₁, x₀) = Σm(1, 2, 4, 5, 7) with an 8:1 MUX.",
+      "raspuns": "I₀=0, I₁=1, I₂=1, I₃=0, I₄=1, I₅=1, I₆=0, I₇=1",
+      "tip": "text"
+    },
+    {
+      "explicatie": "The subfunctions of x₁ are: I₀ = x₁, I₁ = x̄₁, I₂ = x₁, I₃ = 1. Rearrange the canonical form by the select variables and factor out each select combination; the coefficient of each combination is the subfunction on the respective data input.",
+      "id": "S5.4",
+      "intrebare": "Implement the same function F = Σm(1, 2, 4, 5, 7) with a 4:1 MUX, choosing selects x₂ → A, x₀ → B.",
+      "raspuns": "I₀ = x₁, I₁ = x̄₁, I₂ = x₁, I₃ = 1",
+      "tip": "text"
+    },
+    {
+      "explicatie": "5 circuits: 4 on the primary stage + 1 on the secondary stage. The word S₃S₂S₁S₀ is split: S₃S₂ to the stage with a single circuit, S₁S₀ to the stage with 4 circuits; the first stage's outputs feed as data into the second; the first stage's enables are tied to 0.",
+      "id": "S5.5",
+      "intrebare": "How many 4:1 MUX circuits do you need for a 16:1 MUX? Draw the diagram.",
+      "raspuns": 5,
+      "tip": "numeric",
+      "toleranta": 0
+    },
+    {
+      "explicatie": "The subfunctions of d, in the order of selects 000…111: I₀ = d̄, I₁ = d, I₂ = d, I₃ = d̄, I₄ = d, I₅ = d̄, I₆ = d̄, I₇ = d. For each abc combination take the two values of the function, for d = 0 and d = 1: if they are 0,0 → 0; 1,1 → 1; 0,1 → d; 1,0 → d̄.",
+      "id": "S5.6",
+      "intrebare": "Implement F(a, b, c, d) = Σm(0, 3, 5, 6, 9, 10, 12, 15) with an 8:1 MUX, using a, b, c on the selects.",
+      "raspuns": "I₀ = d̄, I₁ = d, I₂ = d, I₃ = d̄, I₄ = d, I₅ = d̄, I₆ = d̄, I₇ = d",
+      "tip": "text"
+    },
+    {
+      "explicatie": "With a decoder: the minterms are computed only once and shared by all three functions (one OR/NAND gate per function). With a MUX you would need one multiplexer per function, and the minterms inside each MUX cannot be reused. So decoder.",
+      "id": "S5.7",
+      "intrebare": "You need to implement three different binary functions, all of the same 3 variables. Is it more advantageous with a decoder or with a MUX? Why?",
+      "optiuni": [
+        "With a decoder",
+        "With a MUX",
+        "The same, either way",
+        "With NAND gates"
+      ],
+      "raspuns": "With a decoder",
+      "tip": "mcq"
+    },
+    {
+      "explicatie": "Yes. With a single select, e.g. a: for a = 0, F = Σm(0,3) in (b,c), so F₀ = b̄c̄ + bc = XNOR(b, c); for a = 1, F = Σm(5,6) in (b,c), so F₁ = bc̄ + b̄c = XOR(b, c). So I₀ = b ⊙ c, I₁ = b ⊕ c. Note: F = ā·(b⊙c) + a·(b⊕c) — with a 2:1 MUX the problem reduces to two 2-variable subfunctions.",
+      "id": "S5.8",
+      "intrebare": "Implement the function F(a, b, c) = Σm(0, 3, 5, 6) with a 2:1 MUX. Is it possible? What subfunctions appear on the data inputs?",
+      "raspuns": "Yes; I₀ = b ⊙ c, I₁ = b ⊕ c",
+      "tip": "text"
+    }
+  ],
+  "saptamana": "S5"
+}

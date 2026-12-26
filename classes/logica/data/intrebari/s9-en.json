@@ -1,0 +1,82 @@
+{
+  "intrebari": [
+    {
+      "explicatie": "Serial: 8 periods (one per bit). Parallel: a single active clock transition. That is why parallel loading is preferred when speed matters.",
+      "id": "S9.1",
+      "intrebare": "How many clock periods are needed for the serial loading of an 8-bit universal register? And for parallel loading?",
+      "raspuns": "Serial: 8 periods; parallel: a single active clock transition",
+      "tip": "text"
+    },
+    {
+      "explicatie": "Parallel → serial: a PISO register (Parallel In / Serial Out) — load in parallel, read out serially, bit by bit. Serial → parallel: a SIPO register (Serial In / Parallel Out) — load serially, read all bits at once, in parallel.",
+      "id": "S9.2",
+      "intrebare": "What kind of register is needed to convert a binary number from parallel to serial format? And from serial to parallel?",
+      "optiuni": [
+        "Parallel → serial: PISO; serial → parallel: SIPO",
+        "Parallel → serial: SIPO; serial → parallel: PISO",
+        "Both with PIPO",
+        "Both with SISO"
+      ],
+      "raspuns": "Parallel → serial: PISO; serial → parallel: SIPO",
+      "tip": "mcq"
+    },
+    {
+      "explicatie": "74LS95 has the mode input CM: CM = 0 → shift right with clock CKS (serial input SI) — SIPO mode (the parallel outputs are always available, and the last flip-flop's output is also the serial output). CM = 1 → parallel load with clock CKP (parallel inputs A–D) — PIPO mode.",
+      "id": "S9.3",
+      "intrebare": "How do you configure the 74LS95 circuit as a 4-bit SIPO register? And as PIPO?",
+      "raspuns": "CM = 0 → shift (SIPO); CM = 1 → parallel load (PIPO)",
+      "tip": "text"
+    },
+    {
+      "explicatie": "S₁S₀ = 10 (shift from Qd towards Qa, i.e. to the left). The serial input used is LSI (Left Serial Input). Shifting is synchronous, on the positive CLK transition. (The other modes: 00 hold, 01 shift right with RSI, 11 parallel load.)",
+      "id": "S9.4",
+      "intrebare": "How do you configure the 74LS194 circuit for shifting left? What are the select inputs and the serial input used?",
+      "raspuns": "S₁S₀ = 10, serial input LSI",
+      "tip": "text"
+    },
+    {
+      "explicatie": "Initially 0101. After clock 1: 1010 (a 1 enters on the left, a 1 leaves on the right — the least significant bit is lost). Clock 2: 1101. Clock 3: 1110. Clock 4: 1111. (If the serial output were fed back to the input — a ring register — the content would recirculate forever.)",
+      "id": "S9.5",
+      "intrebare": "A 4-bit shift register initially contains 0101 and receives serially, bit by bit, the sequence 1, 1, 1, 1, shifting right. What is the content after each clock?",
+      "raspuns": "After clocks 1–4: 1010, 1101, 1110, 1111",
+      "tip": "text"
+    },
+    {
+      "explicatie": "5₁₀ = 101₂. Shift left by 2 positions (with zeros introduced on the right): 10100₂ = 20₁₀ = 5 × 4 ✓. In general, shifting left by p positions = multiplying by 2^p, shifting right by p positions = (integer) dividing by 2^p.",
+      "id": "S9.6",
+      "intrebare": "Show that multiplying a binary number by 4 means shifting it left by two positions. Example: 5 × 4.",
+      "raspuns": "5 = 101₂ → shift left by 2 → 10100₂ = 20",
+      "tip": "text"
+    },
+    {
+      "explicatie": "2⁵ − 1 = 31 states. State 00000 is excluded (from it the LFSR never escapes, because the XOR feedback always gives 0). With the feedback on the right tap, the sequence goes through all 31 states before repeating — hence the feeling of randomness.",
+      "id": "S9.7",
+      "intrebare": "How many distinct states can a 5-bit pseudorandom number generator (LFSR) have, with the feedback chosen correctly?",
+      "raspuns": 31,
+      "tip": "numeric",
+      "toleranta": 0
+    },
+    {
+      "explicatie": "The retriggerable one accepts trigger commands even in the metastable state — each new command restarts the interval τ from zero. The non-retriggerable one ignores commands arriving while Q = 1. There is no difference if the interval between trigger commands is greater than τ (each pulse manages to finish before the next one).",
+      "id": "S9.8",
+      "intrebare": "What is the difference between a retriggerable and a non-retriggerable monostable? In what situation is there no difference between them?",
+      "raspuns": "The retriggerable one restarts τ at each new trigger; the non-retriggerable one ignores triggers while Q = 1; no difference if the interval between triggers is greater than τ",
+      "tip": "text"
+    },
+    {
+      "explicatie": "Retriggerable monostable, with τ slightly greater than the period of the input pulses. As long as the pulses come in rhythm, each one extends the Q = 1 state and the output stays high. When a pulse is missing, τ expires, Q falls to 0 — and this fall triggers (directly or through a hold flip-flop) the alarm signalling.",
+      "id": "S9.9",
+      "intrebare": "What type of monostable do you use to detect a missing pulse in a pulse train? Explain the principle.",
+      "raspuns": "Retriggerable monostable, with τ slightly greater than the period of the input pulses",
+      "tip": "text"
+    },
+    {
+      "explicatie": "Shifting right already exists in the 74LS95 (CM = 0). Shifting left is obtained by a trick: at each clock a parallel load is commanded (CM = 1), and the parallel inputs are fed the register's outputs shifted one position to the left: A ← QB, B ← QC, C ← QD, D becomes the serial input for the left shift. The price: the proper parallel-load facility is sacrificed.",
+      "id": "S9.10",
+      "intrebare": "How do you build a 4-bit bidirectional register using the 74LS95 circuit?",
+      "raspuns": "Shift left via parallel load with the outputs shifted: A ← QB, B ← QC, C ← QD",
+      "tip": "text"
+    }
+  ],
+  "saptamana": "S9"
+}

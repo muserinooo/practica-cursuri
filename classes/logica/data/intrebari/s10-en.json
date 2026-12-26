@@ -1,0 +1,67 @@
+{
+  "intrebari": [
+    {
+      "explicatie": "In Moore, the output depends only on the present state: Y = F(Q). In Mealy, the output also depends on the input: Y = F(X, Q) — so in Mealy a change of input is seen immediately at the output, whereas in Moore it is only seen at the next clock, when the state changes.",
+      "id": "S10.1",
+      "intrebare": "What is the major difference between a Moore machine and a Mealy machine?",
+      "optiuni": [
+        "In Moore the output depends only on the state; in Mealy it also depends on the input",
+        "In Mealy the output depends only on the state; in Moore it also depends on the input",
+        "There is no difference",
+        "Moore has memory, Mealy has none"
+      ],
+      "raspuns": "In Moore the output depends only on the state; in Mealy it also depends on the input",
+      "tip": "mcq"
+    },
+    {
+      "explicatie": "In Medvedev the output is identical to the state: Y = Q. It is a special case of a Moore machine (the output still depends only on the state, but more than that: it actually is the state).",
+      "id": "S10.2",
+      "intrebare": "What is a Medvedev machine? What is its relation to Moore machines?",
+      "raspuns": "In Medvedev the output is identical to the state: Y = Q; it is a special case of Moore",
+      "tip": "text"
+    },
+    {
+      "explicatie": "n flip-flops give at most 2ⁿ states. For 5 states: 2² = 4 < 5, so 3 flip-flops (8 possible states, 3 unused). For 9 states: 4 flip-flops (16 possible).",
+      "id": "S10.3",
+      "intrebare": "How many flip-flops are needed for a Moore machine with 5 distinct states? And with 9 states?",
+      "raspuns": "5 states → 3 flip-flops; 9 states → 4 flip-flops",
+      "tip": "text"
+    },
+    {
+      "explicatie": "An unconditional transition does not depend on the inputs — the machine makes it at every clock, whatever is on the inputs. At most one unconditional transition can leave a state (otherwise the behaviour would be ambiguous); several conditional transitions can leave instead, one for each input combination.",
+      "id": "S10.4",
+      "intrebare": "What is meant by an unconditional transition? How many unconditional transitions can leave a state of a Moore machine?",
+      "raspuns": 1,
+      "tip": "numeric",
+      "toleranta": 0
+    },
+    {
+      "explicatie": "One clock period. The state can only change at the active clock transition, so it lasts at least one clock.",
+      "id": "S10.5",
+      "intrebare": "What is the minimum duration of a state for a synchronous Moore machine?",
+      "raspuns": "One clock period",
+      "tip": "text"
+    },
+    {
+      "explicatie": "Transition table (Q₁Q₀ | x=0 → Q₁⁺Q₀⁺ | x=1 → Q₁⁺Q₀⁺ | Z₁Z₀): 00 | 01 | 00 | 10; 01 | 11 | 00 | 00; 10 | 10 | 11 | 01; 11 | 10 | 01 | 00. Interpretation: the machine is a 2-bit Gray-code counter: it counts up for x = 0 and down for x = 1, and stops at the end of the scale. Z₁ = 1 signals the minimum state, Z₀ = 1 signals the maximum state.",
+      "id": "S10.6",
+      "intrebare": "Analyse the Moore machine with 2 D flip-flops (the course example): D₁ = x̄·Q₀ + Q₁·Q̄₀, D₀ = XNOR(x, Q₁), Z₁ = Q̄₁·Q̄₀, Z₀ = Q₁·Q̄₀. Build the transition table and interpret the operation.",
+      "raspuns": "Gray-code counter on 2 bits: up for x = 0, down for x = 1; Z₁ = minimum state, Z₀ = maximum state",
+      "tip": "text"
+    },
+    {
+      "explicatie": "If the outputs are taken directly from the state (Z₁ = Q₁, Z₀ = Q₀), the machine behaves as a Medvedev (a special case of Moore), even if the state register is made with JK flip-flops. The machine type is decided by the outputs' dependency, not by the type of flip-flops in the state register.",
+      "id": "S10.7",
+      "intrebare": "A Mealy machine has 2 JK flip-flops in the state register and outputs Z₁ = Q₁, Z₀ = Q₀. What type of machine is it, in fact?",
+      "optiuni": [
+        "Medvedev (a special case of Moore)",
+        "Mealy",
+        "Moore, but not Medvedev",
+        "None — it is a machine without output"
+      ],
+      "raspuns": "Medvedev (a special case of Moore)",
+      "tip": "mcq"
+    }
+  ],
+  "saptamana": "S10"
+}

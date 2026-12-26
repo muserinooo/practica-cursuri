@@ -1,0 +1,95 @@
+{
+  "intrebari": [
+    {
+      "explicatie": "D: Q⁺ = D, so with D = 1, Q⁺ = 1. T: Q⁺ = T·Q̄ + T̄·Q, so with T = 1, Q⁺ = Q̄ (toggles). JK: Q⁺ = J·Q̄ + K̄·Q; with J = 1, K = 0 (set): Q⁺ = 1; with J = 1, K = 1: Q⁺ = Q̄ (toggles).",
+      "id": "S6.1",
+      "intrebare": "Write the functional equations of the D, T and JK flip-flops and say, for each, what happens at the active transition if the passive input is 1.",
+      "raspuns": "D: Q⁺ = 1; T: Q⁺ = Q̄ (toggles); JK (J=1, K=0): Q⁺ = 1; JK (J=K=1): Q⁺ = Q̄",
+      "tip": "text"
+    },
+    {
+      "explicatie": "Q = 1 with J = 1, K = 0 (set) or with J = K = 1 if Q was 0 (toggle). Q = 0 with J = 0, K = 1 (reset) or with J = K = 1 if Q was 1. The combination J = K = 0 means hold (Q does not change).",
+      "id": "S6.2",
+      "intrebare": "For which input combination is a JK flip-flop brought synchronously to state Q = 1? And to state Q = 0?",
+      "raspuns": "Q = 1 with J = 1, K = 0 (or J = K = 1 if Q was 0); Q = 0 with J = 0, K = 1 (or J = K = 1 if Q was 1)",
+      "tip": "text"
+    },
+    {
+      "explicatie": "CLR = 0 forces Q = 0 immediately, without a clock, regardless of J, K or CK. PR = 0 forces Q = 1 immediately, without a clock. The asynchronous inputs take priority over the synchronous ones; activating CLR and PR at the same time is forbidden (a logic contradiction).",
+      "id": "S6.3",
+      "intrebare": "What logic state does a JK flip-flop take if CLR = 0? And a T flip-flop if PR = 0?",
+      "raspuns": "CLR = 0 → Q = 0; PR = 0 → Q = 1, immediately, without a clock",
+      "tip": "text"
+    },
+    {
+      "explicatie": "The inputs are active-low (S̄, R̄). S̄ = 0, R̄ = 1 → set (Q = 1). S̄ = 1, R̄ = 0 → reset (Q = 0). S̄ = R̄ = 1 → hold (Q stays). S̄ = R̄ = 0 → forbidden state (Q = Q̄ = 1, non-complementary outputs) and, worse, on leaving this state the circuit ends up in an unpredictable state (a hazard), because the two signals never return to 1 at exactly the same time.",
+      "id": "S6.4",
+      "intrebare": "Describe the operation of the asynchronous RS latch with NAND gates: the 4 input combinations.",
+      "raspuns": "S̄=0,R̄=1 → set; S̄=1,R̄=0 → reset; S̄=R̄=1 → hold; S̄=R̄=0 → forbidden state",
+      "tip": "text"
+    },
+    {
+      "explicatie": "The D latch is transparent on the active clock level: while CK = 1, Q follows D (Q = D) and can change several times within a single clock level. The D flip-flop copies D into Q only at the active clock transition; between transitions Q stays fixed, whatever D does.",
+      "id": "S6.5",
+      "intrebare": "What is the essential difference between a D latch and a D flip-flop?",
+      "optiuni": [
+        "The latch is transparent on the active level; the flip-flop copies D only at the active transition",
+        "The flip-flop is transparent; the latch copies only at the transition",
+        "There is no difference",
+        "The latch has no clock input"
+      ],
+      "raspuns": "The latch is transparent on the active level; the flip-flop copies D only at the active transition",
+      "tip": "mcq"
+    },
+    {
+      "explicatie": "The transition (edge) the flip-flop 'listens to': rising (0→1) or falling (1→0), depending on the type. Only at this transition can Q change. The opposite transition is called the neutral transition and cannot change the output in any situation.",
+      "id": "S6.6",
+      "intrebare": "What do you understand by 'the active transition of the clock signal'?",
+      "raspuns": "The edge (0→1 or 1→0) the flip-flop 'listens to'; only at it can Q change",
+      "tip": "text"
+    },
+    {
+      "explicatie": "Q⁺ = T·Q̄ + T̄·Q. With T = D⊕Q: if Q = 0, T = D, Q⁺ = D·1 + D̄·0 = D; if Q = 1, T = D̄, Q⁺ = D̄·0 + D·1 = D. So Q⁺ = D in both cases — exactly the D flip-flop's equation.",
+      "id": "S6.7",
+      "intrebare": "Show that a T flip-flop with input T = D ⊕ Q behaves like a D flip-flop.",
+      "raspuns": "Q⁺ = D in both cases",
+      "tip": "text"
+    },
+    {
+      "explicatie": "Substitute T into the T flip-flop equation, Q⁺ = T·Q̄ + T̄·Q, and after algebraic simplifications (including J·Q̄·K̄·Q = 0) you get Q⁺ = J·Q̄ + K̄·Q, i.e. exactly the JK flip-flop's functional equation.",
+      "id": "S6.8",
+      "intrebare": "Show that a T flip-flop with T = J·Q̄ + K̄·Q behaves like a JK flip-flop.",
+      "raspuns": "Q⁺ = J·Q̄ + K̄·Q",
+      "tip": "text"
+    },
+    {
+      "explicatie": "J = K = 1 → the flip-flop toggles at every active transition, so Q is 50 kHz (a divide-by-2). The second flip-flop toggles at every active transition of Q → 25 kHz. This is the principle of asynchronous counters (S7).",
+      "id": "S6.9",
+      "intrebare": "A JK flip-flop has J = K = 1 and receives a 100 kHz clock signal. What frequency does the signal at output Q have? And if you connect output Q to the clock input of a second identical flip-flop?",
+      "raspuns": "Q = 50 kHz; the second flip-flop → 25 kHz",
+      "tip": "short"
+    },
+    {
+      "explicatie": "The D flip-flop with D = Q̄ toggles at every active transition, so Q is the input clock divided by 2. CLK_A is 1 only when CLK = 1 and Q = 1; CLK_B is 1 only when CLK = 1 and Q = 0. The two conditions exclude each other (Q cannot be both 0 and 1), so the pulses never overlap — exactly the requirement of a two-phase clock generator.",
+      "id": "S6.10",
+      "intrebare": "Draw the waveforms for the two-phase clock generator: a D flip-flop with D = Q̄, CLK_A = CLK · Q, CLK_B = CLK · Q̄. Why do the logic-1 durations of the two outputs never overlap?",
+      "raspuns": "Because Q cannot be both 0 and 1 at the same time",
+      "tip": "text"
+    },
+    {
+      "explicatie": "(1) The output can change anywhere during the active clock level, not only at a transition — synchronisation is weak. (2) The RS latch has a forbidden state and a hazard when leaving it. (3) There is no clean separation between 'when' and 'how' the cell is written (the active input is not well delimited from the passive ones). That is why synchronous sequential circuits use flip-flops, not latches.",
+      "id": "S6.11",
+      "intrebare": "What are the shortcomings of latches compared to flip-flops?",
+      "raspuns": "(1) The output can change anywhere on the active level; (2) the RS latch has a forbidden state and a hazard; (3) it does not cleanly separate 'when' from 'how' the cell is written",
+      "tip": "text"
+    },
+    {
+      "explicatie": "The T flip-flop has two states (0, 1). With T = 0, each state has a loop back to itself (hold); with T = 1, the arcs go 0→1 and 1→0 (toggle). The JK flip-flop: with J = K = 0, hold loops; J = 1, K = 0: both states go to 1 (set); J = 0, K = 1: both go to 0 (reset); J = K = 1: toggle arcs 0→1, 1→0.",
+      "id": "S6.12",
+      "intrebare": "Draw the state transition graph for the T flip-flop and for the JK flip-flop.",
+      "raspuns": "T: 2 states, loops with T=0, toggle arcs with T=1; JK: loops with J=K=0, set/reset, toggle with J=K=1",
+      "tip": "text"
+    }
+  ],
+  "saptamana": "S6"
+}

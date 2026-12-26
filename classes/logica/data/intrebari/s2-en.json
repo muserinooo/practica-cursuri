@@ -1,0 +1,67 @@
+{
+  "intrebari": [
+    {
+      "explicatie": "F = a·(b + b̄) = a·1 = a. The common factor (a) and complementation (b + b̄ = 1) were used. This is the adjacency rule: two terms differing in a single variable reduce to the common part.",
+      "id": "S2.1",
+      "intrebare": "Simplify algebraically F = a·b + a·b̄. Which property did you use?",
+      "raspuns": "a",
+      "tip": "short"
+    },
+    {
+      "explicatie": "F = x·y + x̄·y + x·ȳ + x·y (the term x·y may be repeated) = y·(x + x̄) + x·(y + ȳ) = y + x. Quick check: F = 0 only for x = 0, y = 0.",
+      "id": "S2.2",
+      "intrebare": "Simplify F = x·y + x̄·y + x·ȳ. (Hint: use idempotence to duplicate a term.)",
+      "raspuns": "x + y",
+      "tip": "short"
+    },
+    {
+      "explicatie": "All minterms have c = 0, so F = c̄. On the map, the four 1s form a group of 4 cells on the columns with c = 0.",
+      "id": "S2.3",
+      "intrebare": "Using the Karnaugh map, simplify F(a, b, c) = Σm(0, 2, 4, 6).",
+      "raspuns": "c̄",
+      "tip": "short"
+    },
+    {
+      "explicatie": "The four 1s do not group into pairs with a common constant variable — each pair differs in 2 variables — so there are no 2-literal implicants; the minimal expression is XOR over 3 variables (odd parity), equivalent to F = āb̄c + ābc̄ + ab̄c̄ + abc.",
+      "id": "S2.4",
+      "intrebare": "Using the Karnaugh map, simplify F(a, b, c) = Σm(1, 2, 4, 7).",
+      "optiuni": [
+        "a ⊕ b ⊕ c",
+        "a + b + c",
+        "āb̄c̄",
+        "ab + ac + bc"
+      ],
+      "raspuns": "a ⊕ b ⊕ c",
+      "tip": "mcq"
+    },
+    {
+      "explicatie": "All minterms have c = 0 (the 8 cells with c = 0 form a group of 8), so F = c̄.",
+      "id": "S2.5",
+      "intrebare": "Simplify F(a, b, c, d) = Σm(0, 1, 4, 5, 8, 9, 12, 13).",
+      "raspuns": "c̄",
+      "tip": "short"
+    },
+    {
+      "explicatie": "Grouping {0, 1, 2, 3} (using don't cares 0 and 2) gives ā·b̄; grouping {1, 3, 5, 7} (with don't care 5) gives ā·d. Without the don't cares, three terms would have been needed.",
+      "id": "S2.6",
+      "intrebare": "Simplify F(a, b, c, d) = Σm(1, 3, 7) + d(0, 2, 5), where d(...) are don't care values.",
+      "raspuns": "F = ā·b̄ + ā·d",
+      "tip": "text"
+    },
+    {
+      "explicatie": "F = Σm(0, 3, 6, 9, 12, 15). No 1 has an adjacent neighbour in the set (each pair differs in at least 2 bits), so each 1 stays isolated: F = āb̄c̄d̄ + āb̄cd + ābcd̄ + ab̄c̄d + abc̄d̄ + abcd. Lesson: not every function simplifies — sometimes the canonical form is also the minimal one. NAND implementation: one 4-input NAND gate per term, plus one 6-input NAND gate (DeMorgan).",
+      "id": "S2.7",
+      "intrebare": "A circuit with 4 inputs gives logic 1 for the input combinations divisible by 3 (0, 3, 6, 9, 12, 15). Does the function simplify with the Karnaugh map?",
+      "raspuns": "No, it does not simplify; the canonical form with 6 terms remains",
+      "tip": "text"
+    },
+    {
+      "explicatie": "y·z = y·z·(x + x̄) = x·y·z + x̄·y·z; the first term is absorbed by x·y, the second by x̄·z. Graphically: the term y·z is covered by the union of the other two groups — it is a non-essential (redundant) prime implicant.",
+      "id": "S2.8",
+      "intrebare": "Prove the equality x·y + x̄·z + y·z = x·y + x̄·z (the consensus theorem) and say what it means graphically on the Karnaugh map.",
+      "raspuns": "The term y·z is redundant (a non-essential prime implicant)",
+      "tip": "text"
+    }
+  ],
+  "saptamana": "S2"
+}

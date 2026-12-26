@@ -1,0 +1,77 @@
+{
+  "intrebari": [
+    {
+      "explicatie": "The order is: (1) formal description, (2) state reduction, (3) state assignment, (4) transition/output table with excitations, (5) equations (minimised with Karnaugh), (6) implementation.",
+      "id": "S11.1",
+      "intrebare": "List the steps of synthesising the logic circuit of an FSM machine, in order.",
+      "optiuni": [
+        "Formal description of the operation (from words → state diagram/table)",
+        "Reducing the number of states (equivalent states)",
+        "State assignment (binary coding)",
+        "Transition/output table with the excitation signals",
+        "Equations of the excitation and output functions (minimised with Karnaugh)",
+        "Implementation (the logic circuit)"
+      ],
+      "raspuns": [
+        "Formal description of the operation (from words → state diagram/table)",
+        "Reducing the number of states (equivalent states)",
+        "State assignment (binary coding)",
+        "Transition/output table with the excitation signals",
+        "Equations of the excitation and output functions (minimised with Karnaugh)",
+        "Implementation (the logic circuit)"
+      ],
+      "tip": "ordering"
+    },
+    {
+      "explicatie": "When (a) they give the same outputs (in Mealy, for all input combinations) and (b) for each input combination they lead to the same next state (or to states that are in turn equivalent to each other). Input combinations that never occur are entered as don't care and help the reduction.",
+      "id": "S11.2",
+      "intrebare": "When are two states of a machine equivalent (and so able to be merged)?",
+      "raspuns": "When they give the same outputs and, for each input, lead to the same next state (or to states that are in turn equivalent)",
+      "tip": "text"
+    },
+    {
+      "explicatie": "Successive states (which follow each other in operation) are given codes differing by a single bit. Advantage: the transition functions' expressions become simpler (fewer variables change at once), so the final circuit has fewer gates.",
+      "id": "S11.3",
+      "intrebare": "What is minimum-variation coding of states? What advantage does it bring?",
+      "raspuns": "Successive states are given codes differing by a single bit; the transition expressions become simpler",
+      "tip": "text"
+    },
+    {
+      "explicatie": "Transition table (Q₁Q₀ | x=0 | x=1 | Y): 00 | 01 | 11 | 0; 01 | 10 | 00 | 0; 10 | 11 | 01 | 0; 11 | 00 | 10 | 1. Equations (from the Karnaugh diagrams, then simplified): D₁ = Q₁ ⊕ Q₀ ⊕ x (XOR on 3 inputs), D₀ = Q̄₀, Y = Q₁·Q₀. Circuit: two XOR gates for D₁ (or one 3-input XOR gate), one inverter for D₀, one AND gate for Y.",
+      "id": "S11.4",
+      "intrebare": "Synthesise with D flip-flops the Moore machine with the graph from the course (example 1): 2 state variables Q₁Q₀, one input x, one output Y (Y = 1 only in state 11).",
+      "raspuns": "D₁ = Q₁ ⊕ Q₀ ⊕ x; D₀ = Q̄₀; Y = Q₁·Q₀",
+      "tip": "text"
+    },
+    {
+      "explicatie": "From the transition table and the JK flip-flop excitation table: J₁ = K₁ = x ⊕ Q₀, J₀ = K₀ = 1. So: one XOR gate for J₁/K₁ and two ties to logic 1 for J₀/K₀. The JK circuit is simpler than the D one (which needed a 3-input XOR + inverter): the JK flip-flop 'knows' more logic inside, because it has two passive inputs.",
+      "id": "S11.5",
+      "intrebare": "Synthesise the same machine (S11.4) with JK flip-flops. Compare the complexity with the D version.",
+      "raspuns": "J₁ = K₁ = x ⊕ Q₀; J₀ = K₀ = 1 — the JK circuit is simpler",
+      "tip": "text"
+    },
+    {
+      "explicatie": "2 flip-flops (4 possible states). The table has 4 states × 4 input combinations = 16 rows; on each row: the next state (2 bits) + the 4 JK excitation signals + the outputs (2 bits, which also depend on the inputs).",
+      "id": "S11.6",
+      "intrebare": "A Mealy machine has 2 inputs (X₁X₀), 2 outputs (Y₁Y₀) and 2 state variables. How many flip-flops does it need and how many rows does the transition table have?",
+      "raspuns": 16,
+      "tip": "numeric",
+      "toleranta": 0
+    },
+    {
+      "explicatie": "Columns: present state | inputs | next state | outputs. In Mealy, the outputs are entered on the same row as the transition (because they depend on the input), not next to the state as in Moore. Each arc of the graph becomes a row (or several, if the arc covers several input combinations — e.g. an arc labelled '0x/1' splits into two rows).",
+      "id": "S11.7",
+      "intrebare": "Convert a Mealy transition graph into a transition table: what are the table's columns and how are the outputs entered?",
+      "raspuns": "Columns: present state | inputs | next state | outputs; in Mealy the outputs are entered on the same row as the transition",
+      "tip": "text"
+    },
+    {
+      "explicatie": "Worth it when the excitation functions have many variables and the available MUX has enough selects (cases A/B from S5): each excitation function becomes a MUX with the variables on the selects and the values/subfunctions on the data inputs. Not worth it when you have several functions with the same variables and want to reuse the minterms (then a decoder is better) or when the gate circuit comes out smaller (simple functions, of 2–3 variables).",
+      "id": "S11.8",
+      "intrebare": "Implement the excitation functions of an FSM machine using multiplexers instead of gate networks. When is it worth it and when not?",
+      "raspuns": "Worth it when the functions have many variables and the MUX has enough selects; not worth it when you want to reuse minterms (then decoder) or when the gate circuit comes out smaller",
+      "tip": "text"
+    }
+  ],
+  "saptamana": "S11"
+}

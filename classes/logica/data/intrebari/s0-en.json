@@ -1,0 +1,48 @@
+{
+  "intrebari": [
+    {
+      "explicatie": "Successive divisions by 2: 193→96 remainder 1, 96→48 remainder 0, 48→24 remainder 0, 24→12 remainder 0, 12→6 remainder 0, 6→3 remainder 0, 3→1 remainder 1, 1→0 remainder 1. The remainders read backwards give 11000001.",
+      "id": "S0.1",
+      "intrebare": "Convert the decimal number 193 to binary.",
+      "raspuns": "11000001",
+      "tip": "text"
+    },
+    {
+      "explicatie": "994 : 16 = 62 remainder 2; 62 : 16 = 3 remainder 14, i.e. E; 3 : 16 = 0 remainder 3. The digits read backwards: 3E2.",
+      "id": "S0.2",
+      "intrebare": "Convert the decimal number 994 to hexadecimal.",
+      "raspuns": "3E2",
+      "tip": "text"
+    },
+    {
+      "explicatie": "5·16³ + 15·16² + 2·16 + 10 = 20480 + 3840 + 32 + 10 = 24362.",
+      "id": "S0.3",
+      "intrebare": "Convert the hexadecimal number 5F2A to decimal.",
+      "raspuns": 24362,
+      "tip": "numeric",
+      "toleranta": 0
+    },
+    {
+      "explicatie": "(a) 64 + 4 + 2 + 1 = 71. (b) Grouped 4 bits at a time: 0100 0111 means the digits 4 and 7, so 47. The same string means different things depending on the code — the code must be known before interpreting.",
+      "id": "S0.4",
+      "intrebare": "What decimal value does the bit string 01000111 have when interpreted (a) as a natural binary number, (b) as a BCD-coded number?",
+      "raspuns": "(a) 71; (b) 47",
+      "tip": "text"
+    },
+    {
+      "explicatie": "The most significant bit is copied (1). Each following bit is the XOR of neighbouring bits in the binary number: 1⊕0=1, 0⊕1=1, 1⊕1=0, so 1110.",
+      "id": "S0.5",
+      "intrebare": "Write the 4-bit Gray code corresponding to the binary number 1011.",
+      "raspuns": "1110",
+      "tip": "text"
+    },
+    {
+      "explicatie": "47 in BCD: 4 → 0100, 7 → 0111, so 0100 0111. In natural binary 47 = 101111 (6 bits), whereas BCD uses 4 bits per decimal digit, so 8 bits here — BCD preserves the decimal structure, digit by digit.",
+      "id": "S0.6",
+      "intrebare": "Write the decimal number 47 in BCD code and explain why BCD is not the same thing as natural binary.",
+      "raspuns": "0100 0111",
+      "tip": "text"
+    }
+  ],
+  "saptamana": "S0"
+}

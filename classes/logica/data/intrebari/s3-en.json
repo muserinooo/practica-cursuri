@@ -1,0 +1,59 @@
+{
+  "intrebari": [
+    {
+      "explicatie": "{NAND} and {NOR} are complete: from NAND you make NOT by tying the inputs together, then AND and OR via DeMorgan. {AND, OR} is not complete — negation is missing, you cannot make even an inverter. {XOR} is not complete — with XOR alone you cannot get the constant 1 nor the AND function.",
+      "id": "S3.1",
+      "intrebare": "Which of the following operator systems are complete?",
+      "optiuni": [
+        "{NAND}",
+        "{NOR}",
+        "{AND, OR}",
+        "{XOR}"
+      ],
+      "raspuns": [
+        "{NAND}",
+        "{NOR}"
+      ],
+      "tip": "multi"
+    },
+    {
+      "explicatie": "3 gates. F = ¬(¬(a·b)·c̄): NAND1 computes ¬(a·b), NAND2 computes c̄ (NAND with its inputs tied together), NAND3 gives ¬(NAND1·NAND2) = F.",
+      "id": "S3.2",
+      "intrebare": "Implement F = a·b + c using only NAND gates. How many gates do you need?",
+      "raspuns": 3,
+      "tip": "numeric",
+      "toleranta": 0
+    },
+    {
+      "explicatie": "3 gates. F = ¬(¬(a+b) + c̄): NOR1 computes ¬(a+b), NOR2 computes c̄, NOR3 gives ¬(NOR1 + NOR2) = F.",
+      "id": "S3.3",
+      "intrebare": "Implement F = (a + b)·c using only NOR gates. How many gates do you need?",
+      "raspuns": 3,
+      "tip": "numeric",
+      "toleranta": 0
+    },
+    {
+      "explicatie": "The canonical-form version F = āb + ab̄ needs one NAND per product (2), one NAND for each variable negation (2) and one for the final sum (1) = 5 gates. The 4-gate circuit: n₁ = ¬(a·b), n₂ = ¬(a·n₁), n₃ = ¬(b·n₁), F = ¬(n₂·n₃) = a ⊕ b — it reuses n₁ in both branches.",
+      "id": "S3.4",
+      "intrebare": "Implement the XOR gate using only 4 NAND gates (the 'clever' circuit). How many gates does the direct version from the canonical form require?",
+      "raspuns": 5,
+      "tip": "numeric",
+      "toleranta": 0
+    },
+    {
+      "explicatie": "Table: X=0→Y=3, 1→4, 2→5, 3→6, 4→7, 5→8, 6→9, 7→10. y₀ = x₀; y₁ = XNOR(x₁, x₀); y₂ = XNOR(x₂, P) where P = x₁ ⊕ x₀; y₃ = x₂·P. The product P is computed only once and used for y₂ and y₃. The implementation needs 7 gates in 3 chips (74LS04, 74LS08, 74LS266).",
+      "id": "S3.5",
+      "intrebare": "Design the circuit Y = X + 3 (X on 3 bits, Y on 4 bits): write the truth table, simplify each output and give the combinational logic circuit.",
+      "raspuns": "y₀ = x₀; y₁ = XNOR(x₁, x₀); y₂ = XNOR(x₂, P); y₃ = x₂·P, with P = x₁ ⊕ x₀",
+      "tip": "text"
+    },
+    {
+      "explicatie": "Table: 0→7, 1→8, 2→9, 3→10, 4→11, 5→12, 6→13, 7→14. y₀ = x̄₀; y₁ = XNOR(x₁, x₀); y₂ = x₂·(x̄₁ + x₀) + x̄₂·x̄₁·x̄₀; y₃ = x₂ + x₁ + x₀. Check: for X = 5 (101): y₀ = 0, y₁ = XNOR(0,1) = 0, y₂ = 1·(1+1) + 0 = 1, y₃ = 1 → Y = 1100₂ = 12 ✓ (5 + 7). Conversion to NAND-NAND is done by applying DeMorgan to each expression.",
+      "id": "S3.6",
+      "intrebare": "Design the circuit Y = X + 7 (X on 3 bits, Y on 4 bits) and implement it with NAND gates.",
+      "raspuns": "y₀ = x̄₀; y₁ = XNOR(x₁, x₀); y₂ = x₂·(x̄₁ + x₀) + x̄₂·x̄₁·x̄₀; y₃ = x₂ + x₁ + x₀",
+      "tip": "text"
+    }
+  ],
+  "saptamana": "S3"
+}

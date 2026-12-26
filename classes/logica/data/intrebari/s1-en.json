@@ -1,0 +1,89 @@
+{
+  "intrebari": [
+    {
+      "explicatie": "With the unused inputs at 1: Y = ¬(A·B·1·1) = ¬(A·B), i.e. exactly the 2-input NAND function, because 1 is the neutral element of the product.",
+      "id": "S1.1",
+      "intrebare": "How do you use a 4-input NAND gate as a 2-input NAND gate?",
+      "raspuns": "Tie the two unused inputs to logic 1.",
+      "tip": "text"
+    },
+    {
+      "explicatie": "Three gates: two on the first level compute A·B and C·D, the third multiplies them: Y = (A·B)·(C·D). In general, for n inputs you need n−1 2-input gates.",
+      "id": "S1.2",
+      "intrebare": "How do you build a 4-input AND from 2-input AND gates? How many gates do you need?",
+      "raspuns": 3,
+      "tip": "numeric",
+      "toleranta": 0
+    },
+    {
+      "explicatie": "AND → logic 1 (the neutral element of the product: X·1 = X); OR → logic 0 (the neutral element of the sum: X+0 = X). A wrongly tied input blocks the gate: AND with 0 always gives 0, OR with 1 always gives 1.",
+      "id": "S1.3",
+      "intrebare": "Match each gate with the logic level its unused input is tied to, so the gate does not get stuck.",
+      "perechi": [
+        [
+          "AND",
+          "logic 1"
+        ],
+        [
+          "OR",
+          "logic 0"
+        ]
+      ],
+      "raspuns": {
+        "AND": "logic 1",
+        "OR": "logic 0"
+      },
+      "tip": "match"
+    },
+    {
+      "explicatie": "F = 1 for 011, 101, 110 and 0 otherwise. Disjunctive form: F = ābc + ab̄c + abc̄. Conjunctive form: F = (a+b+c)(a+b+c̄)(a+b̄+c)(ā+b+c)(ā+b̄+c̄) = ΠM(0, 1, 2, 4, 7). Circuit from the first form: three 3-input AND gates (one per minterm), whose outputs feed into a 3-input OR gate.",
+      "id": "S1.4",
+      "intrebare": "For the function F(a, b, c) = Σm(3, 5, 6) write the two canonical forms.",
+      "raspuns": "F = ābc + ab̄c + abc̄; F = ΠM(0, 1, 2, 4, 7)",
+      "tip": "text"
+    },
+    {
+      "explicatie": "SOP: F = ĀB + AB̄. POS: F = (A+B)(Ā+B̄). Both describe the same function: F = 1 exactly when the inputs differ.",
+      "id": "S1.5",
+      "intrebare": "Write the canonical forms of the XOR gate, F = A ⊕ B.",
+      "raspuns": "F = ĀB + AB̄; F = (A+B)(Ā+B̄)",
+      "tip": "text"
+    },
+    {
+      "explicatie": "SOP: G = AB + ĀB̄. POS: G = (Ā+B)(A+B̄). G = 1 exactly when the inputs agree.",
+      "id": "S1.6",
+      "intrebare": "Write the canonical forms of the XNOR gate, G = A ⊙ B.",
+      "raspuns": "G = AB + ĀB̄; G = (Ā+B)(A+B̄)",
+      "tip": "text"
+    },
+    {
+      "explicatie": "F̄ = ¬(x·ȳ + z) = ¬(x·ȳ)·z̄ = (x̄ + y)·z̄. Apply DeMorgan once for the outer sum, then once for the product x·ȳ.",
+      "id": "S1.7",
+      "intrebare": "Find the complement of the function F = x·ȳ + z.",
+      "raspuns": "F̄ = (x̄ + y)·z̄",
+      "tip": "text"
+    },
+    {
+      "explicatie": "F = 1 for 011, 101, 110, 111, so F = ābc + ab̄c + abc̄ + abc. The expression later simplifies to F = ab + ac + bc (see S2).",
+      "id": "S1.8",
+      "intrebare": "A lamp lights up (F = 1) if at least two of three switches are closed. Write the first canonical form of the function F.",
+      "raspuns": "F = ābc + ab̄c + abc̄ + abc",
+      "tip": "text"
+    },
+    {
+      "explicatie": "Y = ¬(x₂·x₁ + x₀)·x₀. If x₀ = 0, the second factor is 0, so Y = 0. If x₀ = 1, then x₂·x₁ + x₀ = 1, so ¬(1) = 0 and Y = 0. The circuit does nothing useful — a trap showing that a circuit must be checked with the truth table, not just 'read' gate by gate.",
+      "id": "S1.9",
+      "intrebare": "A circuit with three inputs x₂, x₁, x₀ (AND on x₂,x₁, then NOR with x₀, then AND with x₀) has output Y = 0 for all 8 input combinations.",
+      "raspuns": true,
+      "tip": "truefalse"
+    },
+    {
+      "explicatie": "m₃ = x₂·x̄₁·x₀ (in the product, the variable is direct if the bit is 1, complemented if it is 0). Negating and applying DeMorgan: m̄₃ = x̄₂ + x₁ + x̄₀ = M₃ (in the sum, the variable is direct if the bit is 0, complemented if it is 1). So m₃ = M̄₃ and, symmetrically, M₃ = m̄₃.",
+      "id": "S1.10",
+      "intrebare": "Show that between minterm m₃ and maxterm M₃ of a 3-variable function there is the relation m₃ = M̄₃.",
+      "raspuns": "m₃ = x₂·x̄₁·x₀; M₃ = x̄₂ + x₁ + x̄₀",
+      "tip": "text"
+    }
+  ],
+  "saptamana": "S1"
+}

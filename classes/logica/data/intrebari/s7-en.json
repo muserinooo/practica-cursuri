@@ -1,0 +1,78 @@
+{
+  "intrebari": [
+    {
+      "explicatie": "6-bit binary: 2⁶ = 64 states (0–63). BCD on two decades: 10² = 100 states (0–99); the maximum state is 99₁₀ = 1001 1001_BCD.",
+      "id": "S7.1",
+      "intrebare": "How many distinct states does a 6-bit binary counter have? And a BCD counter on two decades? What is the maximum state of the BCD one?",
+      "raspuns": "6-bit binary: 64 states (0–63); BCD 2 decades: 100 states, maximum 99",
+      "tip": "text"
+    },
+    {
+      "explicatie": "n = log₂(128) = 7 flip-flops.",
+      "id": "S7.2",
+      "intrebare": "How many flip-flops are needed for a binary counter with 128 distinct states?",
+      "raspuns": 7,
+      "tip": "numeric",
+      "toleranta": 0
+    },
+    {
+      "explicatie": "Q₀ = 50 kHz, Q₁ = 25 kHz, Q₂ = 12.5 kHz — each flip-flop halves the frequency, so the division factor at Q₂ is K = 2³ = 8.",
+      "id": "S7.3",
+      "intrebare": "A 100 kHz signal is applied to the input of a binary counter. What frequency do the signals at outputs Q₀, Q₁, Q₂ have?",
+      "raspuns": "Q₀ = 50 kHz, Q₁ = 25 kHz, Q₂ = 12.5 kHz",
+      "tip": "text"
+    },
+    {
+      "explicatie": "Disadvantage: the short-lived intermediate states when moving between states (because of the ripple propagation) — they can generate false pulses ('glitches') in the circuits driven by the outputs. Advantage: very simple and cheap circuits, ideal for large capacities (10–20 bits) in integrated form.",
+      "id": "S7.4",
+      "intrebare": "What is the main disadvantage of asynchronous counters? And the main advantage?",
+      "raspuns": "Disadvantage: intermediate states ('glitches'); advantage: very simple and cheap circuits",
+      "tip": "text"
+    },
+    {
+      "explicatie": "5 intermediate states: 111110 → 111100 → 111000 → 110000 → 100000 → 000000. The worst case is the transition 111…1 → 000…0, when all flip-flops must toggle; in general n−1 intermediate states appear in an n-bit counter.",
+      "id": "S7.5",
+      "intrebare": "How many unwanted intermediate states appear in a 6-bit asynchronous binary counter at the transition from the maximum state to 0? When does the worst case occur?",
+      "raspuns": 5,
+      "tip": "numeric",
+      "toleranta": 0
+    },
+    {
+      "explicatie": "Use a 4-bit counter (12 ≤ 16). The allowed states are 0–11, the first forbidden state is 12 = 1100₂. The reset is commanded when Q₃ = 1 and Q₂ = 1: R = ¬(Q₃·Q₂), i.e. a single 2-input NAND gate on Q₃ and Q₂. State 12 is 'touched tangentially' (a few nanoseconds) and the counter returns to 0.",
+      "id": "S7.6",
+      "intrebare": "Design a frequency divider with K = 12 using a 4-bit binary counter.",
+      "raspuns": "Reset at the first forbidden state 12 = 1100₂: R = ¬(Q₃·Q₂), a 2-input NAND gate",
+      "tip": "text"
+    },
+    {
+      "explicatie": "74LS93 configured as a 4-bit counter (Q₀ → CP₁). The first forbidden state is 10 = 1010₂, so reset when Q₃·Q₁ = 1. Connections: Q₃ → MR₁, Q₁ → MR₂ (clearing on the 74LS93 is MR₁ = MR₂ = 1). This gives a divide-by-10 (a BCD counter on one decade, in fact).",
+      "id": "S7.7",
+      "intrebare": "Design a frequency divider with K = 10 using the 74LS93 circuit.",
+      "raspuns": "Reset at 10 = 1010₂: Q₃ → MR₁, Q₁ → MR₂",
+      "tip": "text"
+    },
+    {
+      "explicatie": "K = 50 = 10 × 5. First stage: divide-by-10 (as in S7.7). Second stage: divide-by-5 (reset at the first forbidden state 5 = 0101₂, so R = Q₂·Q₀). The two dividers are connected in series; the overall factor is the product of the factors: 10 × 5 = 50.",
+      "id": "S7.8",
+      "intrebare": "Design a frequency divider with K = 50 using 74LS93 circuits.",
+      "raspuns": "K = 50 = 10 × 5: a divide-by-10 in series with a divide-by-5",
+      "tip": "text"
+    },
+    {
+      "explicatie": "Three 74LS93 circuits, each configured for 4 bits (Q₀ → CP₁). Output Q₃ of each circuit is connected to input CP₀ of the next (Ripple Count). The MR₁ inputs of all circuits are tied together (R₁), likewise MR₂ (R₂); clearing the large counter requires R₁ = R₂ = 1.",
+      "id": "S7.9",
+      "intrebare": "Build a 12-bit asynchronous binary counter using 74LS93 circuits.",
+      "raspuns": "Three 74LS93 circuits, Q₃ of each to CP₀ of the next (Ripple Count)",
+      "tip": "text"
+    },
+    {
+      "explicatie": "δ = 0.5 at any output (each flip-flop stays half the period at 1, half at 0). The chain's overall factor is the product: K = 9 × 8 × 16 = 1152.",
+      "id": "S7.10",
+      "intrebare": "What is the duty cycle of the signal at any output of a binary counter? And the overall division factor of a chain of three dividers with K₁ = 9, K₂ = 8, K₃ = 16?",
+      "raspuns": 1152,
+      "tip": "calc",
+      "toleranta": 0
+    }
+  ],
+  "saptamana": "S7"
+}
