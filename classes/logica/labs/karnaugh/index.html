@@ -95,7 +95,7 @@
         var m = idxOf(r, c);
         var v = cells[m] == null ? 0 : cells[m];
         var cls = v === 1 ? 'on' : v === '*' ? 'dc' : 'off';
-        if (groupSel.indexOf(m) >= 0) cls += ' grp';
+        if (groupSel.indexOf(m) >= 0) cls += ' grp sel'; /* sel = contur accent; fără el, selecția e invizibilă (grp e aproape aceeași nuanță ca celulele 1) */
         var gIdx = -1;
         savedGroups.forEach(function(g, gi){ if (gIdx < 0 && g.indexOf(m) >= 0) gIdx = gi; });
         var saved = gIdx >= 0;
