@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Decodificator / DMUX — Proiectare Logică</title>
+<link rel="stylesheet" href="../_lib/lab.css">
+<style>
+.seg{fill:#e2e8f0;stroke:#fff;stroke-width:2}
+.seg.on{fill:#dc2626}
+.outbox{display:inline-block;min-width:64px;text-align:center;border:2px solid #334155;border-radius:8px;padding:8px;margin:4px;font-family:monospace}
+.outbox.act{background:#dcfce7;border-color:var(--ok)}
+.outbox.inact{background:#f1f5f9}
+</style>
+</head>
+<body data-clasa="logica">
+<div id="header"></div>
+<main>
+<h1>Decodificator (DCD) și demultiplexor (DMUX)</h1>
+<p class="muted">S4 — Un DCD are n intrări de selecție și 2ⁿ ieșiri; o singură ieșire e activă — cea al cărei număr e codul de selecție. Cu intrare de validare Enable devine DMUX: distribuie informația de pe E spre ieșirea selectată.</p>
+
+<div class="card">
+  <h2>Simulator DCD / DMUX</h2>
+  <div class="row">
+    <label for="dsize">Mărimea:</label>
+    <select id="dsize"><option value="2">DCD 2:4</option><option value="3" selected>DCD 3:8</option></select>
+    <label for="polar">Ieșiri active pe:</label>
+    <select id="polar"><option value="1">1 (active pe 1)</option><option value="0">0 (active pe 0)</option></select>
+    <label>Validare E:</label>
+    <button id="btnE" type="button">E = 0 (validat)</button>
+  </div>
+  <p class="muted">E activ pe 0 aici (ca la 74LS138: G1=1, G2A=G2B=0). Dacă E = 1, toate ieșirile stau inactive.</p>
+  <h3>Selecții (atinge ca să comuți)</h3>
+  <div class="row" id="selBtns"></div>
+  <h3>Ieșiri</h3>
+  <div id="outs"></div>
+  <p id="dcdExpl" class="muted"></p>
+</div>
+
+<div class="card">
+  <h2>Implementează funcția cu DCD</h2>
+  <p class="muted">Ieșirile DCD sunt mintermenii funcției. Cu ieșiri active pe 1 aduni mintermenii cu OR; cu ieșiri active pe 0 îi aduni cu NAND (De Morgan).</p>
+  <label for="mintermi">Mintermeni (Σm), funcția de 3 variabile:</label>
+  <input id="mintermi" class="mono" value="2, 5" style="width:100%">
+  <div class="row" style="margin-top:8px">
+    <button id="calcDcd" type="button" class="primary">Calculează implementarea</button>
+  </div>
+  <div id="dcdRez"></div>
+</div>
+
+<div class="card">
+  <h2>Decodor BCD → afișaj cu 7 segmente</h2>
+  <p class="muted">Apasă pe biții BCD (A = cel mai semnificativ). Segmentele luminează cu 0 logic în schema din curs; aici segmentul aprins e roșu. Codurile peste 9 țin toate segmentele stinse.</p>
+  <div class="row" id="bcdBtns"></div>
+  <svg id="seg7" viewBox="0 0 120 200" style="max-width:200px;margin:10px auto" role="img" aria-label="Afișaj cu 7 segmente">
+    <polygon class="seg" id="seg-a" points="20,10 100,10 90,25 30,25"/>
+    <polygon class="seg" id="seg-b" points="100,12 112,22 106,92 94,82"/>
+    <polygon class="seg" id="seg-c" points="106,108 112,178 100,188 94,118"/>
+    <polygon class="seg" id="seg-d" points="20,190 100,190 90,175 30,175"/>
+    <polygon class="seg" id="seg-e" points="14,108 20,178 30,188 26,118"/>
+    <polygon class="seg" id="seg-f" points="14,22 26,12 30,82 20,92"/>
+    <polygon class="seg" id="seg-g" points="30,95 90,95 100,100 90,105 30,105"/>
+  </svg>
+  <p id="segInfo" class="big" style="text-align:center">Cifra: 0</p>
+</div>
+</main>
+<div id="footer"></div>
+<script src="../_lib/logic.js"></script>
+<script src="../../../../js/core/chrome.js"></script>
+<script src="../../../../js/core/progress.js"></script>
+<script>
+(function(){
+  var n = 3, sel = [0,0,0], polar = 1, E = 0;
+  var selBtns = document.getElementById('selBtns'), outsEl = document.getElementById('outs');
+  function render(){
+    selBtns.innerHTML = '';
+    for (var i = 0; i < n; i++) {
+      (function(i){
+        var b = document.createElement('button');
+        b.type='button'; b.textContent = 'S' + (n-1-i) + ' = ' + sel[i];
+        b.onclick = function(){ sel[i] = 1 - sel[i]; render(); };
+        selBtns.appendChild(b);
+      })(i);
+    }
+    var code = 0; sel.forEach(function(s){ code = (code<<1)|s; });
+    outsEl.innerHTML = '';
+    for (var j = 0; j < (1<<n); j++) {
+      var active = (E === 0 && j === code);
+      var val = active ? polar : 1 - polar;
+      var d = document.createElement('span');
+      d.className = 'outbox ' + (active ? 'act' : 'inact');
+      d.textContent = 'Y' + j + ' = ' + val;
+      outsEl.appendChild(d);
+    }
+    document.getElementById('dcdExpl').textContent = E === 1
+      ? 'E = 1 blochează decodorul: nicio ieșire nu e activă, indiferent de selecții.'
+      : 'Codul de selecție ' + sel.join('') + '₂ = ' + code + ' → ieșirea Y' + code + ' e activă (' + polar + '), restul sunt ' + (1-polar) + '.';
+  }
+  document.getElementById('dsize').onchange = function(){ n = +this.value; sel = []; for (var i=0;i<n;i++) sel.push(0); render(); };
+  document.getElementById('polar').onchange = function(){ polar = +this.value; render(); };
+  document.getElementById('btnE').onclick = function(){ E = 1 - E; this.textContent = 'E = ' + E + (E===0 ? ' (validat)' : ' (blocat)'); render(); };
+
+  document.getElementById('calcDcd').onclick = function(){
+    var mins = document.getElementById('mintermi').value.split(/[,\s]+/).filter(Boolean).map(Number);
+    var rez = document.getElementById('dcdRez');
+    if (mins.some(function(m){ return isNaN(m) || m < 0 || m > 7; })) { rez.innerHTML = '<p class="bad">Mintermenii trebuie să fie între 0 și 7.</p>'; return; }
+    var zeros = []; for (var m = 0; m < 8; m++) if (mins.indexOf(m) < 0) zeros.push(m);
+    rez.innerHTML = '<p><b>(a) Ieșiri active pe 1 + poartă OR:</b> F = ' + mins.map(function(m){ return 'm' + m; }).join(' + ') + ' — ieșirile ' + mins.join(', ') + ' intră într-o poartă OR cu ' + mins.length + ' intrări.</p>'
+      + '<p><b>(b) Ieșiri active pe 0 + poartă NAND:</b> F = NAND(' + mins.map(function(m){ return 'm̄' + m; }).join(', ') + ') — aceleași ieșiri, negate, într-o poartă NAND (De Morgan dă tot suma mintermenilor).</p>'
+      + '<p><b>Varianta cu NOR (din a doua formă canonică):</b> F = NOR(' + zeros.map(function(m){ return 'm' + m; }).join(', ') + ') — o singură poartă NOR cu ' + zeros.length + ' intrări, legată la ieșirile zerourilor funcției. Merită când funcția are mai puține valori de 1 decât de 0.</p>'
+      + '<p class="muted">Avantajul DCD: dacă ai mai multe funcții de aceleași variabile, mintermenii se calculează o singură dată și se folosesc în comun.</p>';
+    if (window.Progress && typeof Progress.setProgress === 'function') { try { Progress.setProgress('logica','lab:decodor',1); } catch(e){} }
+  };
+
+  /* 7-segment: standard segment map for digits 0-9 (segments on = lit). */
+  var SEG = {0:'abcdef',1:'bc',2:'abged',3:'abgcd',4:'fgbc',5:'afgcd',6:'afgedc',7:'abc',8:'abcdefg',9:'abcfgd'};
+  var bcd = [0,0,0,0];
+  var bcdBtns = document.getElementById('bcdBtns');
+  function renderSeg(){
+    bcdBtns.innerHTML = '';
+    ['A','B','C','D'].forEach(function(name, i){
+      var b = document.createElement('button');
+      b.type='button'; b.textContent = name + ' = ' + bcd[i];
+      b.onclick = function(){ bcd[i] = 1 - bcd[i]; renderSeg(); };
+      bcdBtns.appendChild(b);
+    });
+    var val = 0; bcd.forEach(function(bit){ val = (val<<1)|bit; });
+    var on = val <= 9 ? SEG[val] : '';
+    ['a','b','c','d','e','f','g'].forEach(function(s){
+      document.getElementById('seg-'+s).classList.toggle('on', on.indexOf(s) >= 0);
+    });
+    document.getElementById('segInfo').textContent = val <= 9 ? 'Cifra: ' + val + '  (BCD ' + bcd.join('') + ')' : 'Cod ' + val + ' > 9 — toate segmentele stinse.';
+  }
+  render(); renderSeg();
+})();
+</script>
+</body>
+</html>
