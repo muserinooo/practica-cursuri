@@ -1,0 +1,207 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Mathematical Analysis — practice</title>
+<meta name="claude:search" content="Practice worksheet site for a Romanian university course in mathematical analysis (Analiză matematică), 12 seminars from sequences and series to derivatives, integrals, partial derivatives and power series. Randomized problems with the formal Romanian statement and a plain English translation, step-by-step walkthroughs, tips with video links and a glossary. Blue-ink paper look.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="../../css/main.css">
+<style>
+:root{--p:#edf0f2;--i:#14181c;--m:#5b6670;--r:#1d4f91;--l:#c5cdd4;--c:#f7f9fa;--g:#2f6b3a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--p:#0e1317;--i:#e3e9ee;--m:#8f9aa5;--r:#78a9e6;--l:#2b3640;--c:#141b21;--g:#7cc58a}}
+:root[data-theme="dark"]{--p:#0e1317;--i:#e3e9ee;--m:#8f9aa5;--r:#78a9e6;--l:#2b3640;--c:#141b21;--g:#7cc58a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--p);color:var(--i);font:17px/1.55 Charter,"Iowan Old Style",Georgia,serif}
+main{max-width:40rem;margin:auto;padding:1.4rem 1rem 4rem}
+.k{font:600 .72rem/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--r);margin:1.4rem 0 .4rem}
+h1{font-size:1.5rem;line-height:1.2;margin:.2rem 0 .5rem;font-weight:600}
+h2{font-size:1.15rem;margin:.2rem 0;font-weight:600}
+.sub,.en2{color:var(--m);margin:.2rem 0 .8rem}
+.sw{font-size:.85rem;color:var(--m)}
+nav{display:flex;gap:.35rem;overflow-x:auto;padding:.7rem 0;border-bottom:2px solid var(--i)}
+nav button{flex:none;min-width:2.5rem;height:2.5rem;border:1px solid var(--l);background:none;color:var(--i);font:inherit;border-radius:2px;padding:0 .4rem}
+nav button.on{background:var(--i);color:var(--p);border-color:var(--i)}
+details{border-bottom:1px solid var(--l);padding:.6rem 0}summary{cursor:pointer;color:var(--r)}
+a{color:var(--r)}
+.card{margin-top:1.2rem;padding:1rem 0 0;border-top:1px solid var(--l)}
+.ro{font-size:1.08rem;margin:0 0 .8rem}
+.en{border-left:3px solid var(--r);padding-left:.8rem;color:var(--m);font-size:.95rem;margin:.2rem 0 1rem}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(7rem,1fr));gap:.8rem 1rem;margin-bottom:1rem}
+label{font:.75rem ui-monospace,Menlo,monospace;color:var(--m);display:block}
+input[type=text]{width:100%;box-sizing:border-box;font:1.05rem ui-monospace,Menlo,monospace;color:var(--i);background:none;border:0;border-bottom:1.5px solid var(--i);padding:.35rem .1rem;border-radius:0}
+input.bad{border-color:var(--r)}input.ok{border-color:var(--g)}
+.bt{display:flex;flex-wrap:wrap;gap:.5rem}
+.b{font:inherit;font-size:.95rem;background:var(--i);color:var(--p);border:1px solid var(--i);padding:.5rem .85rem;border-radius:2px}
+.b.o{background:none;color:var(--i)}
+.tp{background:var(--c);border:1px solid var(--l);padding:.8rem;margin-top:1rem;font-size:.95rem}
+.good{color:var(--g)}.bd{color:var(--r)}.tp ol{margin:.5rem 0 .6rem 1.1rem;padding:0}.tp li{margin:.4rem 0}
+.wk{background:var(--c);border:1px solid var(--l);padding:.2rem 1rem .9rem;margin-top:1rem}.wk .k{margin:.9rem 0 .2rem}
+.st{display:flex;gap:.75rem;padding:.75rem 0;border-top:1px solid var(--l);font-size:.97rem}.st:first-of-type{border-top:0}
+.n{flex:none;width:1.6rem;height:1.6rem;box-sizing:border-box;border:1.5px solid var(--r);color:var(--r);border-radius:50%;display:grid;place-items:center;font:600 .8rem ui-monospace,Menlo,monospace}
+.st.fin{border-top:2px solid var(--g)}.st.fin .n{background:var(--g);border-color:var(--g);color:var(--p)}
+code{font:.9em ui-monospace,Menlo,monospace;background:var(--p);border:1px solid var(--l);padding:.05rem .3rem;border-radius:3px}
+.mx{display:inline-flex;flex-direction:column;vertical-align:middle;border-left:2px solid var(--i);border-right:2px solid var(--i);border-radius:5px;padding:.15rem .45rem;margin:.1rem .3rem;font:.95rem ui-monospace,Menlo,monospace}
+.mx i{display:flex;font-style:normal}.mx u{text-decoration:none;min-width:2.4ch;text-align:right;padding:0 .3rem}
+.ans{display:flex;flex-wrap:wrap;gap:.5rem;margin:.8rem 0 .4rem}.ans span{border:1.5px solid var(--g);color:var(--g);padding:.25rem .6rem;border-radius:2px;font:.9rem ui-monospace,Menlo,monospace}
+.sc{font:.8rem ui-monospace,Menlo,monospace;color:var(--m);margin-top:1.4rem}
+table{border-collapse:collapse;width:100%;font-size:.95rem}td{border-bottom:1px solid var(--l);padding:.4rem .3rem;vertical-align:top}td:first-child{color:var(--r);width:48%}
+.noen .en,.noen .en2{display:none}
+</style></head><body data-clasa="analiza">
+<div id="header"></div><main>
+<p class="k">ANALIZĂ MATEMATICĂ · seminars 1–12</p><h1>Mathematical Analysis — practice</h1>
+<p class="sub">Standard first-year Analiză matematică problem types (I haven’t seen your course PDF), new numbers every time. Formal Romanian statement on top, plain English under it.</p>
+<label class="sw"><input type="checkbox" id="en" checked> show plain English</label>
+<nav id="nav"></nav><div id="app"></div></main>
+<script>
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),nz=(a,b)=>{let x;do x=R(a,b);while(!x);return x},
+f=x=>String(x).replace('-','−'),V=v=>'('+v.map(f).join(', ')+')',gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a),
+fr=(n,d=1)=>{const g=gcd(n,d)||1;n/=g;d/=g;if(d<0){n=-n;d=-d}return f(d==1?n:n+'/'+d)},
+d2=(a,b,c,d)=>a*d-b*c,
+d3=m=>m[0][0]*d2(m[1][1],m[1][2],m[2][1],m[2][2])-m[0][1]*d2(m[1][0],m[1][2],m[2][0],m[2][2])+m[0][2]*d2(m[1][0],m[1][1],m[2][0],m[2][1]),
+dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],
+rv=n=>Array.from({length:n},()=>R(-3,3)),z0=v=>v.every(x=>!x),
+L0=(c,v,k=0)=>c.map((x,i)=>x?(x<0?' − ':' + ')+(Math.abs(x)==1?'':Math.abs(x))+v[i]:'').join('')+(k?(k<0?' − ':' + ')+Math.abs(k):''),
+L=(...a)=>(L0(...a).replace(/^ \+ /,'').replace(/^ − /,'−')||'0'),
+co=k=>k==1?'':k==-1?'−':f(k),XYZ=['x','y','z'],IJK=['ī','j̄','k̄'],
+cols=(vs,w,k)=>[0,1,2].map(i=>[0,1,2].map(j=>(j==k?w:vs[j])[i]));
+
+const mk=(ro,en,F,A,how,tip,sol)=>({ro,en,F,A,how,tip,sol:['Rezultat: '+(sol||how[how.length-1]).replace(/\*\*/g,'')]}),
+S=q=>'https://www.youtube.com/results?search_query='+encodeURIComponent(q),sup='⁰¹²³⁴⁵';
+const g1=()=>{const t=R(0,2);
+if(t==0){const p=nz(-4,5),q=R(-4,5),r=R(-4,5),s=nz(-3,4),w=R(-3,3),u=R(-4,5);
+return mk(`Calculați limita șirului aₙ = (${L([p,q],['n²','n'],r)}) / (${L([s,w],['n²','n'],u)}), n ≥ 10.`,`Find the value aₙ settles on as n grows without bound. For a fraction of polynomials, the biggest power of n decides everything.`,['lim aₙ'],[p/s],
+[`The highest power of n is **n²** (top and bottom). Divide every term by n².`,`Every leftover term with n in a denominator (like ${f(q)}/n or ${f(r)}/n²) → 0 as n → ∞.`,`Only the n² coefficients survive: **lim = ${f(p)}/${f(s)} = ${fr(p,s)}**`],`Divide top and bottom by the highest power of n. The limit is (leading coefficient on top) ÷ (leading coefficient on bottom).`)}
+if(t==1){const p=nz(-6,6),q=R(-5,5),rt=`√(n²${L0([p],['n'],q)})`;
+return mk(`Calculați limita șirului aₙ = ${rt} − n, n ≥ 10.`,`Each term blows up on its own, but their difference doesn’t. Multiply by the “conjugate” to turn the difference into a fraction.`,['lim aₙ'],[p/2],
+[`Multiply and divide by the conjugate ${rt} + n. The numerator becomes (n²${L0([p],['n'],q)}) − n² = **${L([p],['n'],q)}**.`,`Now aₙ = (${L([p],['n'],q)}) / (${rt} + n). Divide top and bottom by n: the top → ${f(p)}, the bottom → 1 + 1 = 2.`,`**lim = ${f(p)}/2 = ${fr(p,2)}**`],`Conjugate trick: (√A − B)(√A + B) = A − B². After that, divide top and bottom by n.`)}
+const p=nz(-3,3),q=nz(-3,3),b=`(1 ${p<0?'−':'+'} ${Math.abs(p)}/n)`;
+return mk(`Calculați limita șirului aₙ = ${b}^(${f(q)}n), n ≥ 4.`,`This is the classic “1 to the infinity” form, and the answer is always a power of e. Enter the exponent k, where the limit is eᵏ.`,['k  (limit = eᵏ)'],[p*q],
+[`Known limit: (1 + x/n)ⁿ → eˣ. Here x = ${f(p)}.`,`aₙ = [${b}ⁿ]^${f(q)} → (e^${f(p)})^${f(q)}.`,`**limit = e^(${f(p)}·${f(q)}) = e^${f(p*q)}, so k = ${f(p*q)}**`],`Use (1 + x/n)ⁿ → eˣ. A power outside just multiplies the exponent: (eˣ)^q = e^(xq).`)};
+const g2=()=>{if(R(0,1)){const c=R(1,6),m=R(2,5);
+return mk(`Calculați suma seriei Σₙ≥₀ ${c}/${m}ⁿ.`,`A geometric series: each term is the previous one times the same ratio r. When |r| < 1 the total is (first term) ÷ (1 − r).`,['sum'],[c*m/(m-1)],
+[`First term (n = 0): **${c}**. Ratio r = 1/${m}, and |r| < 1, so it converges.`,`Sum = first term / (1 − r) = ${c} / (1 − 1/${m}).`,`= ${c} / (${m-1}/${m}) = **${fr(c*m,m-1)}**`],`Geometric series: Σ a·rⁿ (n ≥ 0) = a/(1 − r) when |r| < 1.`)}
+let p,q;do{p=R(1,5);q=R(1,5)}while(p==q);
+return mk(`Studiați natura seriei Σₙ≥₁ n·${p}ⁿ/${q}ⁿ cu criteriul raportului. Calculați L = lim aₙ₊₁/aₙ.`,`The ratio test compares each term with the next. If L < 1 the series converges; if L > 1 it diverges.`,['L','converges? (1 yes, 0 no)'],[p/q,p<q?1:0],
+[`aₙ = n·${p}ⁿ/${q}ⁿ, so aₙ₊₁/aₙ = ((n+1)/n)·(${p}/${q}).`,`As n → ∞, (n+1)/n → 1, so **L = ${fr(p,q)}**.`,p<q?`L < 1, so the series **converges**.`:`L > 1, so the series **diverges**.`],`Write aₙ₊₁/aₙ and simplify: the n-parts become (n+1)/n → 1, leaving ${p}/${q}. Then compare L with 1.`)};
+const g3=()=>{if(R(0,1)){let r,s;do{r=R(-4,4);s=R(-4,4)}while(r==s);const X=L([1],['x'],-r),Z=L([1],['x'],-s);
+return mk(`Calculați limita lim x→${f(r)} (${L([1,-(r+s)],['x²','x'],r*s)}) / (${X}).`,`Plugging in x = ${f(r)} gives 0/0, which means top and bottom share a hidden factor. Factor it out and cancel.`,['limit'],[r-s],
+[`At x = ${f(r)} the fraction is 0/0, so factor the numerator.`,`${L([1,-(r+s)],['x²','x'],r*s)} = **(${X})(${Z})**`,`Cancel (${X}). What is left is ${Z}; at x = ${f(r)} it equals **${f(r-s)}**`],`0/0 means a common factor. Factor the quadratic using its roots ${f(r)} and ${f(s)}, cancel, then plug in.`)}
+const a=nz(-5,5),b=nz(-5,5);
+return mk(`Calculați limita lim x→0 sin(${co(a)}x) / (${co(b)}x).`,`Near 0, sin(u) behaves like u, so the ratio is just a ratio of the coefficients.`,['limit'],[a/b],
+[`Standard limit: sin(u)/u → 1 as u → 0.`,`Rewrite: sin(${co(a)}x)/(${co(b)}x) = (${f(a)}/${f(b)})·sin(${co(a)}x)/(${co(a)}x).`,`The last fraction → 1, so **limit = ${fr(a,b)}**`],`Multiply and divide by ${f(a)} to create sin(u)/u with u = ${co(a)}x, then use sin(u)/u → 1.`)};
+const g4=()=>{let a,b,c,d,x;do{a=R(-4,4);b=R(-4,4);c=nz(-3,3);d=R(-4,4);x=R(-2,3)}while(!(a*d-b*c)||!(c*x+d));
+const v=c*x+d,u=a*x+b,k=a*d-b*c,U=L([a],['x'],b),Vv=L([c],['x'],d);
+return mk(`Fie f(x) = (${U}) / (${Vv}). Calculați f(${f(x)}) și f′(${f(x)}), apoi scrieți ecuația tangentei la grafic în punctul de abscisă x₀ = ${f(x)}.`,`f(x₀) is the height of the graph at x₀. f′(x₀) is the slope of the tangent line there. The tangent line is y = f(x₀) + f′(x₀)(x − x₀).`,['f(x₀)','f′(x₀)'],[u/v,k/(v*v)],
+[`Quotient rule: (u/v)′ = (u′v − uv′)/v². Here u = ${U}, v = ${Vv}, u′ = ${f(a)}, v′ = ${f(c)}.`,`f′(x) = (${f(a)}·(${Vv}) − ${f(c)}·(${U})) / (${Vv})² = **${f(k)} / (${Vv})²**`,`At x₀ = ${f(x)}: u = ${f(u)}, v = ${f(v)}. **f(x₀) = ${fr(u,v)}** and **f′(x₀) = ${fr(k,v*v)}**`,`Tangent line: y = ${fr(u,v)} + (${fr(k,v*v)})·(${L([1],['x'],-x)})`],`Quotient rule, then plug in x₀. The numerator simplifies to ad − bc = ${f(k)}.`)};
+const g5=()=>{const r=R(-3,1),s=r+R(1,4),m=r*r*(3*s-r);
+return mk(`Determinați punctele critice și natura lor pentru f(x) = ${L([2,-3*(r+s),6*r*s],['x³','x²','x'])}.`,`A critical point is where the slope is zero (f′ = 0). It is a local max if f′ goes from + to −, and a local min if it goes from − to +. Enter the smaller critical point (a local max), the larger (a local min), and f at the max.`,['x₁ (local max)','x₂ (local min)','f(x₁)'],[r,s,m],
+[`Differentiate: f′(x) = ${L([6,-6*(r+s)],['x²','x'],6*r*s)}.`,`Factor: f′(x) = 6(${L([1],['x'],-r)})(${L([1],['x'],-s)}), so f′ = 0 at **x = ${f(r)}** and **x = ${f(s)}**.`,`Sign of f′: + before ${f(r)}, − between, + after ${f(s)}. So ${f(r)} is a **local max** and ${f(s)} a **local min**.`,`f(${f(r)}) = **${f(m)}**`],`Solve f′(x) = 0 (a quadratic). Check the sign of f′ on each side of the roots to decide max or min.`)};
+const g6=()=>{const a=nz(-4,4);
+if(R(0,1)){const b=nz(-4,4);
+return mk(`Calculați lim x→0 (e^(${co(a)}x) − 1) / (${co(b)}x), folosind regula lui l’Hôpital.`,`Plugging in 0 gives 0/0. L’Hôpital’s rule: differentiate the top and the bottom separately, then try the limit again.`,['limit'],[a/b],
+[`At x = 0: top = e⁰ − 1 = 0 and bottom = 0. It is 0/0, so l’Hôpital applies.`,`Differentiate the top: ${f(a)}·e^(${co(a)}x). Differentiate the bottom: ${f(b)}.`,`New limit: ${f(a)}·e⁰ / ${f(b)} = **${fr(a,b)}**`],`Check it is 0/0 or ∞/∞. Then differentiate top and bottom separately (not the quotient rule!) and take the limit again.`)}
+return mk(`Calculați lim x→0 (1 − cos(${co(a)}x)) / x², folosind regula lui l’Hôpital.`,`Plugging in 0 gives 0/0, and you will need l’Hôpital’s rule twice.`,['limit'],[a*a/2],
+[`Top and bottom both → 0, so apply l’Hôpital: top′ = ${f(a)}·sin(${co(a)}x), bottom′ = 2x.`,`Still 0/0. Apply again: top″ = ${f(a*a)}·cos(${co(a)}x), bottom″ = 2.`,`At x = 0: **${f(a*a)}·1 / 2 = ${fr(a*a,2)}**`],`Apply l’Hôpital twice. d/dx (1 − cos(ax)) = a·sin(ax), and d/dx of that = a²·cos(ax).`)};
+const g7=()=>{const a=nz(-3,3),e=R(0,1),A=e?[a,0,-a*a*a/6]:[a,a*a/2,a*a*a/6];
+return mk(`Scrieți polinomul Taylor de gradul 3 în x₀ = 0 al funcției f(x) = ${e?`sin(${co(a)}x)`:`e^(${co(a)}x)`}.`,`A Taylor polynomial approximates a function near 0 using its derivatives there: f(0) + f′(0)x + f″(0)/2!·x² + f‴(0)/3!·x³. Enter the coefficients of x, x² and x³.`,['coef. of x','coef. of x²','coef. of x³'],A,
+[`Formula: T₃(x) = f(0) + f′(0)x + (f″(0)/2!)x² + (f‴(0)/3!)x³.`,e?`Derivatives of sin(${co(a)}x) at 0: f(0) = 0, f′(0) = ${f(a)}, f″(0) = 0, f‴(0) = ${f(-a*a*a)}.`:`Each derivative of e^(${co(a)}x) multiplies by ${f(a)}: f(0) = 1, f′(0) = ${f(a)}, f″(0) = ${f(a*a)}, f‴(0) = ${f(a*a*a)}.`,`Divide by the factorials: coefficients **${f(a)}, ${e?'0':fr(a*a,2)}, ${fr(e?-a*a*a:a*a*a,6)}**`],`Take derivatives at 0 and divide the k-th by k!. For e^(ax) the k-th derivative at 0 is aᵏ; for sin(ax) they cycle a, 0, −a³, 0, …`)};
+const g8=()=>{if(R(0,1)){const a=nz(-3,4),b=R(-3,4),c=R(-3,4),n=R(1,3),num=2*a*n**3+3*b*n*n+6*c*n;
+return mk(`Calculați ∫₀${sup[n]} (${L([a,b],['x²','x'],c)}) dx.`,`Find an antiderivative F term by term, then compute F(upper) − F(lower).`,['value'],[num/6],
+[`Integrate term by term: ∫x² = x³/3, ∫x = x²/2, ∫1 = x.`,`F(x) = (${f(a)}/3)x³ + (${f(b)}/2)x² + (${f(c)})x.`,`F(${n}) − F(0) = **${fr(num,6)}**`],`Power rule backwards: raise the power by 1 and divide by the new power. Then F(b) − F(a).`)}
+const a=R(1,2),p=R(2,3),num=(1+a)**(p+1)-a**(p+1);
+return mk(`Calculați ∫₀¹ 2x(x² + ${a})^${p} dx.`,`Spot an inner function whose derivative is also sitting there: here u = x² + ${a} and du = 2x dx. Substitute, integrate, and change the limits too.`,['value'],[num/(p+1)],
+[`Let u = x² + ${a}. Then du = 2x dx, exactly the other factor.`,`Limits: x = 0 gives u = ${a}; x = 1 gives u = ${1+a}.`,`∫ u^${p} du = u^${p+1}/${p+1}. Evaluate: (${1+a}^${p+1} − ${a}^${p+1})/${p+1} = **${fr(num,p+1)}**`],`Substitution undoes the chain rule: pick u = the inside, du = its derivative times dx. Convert the limits to u.`)};
+const g9=()=>{if(R(0,1)){const c=R(1,6),p=R(2,4);
+return mk(`Studiați convergența și calculați ∫₁^∞ ${c}/x^${p} dx.`,`An improper integral has an infinite limit, so replace ∞ by B, integrate, and let B → ∞.`,['value'],[c/(p-1)],
+[`Write it as lim B→∞ ∫₁ᴮ ${c}x^(−${p}) dx.`,`Antiderivative: −(${c}/${p-1})·x^(${1-p}).`,`From 1 to B: −(${c}/${p-1})(B^(${1-p}) − 1). Since B^(${1-p}) → 0, the value is **${fr(c,p-1)}**`],`∫₁^∞ x^(−p) dx converges exactly when p > 1, and then equals 1/(p−1).`)}
+const c=R(1,6),a=R(1,4);
+return mk(`Studiați convergența și calculați ∫₀^∞ ${c}e^(−${a}x) dx.`,`Same idea: replace ∞ by B, integrate, then let B → ∞. A negative exponent dies out quickly.`,['value'],[c/a],
+[`Antiderivative of ${c}e^(−${a}x): −(${c}/${a})·e^(−${a}x).`,`From 0 to B: −(${c}/${a})(e^(−${a}B) − 1).`,`As B → ∞, e^(−${a}B) → 0, so the value is **${fr(c,a)}**`],`∫ e^(−ax) dx = −e^(−ax)/a. The upper limit contributes 0.`)};
+const g10a=()=>{const a=nz(-3,3),b=nz(-3,3),c=R(-3,3),x=R(-2,2),y=R(-2,2),fx=2*a*x*y+b*y**3,fy=a*x*x+3*b*x*y*y+c;
+return mk(`Fie f(x, y) = ${L([a,b,c],['x²y','xy³','y'])}. Calculați ∂f/∂x și ∂f/∂y în punctul (${f(x)}, ${f(y)}).`,`A partial derivative treats every other variable as a constant. For ∂f/∂x differentiate in x only; for ∂f/∂y in y only. Then plug in the point.`,['∂f/∂x at the point','∂f/∂y at the point'],[fx,fy],
+[`∂f/∂x: treat y as a constant. ∂f/∂x = ${L([2*a,b],['xy','y³'])}.`,`∂f/∂y: treat x as a constant. ∂f/∂y = ${L([a,3*b],['x²','xy²'],c)}.`,`Plug in (x, y) = (${f(x)}, ${f(y)}): **∂f/∂x = ${f(fx)}** and **∂f/∂y = ${f(fy)}**`],`One variable at a time, the other acts like a number. x²y gives 2xy in x and x² in y. xy³ gives y³ in x and 3xy² in y.`)};
+const g10b=()=>{const s1=R(0,1)?1:-1,s2=R(0,1)?1:-1,a=R(-3,3),b=R(-3,3),c=R(-4,4),t=s1>0&&s2>0?1:s1<0&&s2<0?-1:0;
+return mk(`Determinați punctul critic al funcției f(x, y) = ${L([s1,s2,-2*s1*a,-2*s2*b],['x²','y²','x','y'],c)} și precizați natura lui.`,`A critical point is where both partial derivatives are 0. The Hessian (matrix of second derivatives) then gives the type: both diagonal entries positive means a local min, both negative a local max, mixed signs a saddle.`,['x*','y*','type (1 min, −1 max, 0 saddle)'],[a,b,t],
+[`Set both partials to 0: ∂f/∂x = ${f(2*s1)}(${L([1],['x'],-a)}) = 0 and ∂f/∂y = ${f(2*s2)}(${L([1],['y'],-b)}) = 0.`,`So the critical point is **(${f(a)}, ${f(b)})**.`,`Hessian: H = {${f(2*s1)} 0|0 ${f(2*s2)}}. Diagonal entries: ${f(2*s1)} and ${f(2*s2)}.`,(t==1?`Both positive, so a **local minimum**`:t==-1?`Both negative, so a **local maximum**`:`Opposite signs, so a **saddle point**`)+` (type = ${t}).`],`Solve ∂f/∂x = 0 and ∂f/∂y = 0. Then look at the signs of the second derivatives (the mixed one is 0 here, so they decide the type).`)};
+const g11=()=>{const p=R(1,4),q=R(1,4),a=R(1,4),b=R(1,4),num=a*b*(p*a+q*b);
+return mk(`Calculați integrala dublă ∬_D (${L([p,q],['x','y'])}) dx dy, unde D = [0, ${a}] × [0, ${b}].`,`A double integral over a rectangle is two ordinary integrals, one inside the other: integrate in y first (x held constant), then in x.`,['value'],[num/2],
+[`Inner integral (in y, from 0 to ${b}): ∫₀${sup[b]} (${L([p,q],['x','y'])}) dy = **${f(p*b)}x + ${fr(q*b*b,2)}**`,`Outer integral (in x, from 0 to ${a}): ∫₀${sup[a]} (${f(p*b)}x + ${fr(q*b*b,2)}) dx = ${fr(p*b*a*a,2)} + ${fr(q*b*b*a,2)}`,`Add: **${fr(num,2)}**`],`Inner integral first (treat x as a constant), then integrate the result in x.`)};
+const g12=()=>{const a=R(2,5);
+if(R(0,1))return mk(`Determinați raza de convergență a seriei de puteri Σₙ≥₁ xⁿ/(${a}ⁿ·n).`,`A power series converges for |x| < R and diverges for |x| > R. The ratio of consecutive coefficients gives R = lim |cₙ / cₙ₊₁|.`,['R'],[a],
+[`Coefficients: cₙ = 1/(${a}ⁿ·n).`,`cₙ/cₙ₊₁ = ${a}ⁿ⁺¹(n+1) / (${a}ⁿ·n) = ${a}·(n+1)/n → ${a}.`,`**R = ${a}**`],`R = lim |cₙ/cₙ₊₁|. The factor (n+1)/n → 1, so only the ${a}ⁿ part matters.`);
+return mk(`Determinați raza de convergență a seriei de puteri Σₙ≥₀ ${a}ⁿxⁿ.`,`Same recipe: R = lim |cₙ / cₙ₊₁|, with coefficient cₙ = ${a}ⁿ.`,['R (fraction OK)'],[1/a],
+[`Coefficients: cₙ = ${a}ⁿ.`,`cₙ/cₙ₊₁ = ${a}ⁿ/${a}ⁿ⁺¹ = 1/${a}.`,`**R = 1/${a}**`],`This is geometric in ${a}x: it converges exactly when |${a}x| < 1, i.e. |x| < 1/${a}.`)};
+const I=t=>[S('3Blue1Brown essence of calculus '+t),'3Blue1Brown, search: '+t];
+const W=[
+{ro:'Șiruri de numere reale',en:'Sequences & limits',g:[g1],t:'Limits of sequences',what:'A sequence is an infinite list a₁, a₂, a₃, … Its limit is the value the terms get closer and closer to. Most exam limits fall to one of three tricks: divide by the biggest power of n, multiply by a conjugate, or recognize (1 + x/n)ⁿ → eˣ.',v:I('limits'),pre:'Fractions, powers and square roots; factoring; the idea of “n gets huge”.'},
+{ro:'Serii numerice',en:'Numerical series',g:[g2],t:'Series: geometric sums and the ratio test',what:'A series adds up infinitely many terms. It converges if the running total settles on a number. Geometric series have a formula; for everything else you test convergence (ratio test, comparison).',v:I('series'),pre:'Sequences and limits; geometric progressions; factorials and powers.'},
+{ro:'Limite de funcții',en:'Limits of functions',g:[g3],t:'Limits of functions',what:'The limit of f(x) as x → a is the value f(x) approaches near a, even if f(a) itself is undefined. A 0/0 form usually means “factor and cancel”.',v:I('limits'),pre:'Factoring quadratics; basic trig; the standard limit sin u / u → 1.'},
+{ro:'Derivabilitate',en:'Derivatives',g:[g4],t:'Derivatives and tangent lines',what:'The derivative f′(x) is the slope of the graph at x: the instant rate of change. The tangent line at x₀ is built from f(x₀) and f′(x₀).',v:I('derivative'),pre:'Graphs of functions; derivative rules (product, quotient, chain); fraction arithmetic.'},
+{ro:'Extreme și monotonie',en:'Monotonicity & extrema',g:[g5],t:'Critical points and local extrema',what:'Where f′ > 0 the function goes up; where f′ < 0 it goes down. Critical points (f′ = 0) are the only candidates for local maxima and minima, and the sign change of f′ tells which.',v:I('derivative'),pre:'Derivatives; solving quadratics; sign tables.'},
+{ro:'Regula lui l’Hôpital',en:'L’Hôpital’s rule',g:[g6],t:'L’Hôpital’s rule',what:'For 0/0 or ∞/∞ limits, differentiate the top and the bottom separately and try again. It can take more than one round.',v:I('L Hopital limits'),pre:'Derivatives of eˣ, sin, cos, ln; limits.'},
+{ro:'Formula lui Taylor',en:'Taylor polynomials',g:[g7],t:'Taylor and Maclaurin polynomials',what:'A Taylor polynomial approximates a function near a point using its derivatives there. At 0 it is f(0) + f′(0)x + f″(0)/2!·x² + f‴(0)/3!·x³ + …',v:I('Taylor series'),pre:'Higher derivatives; factorials; derivatives of eˣ, sin, cos.'},
+{ro:'Integrale definite',en:'Definite integrals',g:[g8],t:'Definite integrals and substitution',what:'The definite integral adds up the signed area under a graph. Find an antiderivative F and compute F(b) − F(a). Substitution undoes the chain rule.',v:I('integrals'),pre:'Antiderivatives of powers; chain rule; fraction arithmetic.'},
+{ro:'Integrale improprii',en:'Improper integrals',g:[g9],t:'Improper integrals',what:'An improper integral has an infinite limit (or an infinite spike). Replace the problem point with a variable B, integrate, then let B go to the problem point.',v:I('integrals'),pre:'Definite integrals; limits at infinity; exponentials.'},
+{ro:'Funcții de mai multe variabile',en:'Several variables',g:[g10a,g10b],t:'Partial derivatives and critical points',what:'With two variables, a partial derivative differentiates in one variable while treating the other as a constant. A critical point has both partials equal to 0; the Hessian then classifies it as min, max or saddle.',v:I('partial derivatives'),pre:'Ordinary derivatives; solving 2 linear equations; signs of numbers.'},
+{ro:'Integrale duble',en:'Double integrals',g:[g11],t:'Double integrals over rectangles',what:'A double integral over a rectangle is two ordinary integrals nested: integrate in y first (x held constant), then in x. It measures volume under a surface.',v:I('double integrals'),pre:'Definite integrals; fractions.'},
+{ro:'Serii de puteri',en:'Power series',g:[g12],t:'Power series and radius of convergence',what:'A power series Σ cₙxⁿ converges for |x| < R and diverges for |x| > R. The radius R comes from the ratio of consecutive coefficients.',v:I('series'),pre:'Series and the ratio test; limits.'}];
+const G=`șir|sequence
+limită|limit
+convergent · divergent|convergent · divergent
+serie|series
+criteriul raportului|ratio test
+criteriul comparației|comparison test
+funcție continuă|continuous function
+derivabil|differentiable
+derivată|derivative
+tangentă|tangent line
+punct critic|critical point
+extrem local (maxim · minim)|local extremum (max · min)
+monotonie|monotonicity (increasing · decreasing)
+primitivă|antiderivative
+integrală definită|definite integral
+integrală improprie|improper integral
+formula lui Taylor|Taylor formula
+derivată parțială|partial derivative
+matricea hessiană|Hessian matrix
+punct șa|saddle point
+integrală dublă|double integral
+rază de convergență|radius of convergence
+serie de puteri|power series
+Calculați|Compute
+Studiați natura|Determine the nature (converges or diverges)
+Studiați convergența|Study convergence`.split('\n').map(s=>s.split('|'));
+
+//UI
+if(typeof document!=='undefined'){
+const $=s=>document.querySelector(s);let wi=0,cur,tried=0,sc={};
+try{sc=JSON.parse(localStorage.ana||'{}')}catch(e){}
+const save=()=>{try{localStorage.ana=JSON.stringify(sc)}catch(e){}};
+const num=s=>{s=s.trim().replace('−','-').replace(',','.');if(!s)return NaN;if(s.includes('/')){const[p,q]=s.split('/');return +p/+q}return +s};
+const dv=x=>{if(Number.isInteger(x))return f(x);for(let d=2;d<=12;d++)if(Math.abs(x*d-Math.round(x*d))<1e-9)return fr(Math.round(x*d),d);return f(+x.toFixed(3))};
+const SV=[[S('limit of a sequence worked examples conjugate rational function'),'limits of sequences'],[S('numerical series ratio test geometric series worked examples'),'series and the ratio test'],[S('limits of functions factoring 0/0 sin x over x worked examples'),'limits of functions'],[S('quotient rule derivative tangent line worked example'),'derivatives and tangent lines'],[S('critical points local max min first derivative test worked example'),'critical points and extrema'],[S('lhopital rule worked examples limits'),'l’Hôpital’s rule'],[S('Maclaurin series Taylor polynomial degree 3 worked example'),'Taylor polynomials'],[S('definite integral u substitution worked examples'),'definite integrals and substitution'],[S('improper integrals worked examples convergence'),'improper integrals'],[S('partial derivatives critical points Hessian classify worked example'),'partial derivatives and extrema'],[S('double integral over a rectangle worked example'),'double integrals'],[S('radius of convergence power series ratio test worked examples'),'radius of convergence']];
+const lnk=w=>{const s=SV[W.indexOf(w)],a=(u,t)=>`<a href="${u}" target="_blank" rel="noopener">▶ ${t}</a>`;return a(s[0],(s[0].includes('results')?'Worked examples (YouTube search): ':'Worked example: ')+s[1])+'<br>'+a(w.v[0],'Intuition: '+w.v[1])};
+function nav(){$('#nav').innerHTML=[...W.map((w,i)=>i+1),'Mix','A–Z'].map((l,i)=>`<button data-w="${i}" class="${i==wi?'on':''}">${l}</button>`).join('')}
+function np(){const w=wi==W.length?R(0,W.length-1):wi,gs=W[w].g;cur={...gs[R(0,gs.length-1)](),w};tried=0;draw()}
+function draw(){const w=W[cur.w],s=sc[wi]||[0,0];
+$('#app').innerHTML=`<p class="k">${wi==W.length?'Mixed practice · from seminar '+(cur.w+1):'Seminar '+(wi+1)}</p><h2>${w.ro}</h2><p class="en2">${w.en}</p>
+<details><summary>Study notes · ${w.t}</summary><p>${w.what}</p><p class="k">Topic</p><p>${w.t}</p><p>${lnk(w)}</p><p class="k">Prerequisite math</p><p>${w.pre}</p></details>
+<section class="card"><p class="ro">${cur.ro}</p><p class="en">${cur.en}</p>
+<div class="f">${cur.F.map((l,i)=>`<label>${l}<input type="text" autocomplete="off" autocapitalize="off" data-i="${i}"></label>`).join('')}</div>
+<div class="bt"><button class="b" id="ck">Check</button><button class="b o" id="tp">Tip</button><button class="b o" id="wk">Walkthrough</button><button class="b o" id="so">Solution</button><button class="b o" id="nx">New numbers</button></div><div id="out"></div></section>
+<p class="sc">${wi==W.length?'Mix':'Seminar '+(wi+1)} score: ${s[0]} / ${s[1]} first tries</p>`}
+function tip(){$('#out').innerHTML=`<div class="tp"><b>Tip.</b> ${cur.tip}<br><br>${lnk(W[cur.w])}</div>`}
+const md=s=>s.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`(.+?)`/g,'<code>$1</code>').replace(/\{(.+?)\}/g,(m,t)=>'<span class="mx">'+t.split('|').map(r=>'<i>'+r.trim().split(/\s+/).map(c=>'<u>'+c+'</u>').join('')+'</i>').join('')+'</span>');
+function wk(){const n=cur.how.length;$('#out').innerHTML='<div class="wk"><p class="k">Walkthrough</p>'+cur.how.map((s,i)=>'<div class="st'+(i==n-1?' fin':'')+'"><span class="n">'+(i+1)+'</span><div>'+md(s)+'</div></div>').join('')+'<div class="ans">'+cur.F.map((l,i)=>'<span>'+l+' = <b>'+dv(cur.A[i])+'</b></span>').join('')+'</div><p>'+lnk(W[cur.w])+'</p></div>'}
+function gl(){$('#app').innerHTML=`<p class="k">Glossary</p><h2>Romanian → English</h2><table>${G.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table>`}
+function go(i){wi=i;nav();i==W.length+1?gl():np()}
+function check(){const ins=[...document.querySelectorAll('.f input')];let all=1;
+ins.forEach((el,i)=>{const ok=Math.abs(num(el.value)-cur.A[i])<0.011;el.className=ok?'ok':'bad';if(!ok)all=0});
+if(!tried){tried=1;const s=sc[wi]=sc[wi]||[0,0];s[1]++;if(all)s[0]++;save();$('.sc').textContent=`${wi==W.length?'Mix':'Seminar '+(wi+1)} score: ${s[0]} / ${s[1]} first tries`}
+if(all)$('#out').innerHTML='<p class="good"><b>Corect.</b> Hit “New numbers” for another one.</p>';
+else{tip();$('#out').insertAdjacentHTML('afterbegin','<p class="bd">Not quite. Red boxes are off. Stuck? Hit Walkthrough.</p>')}}
+document.addEventListener('click',e=>{const t=e.target;
+if(t.dataset.w!==undefined&&t.closest('nav'))go(+t.dataset.w);
+else if(t.id=='ck')check();else if(t.id=='tp')tip();else if(t.id=='wk')wk();else if(t.id=='nx')np();
+else if(t.id=='so')$('#out').innerHTML=`<div class="tp"><b>Rezolvare.</b><br>${cur.sol.join('<br>')}<br><br><b>Answers:</b> ${cur.A.map(dv).join(' · ')}</div>`});
+$('#en').addEventListener('change',e=>document.body.classList.toggle('noen',!e.target.checked));
+go(0)}
+</script><div id="footer"></div>
+<script src="../../js/core/chrome.js" defer></script>
+</body></html>
