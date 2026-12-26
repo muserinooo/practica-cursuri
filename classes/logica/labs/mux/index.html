@@ -198,7 +198,7 @@
       else {
         // 2 remaining vars: try simple forms, else list the minterms
         var on = []; vals.forEach(function(v,i){ if (v) on.push(i); });
-        sub = on.length===0 ? '0' : on.length===4 ? '1' : 'Σm(' + on.join(',') + ') în (' + restVars.join(',') + ')';
+        sub = on.length===0 ? '0' : on.length===vals.length ? '1' : 'Σm(' + on.join(',') + ') în (' + restVars.join(',') + ')';
       }
       rows.push('<tr><td>' + s.toString(2).padStart(nSelVars,'0') + '</td><td>I' + s + '</td><td><b>' + sub + '</b></td></tr>');
     }
