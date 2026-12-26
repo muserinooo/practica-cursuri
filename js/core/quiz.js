@@ -18,8 +18,8 @@
         return '<label><input type="checkbox" name="'+ns+'" value="'+esc(o)+'"> '+esc(o)+'</label>';}).join("")+'</div>';
     }
     if(t==="truefalse"){
-      return '<div class="btnrow" role="group"><button type="button" class="optbtn tf" data-v="true">'+S("q.adevarat",null,"Adevărat")+'</button>'
-        +'<button type="button" class="optbtn tf" data-v="false">'+S("q.fals",null,"Fals")+'</button></div>';
+      return '<div class="btnrow" role="group"><button type="button" class="optbtn tf" data-v="true" aria-pressed="false">'+S("q.adevarat",null,"Adevărat")+'</button>'
+        +'<button type="button" class="optbtn tf" data-v="false" aria-pressed="false">'+S("q.fals",null,"Fals")+'</button></div>';
     }
     if(t==="numeric"||t==="calc"){
       return '<input type="text" inputmode="decimal" name="'+ns+'" placeholder="'+S("q.scrieNumar",null,"Scrie numărul…")+'" autocomplete="off">';
@@ -36,7 +36,7 @@
       var stanga=q.perechi.map(function(p){return p[0];});
       var dreapta=shuffle(q.perechi.map(function(p){return p[1];}));
       return '<div class="match" data-ns="'+ns+'"><p class="sub">'+S("q.potriveste",null,"Atinge un termen din stânga, apoi perechea lui din dreapta.")+'</p>'
-        +'<div class="opts">'+stanga.map(function(s){return '<button type="button" class="optbtn ml" data-v="'+esc(s)+'">'+esc(s)+'</button>';}).join("")+'</div>'
+        +'<div class="opts">'+stanga.map(function(s){return '<button type="button" class="optbtn ml" data-v="'+esc(s)+'" aria-pressed="false">'+esc(s)+'</button>';}).join("")+'</div>'
         +'<div class="opts">'+dreapta.map(function(s){return '<button type="button" class="optbtn mr" data-v="'+esc(s)+'">'+esc(s)+'</button>';}).join("")+'</div>'
         +'<p class="out"></p></div>';
     }
@@ -60,11 +60,11 @@
     return esc(String(q.raspuns));
   }
   function wireBox(box,q,clasa,sapt,ns){
-    box.querySelectorAll(".tf").forEach(function(b){b.addEventListener("click",function(){box.querySelectorAll(".tf").forEach(function(x){x.classList.remove("on");});b.classList.add("on");});});
+    box.querySelectorAll(".tf").forEach(function(b){b.addEventListener("click",function(){box.querySelectorAll(".tf").forEach(function(x){x.classList.remove("on");x.setAttribute("aria-pressed","false");});b.classList.add("on");b.setAttribute("aria-pressed","true");});});
     box.querySelectorAll(".mv").forEach(function(b){b.addEventListener("click",function(){var li=b.closest("li"),ol=li.parentNode;var d=+b.getAttribute("data-d");if(d<0&&li.previousElementSibling)ol.insertBefore(li,li.previousElementSibling);if(d>0&&li.nextElementSibling)ol.insertBefore(li.nextElementSibling,li);});});
     var sel=null;
-    box.querySelectorAll(".ml").forEach(function(b){b.addEventListener("click",function(){box.querySelectorAll(".ml").forEach(function(x){x.classList.remove("on");});b.classList.add("on");sel=b.getAttribute("data-v");});});
-    box.querySelectorAll(".mr").forEach(function(b){b.addEventListener("click",function(){if(!sel)return;b.setAttribute("data-pair",sel);box.querySelectorAll(".ml").forEach(function(x){x.classList.remove("on");});var out=box.querySelector(".match .out");out.textContent=sel+" → "+b.getAttribute("data-v");sel=null;});});
+    box.querySelectorAll(".ml").forEach(function(b){b.addEventListener("click",function(){box.querySelectorAll(".ml").forEach(function(x){x.classList.remove("on");x.setAttribute("aria-pressed","false");});b.classList.add("on");b.setAttribute("aria-pressed","true");sel=b.getAttribute("data-v");});});
+    box.querySelectorAll(".mr").forEach(function(b){b.addEventListener("click",function(){if(!sel)return;b.setAttribute("data-pair",sel);box.querySelectorAll(".ml").forEach(function(x){x.classList.remove("on");x.setAttribute("aria-pressed","false");});var out=box.querySelector(".match .out");out.textContent=sel+" → "+b.getAttribute("data-v");sel=null;});});
     var fb=box.querySelector(".fb"), expl=box.querySelector(".expl"), rasp=box.querySelector(".rasp");
     box.querySelector(".verifica").addEventListener("click",function(){
       var val=readAnswer(box,q,ns);
