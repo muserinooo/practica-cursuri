@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Writer Lab — Applied Informatics</title>
+<link rel="stylesheet" href="../../../../css/main.css">
+<link rel="stylesheet" href="../../../../css/chrome.css">
+<link rel="stylesheet" href="../_lib/lab.css">
+</head>
+<body data-clasa="informatica">
+<div id="header"></div>
+<main>
+<p><a href="../../">← Applied Informatics</a></p>
+<h1>Writer Lab</h1>
+<p class="muted">Hands-on exam preparation: structured documents in LibreOffice Writer — styles, tables, headers and table of contents, images, mail merge. The skills marked ★ are the ones most often tested at the exam: styles and the table of contents with headers/footers. Work in order: the table of contents depends on heading styles applied correctly.</p>
+
+<div class="card">
+  <h2>Practice file</h2>
+  <p>Download the starter file and work directly in it. Every exercise below uses this document.</p>
+  <p><a class="btn" href="fisiere/practica-writer.odt">Download practica-writer.odt</a></p>
+</div>
+
+<div class="card">
+  <h2>★ 1. Styles and formatting</h2>
+  <p>Styles are the foundation: instead of bolding and enlarging each heading by hand, you apply a style — and the document stays consistent while the table of contents builds itself.</p>
+  <ol>
+    <li>Open <span class="mono">practica-writer.odt</span> and press <span class="mono">F11</span> for the Styles panel.</li>
+    <li>Select the first heading of the document and apply the <b>Heading 1</b> style.</li>
+    <li>Select the subheadings and apply <b>Heading 2</b>; plain text gets <b>Body Text</b>.</li>
+    <li>Modify the Heading 1 style: right-click it in the panel → <b>Modify</b> → change the font and size. Notice that all level-1 headings change at once.</li>
+    <li>Create your own style: select a quote paragraph, format it (italic, indented), then in the Styles panel → <b>New Style from Selection</b> and name it <b>Quote</b>.</li>
+    <li>Save the document.</li>
+  </ol>
+  <p><b>Expected result:</b> all headings look the same and change from a single place; no heading is formatted by hand with bold or a direct size.</p>
+  <h3>Check yourself</h3>
+  <label><input type="checkbox" class="chk"> I applied Heading 1 / Heading 2 instead of manual formatting.</label>
+  <label><input type="checkbox" class="chk"> Modifying the Heading 1 style changed all level-1 headings.</label>
+  <label><input type="checkbox" class="chk"> I created my own "Quote" style and applied it to at least one paragraph.</label>
+  <h3>Common mistakes</h3>
+  <p>Manual formatting (bold + size) instead of styles — the table of contents will not recognize the headings. Direct formatting left on top of a style — the style looks like it "does not work". Different styles for headings of the same level.</p>
+  <p class="muted">Video: <a href="https://www.youtube.com/watch?v=H0rSrsj-iJ4">Styles and Formatting | LibreOffice Writer Tutorial for Beginners</a> — a real article, paragraph, character and list styles, modifying and creating your own styles.</p>
+</div>
+
+<div class="card">
+  <h2>2. Tables</h2>
+  <p class="warn">There is no good verified video for Writer tables — no dedicated native-English YouTube tutorial was found. Learn from the written guide below instead; tables are simple enough for that.</p>
+  <ol>
+    <li>Put the cursor where you want the table, then <b>Table → Insert Table</b> (<span class="mono">Ctrl+F12</span>).</li>
+    <li>Choose 4 columns and 6 rows and tick <b>Heading</b> (first row as header).</li>
+    <li>Fill in the header and the cells with the data from the practice file.</li>
+    <li>Select two adjacent cells, right-click → <b>Merge Cells</b>; then select a merged cell and use <b>Split Cells</b> to go back.</li>
+    <li>Select the whole table and apply a format from <b>Table → AutoFormat Styles</b>.</li>
+    <li>Drag the column borders to adjust widths; check in <b>Table → Properties</b> that the heading row repeats on new pages (<b>Repeat heading rows</b>).</li>
+  </ol>
+  <p><b>Expected result:</b> a table with a distinct header row, at least one merged cell and one split cell, formatted with AutoFormat, with the header repeating if the table continues onto the next page.</p>
+  <h3>Check yourself</h3>
+  <label><input type="checkbox" class="chk"> The table has a header row that repeats on new pages.</label>
+  <label><input type="checkbox" class="chk"> I merged and split cells.</label>
+  <label><input type="checkbox" class="chk"> I applied an AutoFormat style and adjusted the column widths.</label>
+  <h3>Common mistakes</h3>
+  <p>A table faked with spaces and Tab instead of a real table. A header bolded by hand, without the heading-row option — it does not repeat on the next page. Columns too wide, pushing the table off the page.</p>
+  <p class="muted">Written guide (instead of a video): <a href="https://thelibreoffice.com/how-to-create-table-libreoffice-writer/">How to Create a Table in LibreOffice Writer</a> — inserting, heading rows, merging/splitting, AutoFormat.</p>
+</div>
+
+<div class="card">
+  <h2>★ 3. Headers, footers, page numbers + table of contents</h2>
+  <p>The exam standard: a structured multi-page document with an automatically generated table of contents. It only works if the headings use real styles (see section 1).</p>
+  <ol>
+    <li>First check that all headings use the Heading 1 / Heading 2 styles.</li>
+    <li><b>Insert → Header and Footer → Footer → Default Page Style</b> to enable the footer.</li>
+    <li>In the footer, type "Page " and insert the number: <b>Insert → Page Number</b>.</li>
+    <li>Also enable the header (<b>Insert → Header and Footer → Header</b>) and type the document title in it.</li>
+    <li>Put the cursor at the start of the document and insert the table of contents: <b>Insert → Table of Contents and Index → Table of Contents, Index or Bibliography</b>.</li>
+    <li>Add a new heading somewhere in the document, then right-click the table of contents → <b>Update Index</b> and check that it shows up.</li>
+  </ol>
+  <p><b>Expected result:</b> every page has a header with the title and a footer with the page number; at the start, a table of contents with all headings and correct page numbers, updating on command.</p>
+  <h3>Check yourself</h3>
+  <label><input type="checkbox" class="chk"> The footer shows the page number on every page.</label>
+  <label><input type="checkbox" class="chk"> The header contains the document title.</label>
+  <label><input type="checkbox" class="chk"> The table of contents lists all headings and updates with Update Index.</label>
+  <h3>Common mistakes</h3>
+  <p>An empty or incomplete table of contents — the headings were formatted by hand, not with Heading styles. A page number typed by hand on a single page instead of the Page Number field in the footer. A table of contents inserted before the styles were applied and never updated afterwards.</p>
+  <p class="muted">Video: <a href="https://www.youtube.com/watch?v=6QY0Xyo0k80">Crash Course: Formatting Your Book For Print in LibreOffice Writer</a> — Heading 1 setup, table of contents, page numbers via the footer, PDF export.</p>
+</div>
+
+<div class="card">
+  <h2>4. Images (insert, resize, wrap)</h2>
+  <ol>
+    <li>Insert an image into the document: <b>Insert → Image</b> (or drag the file into the page).</li>
+    <li>Resize from the corners keeping the proportions; check in the sidebar that width and height stay proportional.</li>
+    <li>Try the wrap options: right-click the image → <b>Wrap</b> → <b>Optimal</b>, then <b>Parallel</b>, and compare how the text flows.</li>
+    <li>Change the anchoring: <b>Anchor → As Character</b> (the image behaves like a letter) versus <b>To Paragraph</b>.</li>
+    <li>Rotate the image slightly and crop it from the image toolbar.</li>
+  </ol>
+  <p><b>Expected result:</b> the image sits where you want it, the text flows around it without strange gaps, and resizing does not distort it.</p>
+  <h3>Check yourself</h3>
+  <label><input type="checkbox" class="chk"> The image is resized without distortion.</label>
+  <label><input type="checkbox" class="chk"> The text flows around the image with the wrap I chose.</label>
+  <label><input type="checkbox" class="chk"> I tried at least two anchoring modes and know the difference.</label>
+  <h3>Common mistakes</h3>
+  <p>An image dragged from the edges and distorted. An image anchored "To Page" that jumps to another page when you edit the text. Wrap turned off, leaving big blank gaps around the image.</p>
+  <p class="muted">Video — watch only <b>14:53–22:25</b>: <a href="https://www.youtube.com/watch?v=dGbSJoc4lk0">Digital Documentation | Class 10 IT 402 Unit 1 | One Shot</a> — insert, resize/rotate/crop, arrangement and text wrapping. The rest of the video is a school lecture — skip it.</p>
+</div>
+
+<div class="card">
+  <h2>5. Mail merge basics</h2>
+  <ol>
+    <li>Open the Calc file with the recipient list (name + address) — or make a small sheet with 3 rows of data.</li>
+    <li>In Writer, start <b>Tools → Mail Merge Wizard</b>.</li>
+    <li>At the data-source step, choose <b>Spreadsheet</b> and connect the Calc file.</li>
+    <li>In the body of the letter, insert the address fields (salutation / name) from the field list.</li>
+    <li>Finish the wizard and generate the merged documents (one document per recipient).</li>
+  </ol>
+  <p><b>Expected result:</b> one personalized letter for each row of the Calc table, with the correct name and address in each.</p>
+  <h3>Check yourself</h3>
+  <label><input type="checkbox" class="chk"> I connected the Calc sheet as the data source.</label>
+  <label><input type="checkbox" class="chk"> The fields (name, address) appear in the letter.</label>
+  <label><input type="checkbox" class="chk"> The merged document has a different letter for each recipient.</label>
+  <h3>Common mistakes</h3>
+  <p>The wrong data source (wrong file or wrong sheet). Fields inserted as plain text, not as fields — all letters come out identical. The merge stopped at the preview, without generating the final documents.</p>
+  <p class="muted">Video: <a href="https://www.youtube.com/watch?v=ke4IECBgZIU">How To Mail Merge In LibreOffice Writer (Step By Step Guide)</a> — the Mail Merge Wizard end to end: connecting the Calc source, salutation, finishing.</p>
+</div>
+
+<div class="card">
+  <h2>Lab done?</h2>
+  <p id="stare-lab" class="muted">Tick all the check boxes above to mark the lab as done.</p>
+</div>
+
+<div class="card">
+  <h2>Check your file</h2>
+  <p>Upload your finished document and the check runs here, in your browser — the file is never sent to any server. You get a score for each exam criterion.</p>
+  <div class="note" id="zona-writer" style="border:2px dashed var(--control);padding:1rem;text-align:center;">
+    Drop your .odt file here or choose it from your computer:
+    <input type="file" id="fisier-writer" accept=".odt" style="display:block;margin:.75rem auto 0;">
+  </div>
+  <div id="rezultat-writer"></div>
+</div>
+
+<div class="card">
+  <h2>Quiz</h2>
+  <div data-intrebari="../../data/intrebari/writer-en.json" data-clasa="informatica" data-saptamana="writer"></div>
+  <div id="quiz-box"></div>
+</div>
+</main>
+<div id="footer"></div>
+<script src="../../../../js/core/chrome.js"></script>
+<script src="../../../../js/core/progress.js"></script>
+<script src="../../../../js/core/answer-checker.js"></script>
+<script src="../../../../js/core/quiz.js"></script>
+<script src="../_lib/grader.js"></script>
+<script>
+(function(){
+  var casute = Array.prototype.slice.call(document.querySelectorAll('input.chk'));
+  var stare = document.getElementById('stare-lab');
+  var marcat = false;
+  function verifica(){
+    if (!casute.length) return;
+    var toate = casute.every(function(c){ return c.checked; });
+    if (toate && !marcat) {
+      marcat = true;
+      if (window.Progress && typeof Progress.setProgress === 'function') { try { Progress.setProgress('informatica', 'lab:writer', 1); } catch(e){} }
+      stare.textContent = 'Lab done — marked as finished.';
+      stare.className = 'good';
+    }
+  }
+  casute.forEach(function(c){ c.addEventListener('change', verifica); });
+})();
+</script>
+<script>
+(function(){
+  var input = document.getElementById('fisier-writer');
+  var zona = document.getElementById('zona-writer');
+  var iesire = document.getElementById('rezultat-writer');
+  if (!input || !zona || !iesire || !window.Grader) return;
+  function showError(msg){
+    iesire.innerHTML = '';
+    var p = document.createElement('p');
+    p.className = 'warn';
+    p.textContent = msg;
+    iesire.appendChild(p);
+  }
+  function check(file){
+    if (!file) return;
+    if (!/\.odt$/i.test(file.name || '')) {
+      showError('Expected an .odt file — you chose "' + file.name + '".');
+      return;
+    }
+    iesire.innerHTML = '';
+    var wait = document.createElement('p');
+    wait.className = 'muted';
+    wait.textContent = 'Checking…';
+    iesire.appendChild(wait);
+    window.Grader.grade(file, 'writer', 'en').then(function (res) {
+      window.Grader.renderResults(iesire, res, 'en');
+    }).catch(function (err) {
+      window.Grader.renderResults(iesire, { score: 0, max: 100, checks: [], error: String((err && err.message) || err) }, 'en');
+    });
+  }
+  input.addEventListener('change', function () {
+    var f = input.files && input.files[0];
+    input.value = '';
+    check(f);
+  });
+  zona.addEventListener('dragover', function (e) { e.preventDefault(); });
+  zona.addEventListener('drop', function (e) {
+    e.preventDefault();
+    var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    check(f);
+  });
+})();
+</script>
+</body>
+</html>

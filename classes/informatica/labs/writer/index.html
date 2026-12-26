@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laborator Writer — Informatică Aplicată</title>
+<link rel="stylesheet" href="../../../../css/main.css">
+<link rel="stylesheet" href="../../../../css/chrome.css">
+<link rel="stylesheet" href="../_lib/lab.css">
+</head>
+<body data-clasa="informatica">
+<div id="header"></div>
+<main>
+<p><a href="../../">← Informatică Aplicată</a></p>
+<h1>Laborator Writer</h1>
+<p class="muted">Pregătire practică pentru colocviu: documente structurate în LibreOffice Writer — stiluri, tabele, anteturi și cuprins, imagini, îmbinare de corespondență. Competențele marcate ★ sunt cele mai des testate la colocviu: stilurile și cuprinsul cu anteturi/subsoluri. Lucrează în ordine: cuprinsul depinde de stilurile de titlu aplicate corect.</p>
+
+<div class="card">
+  <h2>Fișierul de practică</h2>
+  <p>Descarcă fișierul de start și lucrează direct în el. Toate exercițiile de mai jos folosesc acest document.</p>
+  <p><a class="btn" href="fisiere/practica-writer.odt">Descarcă practica-writer.odt</a></p>
+</div>
+
+<div class="card">
+  <h2>★ 1. Stiluri și formatare</h2>
+  <p>Stilurile sunt fundația: în loc să îngroși și să mărești manual fiecare titlu, aplici un stil — iar documentul rămâne consecvent și cuprinsul se generează singur.</p>
+  <ol>
+    <li>Deschide <span class="mono">practica-writer.odt</span> și apasă <span class="mono">F11</span> pentru panoul Stiluri.</li>
+    <li>Selectează primul titlu al documentului și aplică stilul <b>Heading 1</b> (Titlu 1).</li>
+    <li>Selectează subtitlurile și aplică <b>Heading 2</b>; textul obișnuit primește <b>Body Text</b>.</li>
+    <li>Modifică stilul Heading 1: clic dreapta pe el în panou → <b>Modify</b> → schimbă fontul și dimensiunea. Observă că toate titlurile de nivel 1 se schimbă odată.</li>
+    <li>Creează un stil propriu: selectează un paragraf de citat, formatează-l (italic, indentat), apoi în panoul Stiluri → <b>New Style from Selection</b> și numește-l <b>Citat</b>.</li>
+    <li>Salvează documentul.</li>
+  </ol>
+  <p><b>Rezultat așteptat:</b> toate titlurile arată la fel și se schimbă dintr-un singur loc; niciun titlu nu e formatat manual cu bold sau dimensiune directă.</p>
+  <h3>Verifică-te singur</h3>
+  <label><input type="checkbox" class="chk"> Am aplicat Heading 1 / Heading 2 în loc de formatare manuală.</label>
+  <label><input type="checkbox" class="chk"> Modificarea stilului Heading 1 a schimbat toate titlurile de nivel 1.</label>
+  <label><input type="checkbox" class="chk"> Am creat stilul propriu „Citat” și l-am aplicat la cel puțin un paragraf.</label>
+  <h3>Greșeli frecvente</h3>
+  <p>Formatarea manuală (bold + mărime) în loc de stiluri — cuprinsul nu va recunoaște titlurile. Formatarea directă aplicată peste un stil și uitată acolo — stilul pare că „nu funcționează”. Stiluri diferite pentru titluri de același nivel.</p>
+  <p class="muted">Video: <a href="https://www.youtube.com/watch?v=H0rSrsj-iJ4">Styles and Formatting | LibreOffice Writer Tutorial for Beginners</a> — un articol real, stiluri de paragraf, de caracter și de listă, modificare și creare de stiluri proprii.</p>
+</div>
+
+<div class="card">
+  <h2>2. Tabele</h2>
+  <p class="warn">Pentru tabelele din Writer nu există un video bun verificat — niciun tutorial dedicat, în engleză, pe YouTube nu a fost găsit. Învață din ghidul scris de mai jos; tabelele sunt suficient de simple pentru asta.</p>
+  <ol>
+    <li>Pune cursorul unde vrei tabelul, apoi <b>Table → Insert Table</b> (<span class="mono">Ctrl+F12</span>).</li>
+    <li>Alege 4 coloane și 6 rânduri și bifează <b>Heading</b> (primul rând ca antet).</li>
+    <li>Completează antetul și celulele cu datele din fișierul de practică.</li>
+    <li>Selectează două celule alăturate, clic dreapta → <b>Merge Cells</b>; apoi selectează o celulă unită și folosește <b>Split Cells</b> ca să revii.</li>
+    <li>Selectează tot tabelul și aplică un format din <b>Table → AutoFormat Styles</b>.</li>
+    <li>Trage de marginile coloanelor ca să ajustezi lățimile; verifică în <b>Table → Properties</b> că rândul de antet se repetă pe pagini noi (<b>Repeat heading rows</b>).</li>
+  </ol>
+  <p><b>Rezultat așteptat:</b> un tabel cu rând de antet distinct, cel puțin o celulă unită și una divizată, formatat cu AutoFormat, cu antetul care se repetă dacă tabelul trece pe pagina următoare.</p>
+  <h3>Verifică-te singur</h3>
+  <label><input type="checkbox" class="chk"> Tabelul are rând de antet și se repetă pe pagini noi.</label>
+  <label><input type="checkbox" class="chk"> Am unit și am divizat celule.</label>
+  <label><input type="checkbox" class="chk"> Am aplicat un stil AutoFormat și am ajustat lățimile coloanelor.</label>
+  <h3>Greșeli frecvente</h3>
+  <p>Tabel desenat cu spații și Tab în loc de tabel real. Antet formatat manual cu bold, fără opțiunea de rând de antet — nu se repetă pe pagina următoare. Coloane prea late care împing tabelul în afara paginii.</p>
+  <p class="muted">Ghid scris (în loc de video): <a href="https://thelibreoffice.com/how-to-create-table-libreoffice-writer/">How to Create a Table in LibreOffice Writer</a> — inserare, rânduri de antet, unire/divizare, AutoFormat.</p>
+</div>
+
+<div class="card">
+  <h2>★ 3. Anteturi, subsoluri, numere de pagină + cuprins</h2>
+  <p>Standardul de la colocviu: un document structurat, de mai multe pagini, cu cuprins generat automat. Funcționează doar dacă titlurile au stiluri reale (vezi secțiunea 1).</p>
+  <ol>
+    <li>Verifică mai întâi că toate titlurile au stilurile Heading 1 / Heading 2.</li>
+    <li><b>Insert → Header and Footer → Footer → Default Page Style</b> ca să activezi subsolul.</li>
+    <li>În subsol, scrie „Pagina ” și inserează numărul: <b>Insert → Page Number</b>.</li>
+    <li>Activează și antetul (<b>Insert → Header and Footer → Header</b>) și scrie în el titlul documentului.</li>
+    <li>Pune cursorul la începutul documentului și inserează cuprinsul: <b>Insert → Table of Contents and Index → Table of Contents, Index or Bibliography</b>.</li>
+    <li>Adaugă un titlu nou undeva în document, apoi clic dreapta pe cuprins → <b>Update Index</b> și verifică că apare.</li>
+  </ol>
+  <p><b>Rezultat așteptat:</b> fiecare pagină are antet cu titlul și subsol cu numărul paginii; la început, un cuprins cu toate titlurile și numerele de pagină corecte, care se actualizează la comandă.</p>
+  <h3>Verifică-te singur</h3>
+  <label><input type="checkbox" class="chk"> Subsolul arată numărul paginii pe fiecare pagină.</label>
+  <label><input type="checkbox" class="chk"> Antetul conține titlul documentului.</label>
+  <label><input type="checkbox" class="chk"> Cuprinsul listează toate titlurile și se actualizează cu Update Index.</label>
+  <h3>Greșeli frecvente</h3>
+  <p>Cuprins gol sau incomplet — titlurile erau formatate manual, nu cu stiluri Heading. Număr de pagină scris de mână pe o singură pagină, în loc de câmpul Page Number din subsol. Cuprins inserat înainte de stiluri și neactualizat după.</p>
+  <p class="muted">Video: <a href="https://www.youtube.com/watch?v=6QY0Xyo0k80">Crash Course: Formatting Your Book For Print in LibreOffice Writer</a> — configurarea Heading 1, cuprins, numere de pagină prin subsol, export PDF.</p>
+</div>
+
+<div class="card">
+  <h2>4. Imagini (inserare, redimensionare, încadrare în text)</h2>
+  <ol>
+    <li>Inserează o imagine în document: <b>Insert → Image</b> (sau trage fișierul în pagină).</li>
+    <li>Redimensionează din colțuri ținând proporțiile; verifică în bara laterală că lățimea și înălțimea rămân proporționale.</li>
+    <li>Încercă opțiunile de încadrare (wrap): clic dreapta pe imagine → <b>Wrap</b> → <b>Optimal</b>, apoi <b>Parallel</b>, și compară cum curge textul.</li>
+    <li>Schimbă ancorarea: <b>Anchor → As Character</b> (imaginea se comportă ca o literă) versus <b>To Paragraph</b>.</li>
+    <li>Rotește ușor imaginea și decupeaz-o (crop) din bara de instrumente imagine.</li>
+  </ol>
+  <p><b>Rezultat așteptat:</b> imaginea stă unde o vrei, textul curge în jurul ei fără goluri ciudate, iar la redimensionare nu e deformată.</p>
+  <h3>Verifică-te singur</h3>
+  <label><input type="checkbox" class="chk"> Imaginea e redimensionată fără deformare.</label>
+  <label><input type="checkbox" class="chk"> Textul curge în jurul imaginii cu wrap-ul ales.</label>
+  <label><input type="checkbox" class="chk"> Am încercat cel puțin două moduri de ancorare și știu diferența.</label>
+  <h3>Greșeli frecvente</h3>
+  <p>Imagine trasă de margini și deformată. Imagine ancorată „To Page” care sare pe altă pagină când editezi textul. Wrap dezactivat, cu goluri mari de text alb în jurul imaginii.</p>
+  <p class="muted">Video — urmărește doar <b>14:53–22:25</b>: <a href="https://www.youtube.com/watch?v=dGbSJoc4lk0">Digital Documentation | Class 10 IT 402 Unit 1 | One Shot</a> — inserare, redimensionare/rotire/decupare, aranjare și încadrare în text. Restul videoclipului e o lecție școlară — sari peste el.</p>
+</div>
+
+<div class="card">
+  <h2>5. Îmbinare de corespondență (mail merge)</h2>
+  <ol>
+    <li>Deschide fișierul Calc cu lista de destinatari (nume + adresă) — sau creează o foaie mică cu 3 rânduri de date.</li>
+    <li>În Writer, pornește <b>Tools → Mail Merge Wizard</b>.</li>
+    <li>La pasul cu sursa de date, alege <b>Spreadsheet</b> și conectează fișierul Calc.</li>
+    <li>În corpul scrisorii, inserează câmpurile de adresare (salutation / nume) din lista de câmpuri.</li>
+    <li>Termină asistentul și generează documentele îmbinate (un document per destinatar).</li>
+  </ol>
+  <p><b>Rezultat așteptat:</b> câte o scrisoare personalizată pentru fiecare rând din tabelul Calc, cu numele și adresa corecte în fiecare.</p>
+  <h3>Verifică-te singur</h3>
+  <label><input type="checkbox" class="chk"> Am conectat foaia Calc ca sursă de date.</label>
+  <label><input type="checkbox" class="chk"> Câmpurile (nume, adresă) apar în scrisoare.</label>
+  <label><input type="checkbox" class="chk"> Documentul îmbinat are o scrisoare diferită pentru fiecare destinatar.</label>
+  <h3>Greșeli frecvente</h3>
+  <p>Sursă de date aleasă greșit (fișierul greșit sau foaia greșită). Câmpuri inserate ca text simplu, nu ca câmpuri — toate scrisorile ies identice. Îmbinarea oprită la previzualizare, fără generarea documentelor finale.</p>
+  <p class="muted">Video: <a href="https://www.youtube.com/watch?v=ke4IECBgZIU">How To Mail Merge In LibreOffice Writer (Step By Step Guide)</a> — asistentul Mail Merge cap-coadă: conectarea sursei Calc, salutul, finalizarea.</p>
+</div>
+
+<div class="card">
+  <h2>Laborator terminat?</h2>
+  <p id="stare-lab" class="muted">Bifează toate casetele de verificare de mai sus ca să marchezi laboratorul ca terminat.</p>
+</div>
+
+<div class="card">
+  <h2>Verifică-ți fișierul</h2>
+  <p>Încarcă documentul terminat și verificarea se face aici, în browser — fișierul nu este trimis pe niciun server. Primești un punctaj pentru fiecare criteriu din colocviu.</p>
+  <div class="note" id="zona-writer" style="border:2px dashed var(--control);padding:1rem;text-align:center;">
+    Trage aici fișierul .odt sau alege-l de pe calculator:
+    <input type="file" id="fisier-writer" accept=".odt" style="display:block;margin:.75rem auto 0;">
+  </div>
+  <div id="rezultat-writer"></div>
+</div>
+
+<div class="card">
+  <h2>Quiz</h2>
+  <div data-intrebari="../../data/intrebari/writer.json" data-clasa="informatica" data-saptamana="writer"></div>
+  <div id="quiz-box"></div>
+</div>
+</main>
+<div id="footer"></div>
+<script src="../../../../js/core/i18n.js"></script>
+<script src="../../../../js/core/chrome.js"></script>
+<script src="../../../../js/core/progress.js"></script>
+<script src="../../../../js/core/answer-checker.js"></script>
+<script src="../../../../js/core/quiz.js"></script>
+<script src="../_lib/grader.js"></script>
+<script>
+(function(){
+  var casute = Array.prototype.slice.call(document.querySelectorAll('input.chk'));
+  var stare = document.getElementById('stare-lab');
+  var marcat = false;
+  function verifica(){
+    if (!casute.length) return;
+    var toate = casute.every(function(c){ return c.checked; });
+    if (toate && !marcat) {
+      marcat = true;
+      if (window.Progress && typeof Progress.setProgress === 'function') { try { Progress.setProgress('informatica', 'lab:writer', 1); } catch(e){} }
+      stare.textContent = 'Laborator terminat ✓ — marcat ca finalizat.';
+      stare.className = 'good';
+    }
+  }
+  casute.forEach(function(c){ c.addEventListener('change', verifica); });
+})();
+</script>
+<script>
+(function(){
+  var input = document.getElementById('fisier-writer');
+  var zona = document.getElementById('zona-writer');
+  var iesire = document.getElementById('rezultat-writer');
+  if (!input || !zona || !iesire || !window.Grader) return;
+  function arataEroare(mesaj){
+    iesire.innerHTML = '';
+    var p = document.createElement('p');
+    p.className = 'warn';
+    p.textContent = mesaj;
+    iesire.appendChild(p);
+  }
+  function verifica(fisier){
+    if (!fisier) return;
+    if (!/\.odt$/i.test(fisier.name || '')) {
+      arataEroare('Se așteaptă un fișier .odt — ai ales „' + fisier.name + '”.');
+      return;
+    }
+    iesire.innerHTML = '';
+    var asteapta = document.createElement('p');
+    asteapta.className = 'muted';
+    asteapta.textContent = 'Se verifică…';
+    iesire.appendChild(asteapta);
+    window.Grader.grade(fisier, 'writer', 'ro').then(function (rez) {
+      window.Grader.renderResults(iesire, rez, 'ro');
+    }).catch(function (err) {
+      window.Grader.renderResults(iesire, { score: 0, max: 100, checks: [], error: String((err && err.message) || err) }, 'ro');
+    });
+  }
+  input.addEventListener('change', function () {
+    var f = input.files && input.files[0];
+    input.value = '';
+    verifica(f);
+  });
+  zona.addEventListener('dragover', function (e) { e.preventDefault(); });
+  zona.addEventListener('drop', function (e) {
+    e.preventDefault();
+    var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    verifica(f);
+  });
+})();
+</script>
+</body>
+</html>
