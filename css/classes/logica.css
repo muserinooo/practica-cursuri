@@ -84,6 +84,8 @@ table.tt tr.sel{background:var(--tint);box-shadow:inset 3px 0 0 var(--accent);fo
 
 /* inline widgets */
 .wid{margin:var(--s5) 0;padding:var(--s4) 0;border-block:1px dashed var(--accent);min-width:0}
+.wid .fig-svg{display:block;width:100%;max-width:34rem;height:auto;margin:var(--s3) auto 0}
+.wid .ff-q{stroke:var(--accent);stroke-width:2.5}
 .wid label{font:600 .875rem var(--sans)}
 .wid .out{display:block;font:600 1rem/1.6 var(--mono);margin:var(--s3) 0;overflow-wrap:anywhere}
 .bitgrid{display:flex;flex-wrap:wrap;gap:var(--s2);margin:var(--s3) 0}
