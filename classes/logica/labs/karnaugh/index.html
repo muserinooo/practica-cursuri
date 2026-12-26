@@ -96,8 +96,12 @@
         var v = cells[m] == null ? 0 : cells[m];
         var cls = v === 1 ? 'on' : v === '*' ? 'dc' : 'off';
         if (groupSel.indexOf(m) >= 0) cls += ' grp';
-        var saved = savedGroups.some(function(g){ return g.indexOf(m) >= 0; });
-        html += '<td class="cell ' + cls + '" data-m="' + m + '" style="' + (saved ? 'box-shadow:inset 0 0 0 3px #15803d;' : '') + '">' + (v === '*' ? '∗' : v) + '</td>';
+        var gIdx = -1;
+        savedGroups.forEach(function(g, gi){ if (gIdx < 0 && g.indexOf(m) >= 0) gIdx = gi; });
+        var saved = gIdx >= 0;
+        html += '<td class="cell ' + cls + (saved ? ' is-grouped' : '') + '" data-m="' + m + '"'
+          + (saved ? ' data-group="' + ((gIdx % 4) + 1) + '"' : '') + '>'
+          + (v === '*' ? '∗' : v) + '</td>';
       });
       html += '</tr>';
     });
