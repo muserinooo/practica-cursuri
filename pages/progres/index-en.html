@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Progress — Interactive practice</title>
+<meta name="description" content="Global progress overview for the three classes: quizzes, labs and consecutive-day streak.">
+<link rel="stylesheet" href="../../css/main.css">
+<link rel="stylesheet" href="../../css/chrome.css">
+</head>
+<body>
+<div id="header"></div>
+
+<main class="hub-container">
+  <section class="hub-hero">
+    <h1>Your progress</h1>
+    <p class="hub-hero-descriere">All progress, for all three classes, in one place. Data stays only in your browser.</p>
+  </section>
+
+  <section aria-labelledby="titlu-serie" class="hub-widget-progres">
+    <h2 id="titlu-serie">Streak</h2>
+    <dl class="hub-widget-lista">
+      <div><dt>Consecutive days</dt><dd id="progres-streak">0</dd></div>
+      <div><dt>Last active day</dt><dd id="progres-ultima-zi">—</dd></div>
+      <div><dt>Quizzes completed</dt><dd id="progres-quizuri">0</dd></div>
+      <div><dt>Labs completed</dt><dd id="progres-laburi">0</dd></div>
+    </dl>
+  </section>
+
+  <section aria-labelledby="titlu-clase">
+    <h2 id="titlu-clase">Progress by class</h2>
+    <div class="hub-grid-clase" id="progres-clase">
+      <p class="hub-incarcare">Loading progress…</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="titlu-date">
+    <h2 id="titlu-date">Your data</h2>
+    <p class="hub-muted">Progress is saved locally, in this browser. Export it as a JSON file to move it to another device or keep it as a backup.</p>
+    <p>
+      <button type="button" class="hub-buton" id="btn-export">Export progress (JSON)</button>
+      <button type="button" class="hub-buton hub-buton-secundar" id="btn-import">Import progress (JSON)</button>
+      <input type="file" id="fisier-import" accept="application/json,.json" hidden>
+      <button type="button" class="hub-buton hub-buton-secundar" id="btn-reset">Reset all progress</button>
+    </p>
+    <p class="hub-muted" id="mesaj-date" role="status"></p>
+  </section>
+</main>
+
+<div id="footer"></div>
+
+<script src="../../js/core/progress.js" defer></script>
+<script src="../../js/core/migrations.js" defer></script>
+<script src="../../js/core/prefs.js" defer></script>
+<script src="../../js/core/i18n.js" defer></script>
+<script src="../../js/core/chrome.js" defer></script>
+<script defer>
+"use strict";
+(function () {
+  function procent(v) {
+    return Math.max(0, Math.min(100, Math.round((Number(v) || 0) * 100)));
+  }
+  function numarCompletate(obiect) {
+    var n = 0;
+    Object.keys(obiect || {}).forEach(function (k) { if (Number(obiect[k]) >= 1) n += 1; });
+    return n;
+  }
+  function randeaza() {
+    if (!window.Progres) return;
+    var global = window.Progres.getGlobalProgress();
+    var elStreak = document.getElementById("progres-streak");
+    if (elStreak) elStreak.textContent = String(global.streak.zile || 0);
+    var elZi = document.getElementById("progres-ultima-zi");
+    if (elZi) elZi.textContent = global.streak.ultimaZi || "—";
+    var quizuri = 0, laburi = 0;
+    ["logica", "algebra", "analiza"].forEach(function (id) {
+      var inreg = window.Progres.getProgress(id);
+      quizuri += numarCompletate(inreg.quizuri);
+      laburi += numarCompletate(inreg.laburi);
+    });
+    var elQ = document.getElementById("progres-quizuri");
+    if (elQ) elQ.textContent = String(quizuri);
+    var elL = document.getElementById("progres-laburi");
+    if (elL) elL.textContent = String(laburi);
+    fetch("../../data/classes.json")
+      .then(function (r) { return r.json(); })
+      .then(function (date) {
+        var container = document.getElementById("progres-clase");
+        if (!container) return;
+        container.innerHTML = "";
+        (date.clase || []).forEach(function (clasa) {
+          var inreg = window.Progres.getProgress(clasa.id);
+          var pct = procent(inreg.progres);
+          var card = document.createElement("div");
+          card.className = "hub-card-clasa";
+          card.style.setProperty("--accent", clasa.culoare);
+          card.innerHTML =
+            '<span class="hub-card-icon" aria-hidden="true">' + clasa.icon + "</span>" +
+            '<span class="hub-card-titlu">' + clasa.titlu + "</span>" +
+            '<span class="hub-bara-progres" role="progressbar" aria-label="Progress ' + clasa.titlu + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '">' +
+            '<span class="hub-bara-progres-umplere" style="width: ' + pct + '%"></span></span>' +
+            '<span class="hub-card-progres-text">' + pct + "% complete · " +
+            numarCompletate(inreg.quizuri) + " quizzes · " + numarCompletate(inreg.laburi) + " labs</span>" +
+            '<span class="hub-muted">Last activity: ' + (inreg.ultima || "—") + "</span>" +
+            '<span><a class="hub-buton" href="../../' + clasa.link + '">Open class →</a></span>';
+          container.appendChild(card);
+        });
+      })
+      .catch(function () {
+        var container = document.getElementById("progres-clase");
+        if (container) container.innerHTML = '<p class="hub-muted">Could not load the class list.</p>';
+      });
+  }
+  function mesaj(text) {
+    var el = document.getElementById("mesaj-date");
+    if (el) el.textContent = text;
+  }
+  function init() {
+    randeaza();
+    window.addEventListener("progres:schimbat", randeaza);
+    document.getElementById("btn-export").addEventListener("click", function () {
+      var blob = new Blob([window.Progres.exportProgress()], { type: "application/json" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "progres.json";
+      a.click();
+      URL.revokeObjectURL(a.href);
+      mesaj("Progress was exported as progres.json.");
+    });
+    var fisier = document.getElementById("fisier-import");
+    document.getElementById("btn-import").addEventListener("click", function () { fisier.click(); });
+    fisier.addEventListener("change", function () {
+      var f = fisier.files && fisier.files[0];
+      if (!f) return;
+      var cititor = new FileReader();
+      cititor.onload = function () {
+        if (window.Progres.importProgress(cititor.result)) {
+          mesaj("Progress was imported.");
+          randeaza();
+        } else {
+          mesaj("The file is not a valid progress export.");
+        }
+      };
+      cititor.readAsText(f);
+      fisier.value = "";
+    });
+    document.getElementById("btn-reset").addEventListener("click", function () {
+      if (window.confirm("Are you sure you want to delete all progress? This cannot be undone. Export your progress first if you want to keep it.")) {
+        window.Progres.reseteazaTot();
+        mesaj("All progress was deleted.");
+        randeaza();
+      }
+    });
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>
