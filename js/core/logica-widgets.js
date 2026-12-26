@@ -1,0 +1,98 @@
+/* Mini-interacțiuni încorporate în paginile de săptămână (atingere, nu tragere). */
+(function(){
+  "use strict";
+  function out(w,txt){var o=w.querySelector(".out");if(o)o.textContent=txt;}
+  function init(){
+    document.querySelectorAll("[data-widget]").forEach(function(w){
+      var kind=w.getAttribute("data-widget");
+      if(kind==="converter"){
+        w.innerHTML='<label>Zecimal <input type="number" id="cv-dec" value="193" min="0"></label>'
+          +'<p class="out" aria-live="polite"></p>';
+        var f=function(){var v=parseInt(w.querySelector("#cv-dec").value||"0",10);
+          out(w,"binar: "+v.toString(2)+" · hexa: "+v.toString(16).toUpperCase()+" · BCD: "+String(v).split("").map(function(d){return parseInt(d,10).toString(2).padStart(4,"0");}).join(" "));};
+        w.querySelector("#cv-dec").addEventListener("input",f); f();
+      }
+      if(kind==="truthtable"){
+        var rows=[["0","0","0","0"],["0","1","1","1"],["1","0","1","1"],["1","1","0","0"]];
+        var t=document.createElement("table");t.className="tt";
+        t.innerHTML="<tr><th>A</th><th>B</th><th>A ⊕ B</th><th>A ⊙ B</th></tr>"+rows.map(function(r){return "<tr><td>"+r.join("</td><td>")+"</td></tr>";}).join("");
+        w.appendChild(t); w.insertAdjacentHTML("beforeend",'<p class="out">Atinge un rând ca să-l evidențiezi.</p>');
+        t.querySelectorAll("tr").forEach(function(tr,i){if(i===0)return;tr.addEventListener("click",function(){t.querySelectorAll("tr").forEach(function(x){x.classList.remove("sel");});tr.classList.add("sel");out(w,"Rândul "+i+": A="+rows[i-1][0]+", B="+rows[i-1][1]+" → XOR="+rows[i-1][2]+", XNOR="+rows[i-1][3]);});});
+      }
+      if(kind==="kmap"){
+        var grid=document.createElement("div");grid.className="bitgrid";
+        var cells=[];
+        for(var i=0;i<16;i++){var b=document.createElement("button");b.type="button";b.className="bit";b.textContent="0";
+          b.addEventListener("click",function(){this.textContent=this.textContent==="0"?"1":"0";this.classList.toggle("on");count();});
+          grid.appendChild(b);cells.push(b);}
+        w.appendChild(grid); w.insertAdjacentHTML("beforeend",'<p class="out"></p>');
+        var count=function(){var n=cells.filter(function(c){return c.textContent==="1";}).length;out(w,n+" celule de 1 — grupează-le în suprafețe de 1, 2, 4 sau 8 celule adiacente.");};
+        count();
+      }
+      if(kind==="dcd"){
+        var s=[0,0,0], e=0;
+        w.innerHTML='<p>Selecții S₂ S₁ S₀ (atinge ca să comuți):</p><div class="bitgrid"></div>'
+          +'<p><button type="button" class="btn o" id="dcd-e">Enable: 0 (validat)</button></p><p class="out"></p>';
+        var g=w.querySelector(".bitgrid");
+        s.forEach(function(_,i){var b=document.createElement("button");b.type="button";b.className="bit";b.textContent="0";
+          b.addEventListener("click",function(){s[i]=1-s[i];b.textContent=s[i];b.classList.toggle("on",!!s[i]);show();});g.appendChild(b);});
+        var show=function(){var cod=s[0]*4+s[1]*2+s[2];
+          out(w,e?"Toate ieșirile sunt 1 (blocat de Enable).":"Ieșirea "+cod+" este 0 (activă), restul sunt 1. Cod de selecție: "+cod+".");};
+        w.querySelector("#dcd-e").addEventListener("click",function(){e=1-e;this.textContent="Enable: "+e+" ("+(e?"blocat":"validat")+")";show();});
+        show();
+      }
+      if(kind==="mux"){
+        var sel=[0,0], dat=[0,0,1,0];
+        w.innerHTML='<p>Selecții S₁ S₀:</p><div class="bitgrid" id="mx-s"></div><p>Intrări de date I₀…I₃ (atinge ca să comuți):</p><div class="bitgrid" id="mx-d"></div><p class="out"></p>';
+        var gs=w.querySelector("#mx-s"), gd=w.querySelector("#mx-d");
+        sel.forEach(function(_,i){var b=document.createElement("button");b.type="button";b.className="bit";b.textContent="0";
+          b.addEventListener("click",function(){sel[i]=1-sel[i];b.textContent=sel[i];b.classList.toggle("on",!!sel[i]);show();});gs.appendChild(b);});
+        dat.forEach(function(_,i){var b=document.createElement("button");b.type="button";b.className="bit";b.textContent=dat[i];if(dat[i])b.classList.add("on");
+          b.addEventListener("click",function(){dat[i]=1-dat[i];b.textContent=dat[i];b.classList.toggle("on",!!dat[i]);show();});gd.appendChild(b);});
+        var show=function(){var k=sel[0]*2+sel[1];out(w,"Selecția "+k+" → Y = I"+k+" = "+dat[k]+".");};
+        show();
+      }
+      if(kind==="ff"){
+        var qv=0, j=1, k=1;
+        w.innerHTML='<p>Bistabil JK, J = K = 1. Apasă „Tact de ceas” ca să basculezi.</p>'
+          +'<div class="btnrow"><button type="button" class="btn" id="ff-ck">Tact de ceas ↑</button>'
+          +'<button type="button" class="btn o" id="ff-clr">CLR = 0 (șterge)</button></div><p class="out"></p>';
+        var show=function(){out(w,"Q = "+qv+" · Q̄ = "+(1-qv));};
+        w.querySelector("#ff-ck").addEventListener("click",function(){qv=1-qv;show();});
+        w.querySelector("#ff-clr").addEventListener("click",function(){qv=0;show();});
+        show();
+      }
+      if(kind==="counter"){
+        var v=0;
+        w.innerHTML='<p>Numărător binar pe 4 biți (asincron, pas cu pas):</p>'
+          +'<div class="btnrow"><button type="button" class="btn" id="ct-step">Tact +1</button><button type="button" class="btn o" id="ct-rst">Reset</button></div><p class="out"></p>';
+        var show=function(){out(w,"Starea: "+v.toString(2).padStart(4,"0")+" = "+v+" (Q₃Q₂Q₁Q₀)");};
+        w.querySelector("#ct-step").addEventListener("click",function(){v=(v+1)%16;show();});
+        w.querySelector("#ct-rst").addEventListener("click",function(){v=0;show();});
+        show();
+      }
+      if(kind==="shift"){
+        var bits=[0,1,0,1];
+        w.innerHTML='<p>Registru de deplasare pe 4 biți, spre dreapta; intrarea serială e 1.</p>'
+          +'<div class="btnrow"><button type="button" class="btn" id="sh-step">Tact (deplasează)</button><button type="button" class="btn o" id="sh-rst">Reset (0101)</button></div><p class="out"></p>';
+        var show=function(){out(w,"Conținut: "+bits.join("")+" — bitul din dreapta iese, 1 intră la stânga.");};
+        w.querySelector("#sh-step").addEventListener("click",function(){bits.pop();bits.unshift(1);show();});
+        w.querySelector("#sh-rst").addEventListener("click",function(){bits=[0,1,0,1];show();});
+        show();
+      }
+      if(kind==="fsm"){
+        var st=0, x=0;
+        w.innerHTML='<p>Automat Moore: numărător Gray pe 2 biți. x = 0 numără înainte, x = 1 înapoi.</p>'
+          +'<div class="btnrow"><button type="button" class="btn o" id="fsm-x">x = 0</button><button type="button" class="btn" id="fsm-step">Tact</button></div><p class="out"></p>';
+        var gray=[0,1,3,2];
+        var show=function(){out(w,"Starea: "+gray[st].toString(2).padStart(2,"0")+" (Q₁Q₀) · Z₁Z₀ = "+(st===0?"10":st===3?"01":"00"));};
+        w.querySelector("#fsm-x").addEventListener("click",function(){x=1-x;this.textContent="x = "+x;});
+        w.querySelector("#fsm-step").addEventListener("click",function(){
+          if(x===0){if(st<3)st++;} else {if(st>0)st--;}
+          show();});
+        show();
+      }
+    });
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init); else init();
+})();
