@@ -24,7 +24,7 @@
     popup.innerHTML =
       '<p class="hub-glosar-termen">' + termen + "</p>" +
       '<p class="hub-glosar-definitie">' + definitie + "</p>" +
-      '<button type="button" class="hub-glosar-inchide" aria-label="Închide definiția">×</button>';
+      '<button type="button" class="hub-glosar-inchide" aria-label="'+(window.I18N?I18N.t("g.inchide"):"Închide definiția")+'">×</button>';
     popup.querySelector(".hub-glosar-inchide").addEventListener("click", inchidePopup);
     document.body.appendChild(popup);
     var rect = ancora.getBoundingClientRect();
