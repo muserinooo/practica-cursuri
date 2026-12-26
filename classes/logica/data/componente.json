@@ -1,0 +1,70 @@
+{
+  "componente": [
+    {
+      "id": "numere",
+      "titlu": "Convertor de baze",
+      "saptamana": "S0",
+      "cale": "labs/numere/"
+    },
+    {
+      "id": "coduri",
+      "titlu": "Explorator de coduri (BCD / Gray)",
+      "saptamana": "S0",
+      "cale": "labs/coduri/"
+    },
+    {
+      "id": "circuite",
+      "titlu": "Constructor de porți logice",
+      "saptamana": "S1",
+      "cale": "labs/circuite/"
+    },
+    {
+      "id": "karnaugh",
+      "titlu": "Antrenor de hărți Karnaugh",
+      "saptamana": "S2",
+      "cale": "labs/karnaugh/"
+    },
+    {
+      "id": "booleana",
+      "titlu": "Simplificator boolean pas cu pas",
+      "saptamana": "S2",
+      "cale": "labs/booleana/"
+    },
+    {
+      "id": "mux",
+      "titlu": "Simulator MUX și constructor „implementează cu MUX”",
+      "saptamana": "S5",
+      "cale": "labs/mux/"
+    },
+    {
+      "id": "decodor",
+      "titlu": "Simulator DCD/DMUX și afișaj 7 segmente",
+      "saptamana": "S4",
+      "cale": "labs/decodor/"
+    },
+    {
+      "id": "bistabili",
+      "titlu": "Simulator de latch/bistabil cu forme de undă",
+      "saptamana": "S6",
+      "cale": "labs/bistabili/"
+    },
+    {
+      "id": "numaratoare",
+      "titlu": "Simulator de numărător (asincron și sincron)",
+      "saptamana": "S7",
+      "cale": "labs/numaratoare/"
+    },
+    {
+      "id": "registre",
+      "titlu": "Simulator de registru de deplasare și CBM",
+      "saptamana": "S9",
+      "cale": "labs/registre/"
+    },
+    {
+      "id": "fsm",
+      "titlu": "Constructor și simulator FSM",
+      "saptamana": "S10",
+      "cale": "labs/fsm/"
+    }
+  ]
+}

@@ -1,0 +1,257 @@
+{
+  "saptamani": [
+    {
+      "id": "S0",
+      "titlu": "Sisteme de numerație și coduri binare",
+      "data": "29 sept. 2026",
+      "capitol": "C0",
+      "teme": [
+        "Sistemul zecimal, binar și hexazecimal",
+        "Bit, LSB/MSB, octet",
+        "Conversii între baze",
+        "Codul BCD, codul Gray și codul 8421"
+      ],
+      "concepte_cheie": [
+        "bit",
+        "LSB",
+        "MSB",
+        "octet",
+        "BCD",
+        "cod Gray",
+        "cod 8421",
+        "bază de numerație"
+      ]
+    },
+    {
+      "id": "S1",
+      "titlu": "Funcții binare: porți logice, tabele de adevăr, forme canonice",
+      "data": "01 oct. 2026",
+      "capitol": "C1",
+      "teme": [
+        "Porți logice: NOT, AND, OR, NAND, NOR, XOR, XNOR",
+        "Tabele de adevăr complete și reduse",
+        "Mintermeni și maxtermeni",
+        "Formele canonice și teoremele lui DeMorgan"
+      ],
+      "concepte_cheie": [
+        "funcție binară",
+        "poartă logică",
+        "tabel de adevăr",
+        "mintermen",
+        "maxtermen",
+        "formă canonică",
+        "DeMorgan",
+        "CLC"
+      ]
+    },
+    {
+      "id": "S2",
+      "titlu": "Simplificarea funcțiilor binare: algebric și diagrame Veitch–Karnaugh",
+      "data": "08 oct. 2026",
+      "capitol": "C2",
+      "teme": [
+        "Simplificare algebrică: factor comun, absorbție, adiacență",
+        "Diagrame Veitch–Karnaugh pentru 2, 3 și 4 variabile",
+        "Valori don't care",
+        "Implicanți primi esențiali"
+      ],
+      "concepte_cheie": [
+        "simplificare",
+        "diagramă Karnaugh",
+        "don't care",
+        "implicant prim",
+        "adiacență",
+        "absorbție"
+      ]
+    },
+    {
+      "id": "S3",
+      "titlu": "Logica de același tip: sisteme complete, NAND-NAND, NOR-NOR",
+      "data": "15 oct. 2026",
+      "capitol": "C3",
+      "teme": [
+        "Sisteme complete de operatori",
+        "Implementarea NAND-NAND și NOR-NOR",
+        "Circuitul Y = X + 3 și Y = X + 7",
+        "Numărarea porților și a capsulelor"
+      ],
+      "concepte_cheie": [
+        "sistem complet",
+        "NAND-NAND",
+        "NOR-NOR",
+        "capsulă",
+        "74LSxx"
+      ]
+    },
+    {
+      "id": "S4",
+      "titlu": "Decodificatoare (DCD) și demultiplexoare (DMUX)",
+      "data": "22 oct. 2026",
+      "capitol": "C4",
+      "teme": [
+        "Decodificatorul binar: n selecții, 2ⁿ ieșiri",
+        "Ieșiri active pe 0 și pe 1",
+        "Demultiplexorul și intrarea Enable",
+        "Implementarea funcțiilor cu DCD; decodorul BCD → 7 segmente"
+      ],
+      "concepte_cheie": [
+        "DCD",
+        "DMUX",
+        "Enable",
+        "ieșire activă pe 0",
+        "74LS138",
+        "74LS42",
+        "decodor BCD",
+        "afișaj 7 segmente"
+      ]
+    },
+    {
+      "id": "S5",
+      "titlu": "Multiplexoare (MUX)",
+      "data": "29 oct. 2026",
+      "capitol": "C5",
+      "teme": [
+        "Structura și ecuația funcțională a MUX-ului",
+        "Extinderea multiplexoarelor",
+        "Implementarea funcțiilor cu MUX (cazurile A, B, C)",
+        "DCD sau MUX: când alegi fiecare"
+      ],
+      "concepte_cheie": [
+        "MUX",
+        "selecție",
+        "ecuație funcțională",
+        "74LS153",
+        "subfuncție"
+      ]
+    },
+    {
+      "id": "S6",
+      "titlu": "Celule de memorie: latch-uri și bistabili (D, T, JK)",
+      "data": "05 nov. 2026",
+      "capitol": "C6",
+      "teme": [
+        "Latch RS, latch D; bistabili D, T, JK",
+        "Ecuații funcționale și grafuri de tranziție",
+        "Intrările asincrone CLR și PR",
+        "Divizorul cu 2 și generatorul de ceas cu două faze"
+      ],
+      "concepte_cheie": [
+        "latch",
+        "bistabil",
+        "tranziție activă",
+        "ecuație funcțională",
+        "CLR",
+        "PR",
+        "Q⁺",
+        "memorare",
+        "basculare"
+      ]
+    },
+    {
+      "id": "S7",
+      "titlu": "Numărătoare asincrone",
+      "data": "12 nov. 2026",
+      "capitol": "C7",
+      "teme": [
+        "Numărătorul binar asincron și capacitatea",
+        "Stări intermediare și „ciocuri”",
+        "Divizoare de frecvență cu factor fix",
+        "Cascadarea circuitelor 74LS93 / 74LS90"
+      ],
+      "concepte_cheie": [
+        "numărător asincron",
+        "capacitate",
+        "stare intermediară",
+        "divizor de frecvență",
+        "factor de umplere",
+        "Ripple Count",
+        "74LS93"
+      ]
+    },
+    {
+      "id": "S8",
+      "titlu": "Numărătoare sincrone și divizoare programabile de frecvență",
+      "data": "19 nov. 2026",
+      "capitol": "C8",
+      "teme": [
+        "Numărătoare sincrone: fără stări intermediare",
+        "PRESET/LOAD, CE, TC/TCU/TCD",
+        "Circuitele 74LS160–163, 74LS192/193",
+        "Divizoare programabile și divizorul cu două constante"
+      ],
+      "concepte_cheie": [
+        "numărător sincron",
+        "Terminal Count",
+        "încărcare paralelă",
+        "divizor programabil",
+        "74LS192",
+        "74LS193"
+      ]
+    },
+    {
+      "id": "S9",
+      "titlu": "Registre și circuite basculante monostabile (CBM)",
+      "data": "26 nov. 2026",
+      "capitol": "C9 / C10A",
+      "teme": [
+        "Registre PIPO, SIPO, PISO, SISO și de deplasare",
+        "Registrul universal 74LS194 și 74LS95",
+        "LFSR — generator de numere pseudoaleatoare",
+        "Monostabilul retrigerabil și neretrigerabil"
+      ],
+      "concepte_cheie": [
+        "registru",
+        "PIPO",
+        "SIPO",
+        "PISO",
+        "SISO",
+        "registru de deplasare",
+        "LFSR",
+        "CBM",
+        "monostabil",
+        "retrigerabil"
+      ]
+    },
+    {
+      "id": "S10",
+      "titlu": "Automate FSM — Partea I: analiza",
+      "data": "03 dec. 2026",
+      "capitol": "C10",
+      "teme": [
+        "Automatul finit: structură și clasificare Moore / Mealy / Medvedev",
+        "Graful și tabelul de tranziție",
+        "Analiza schemei: excitații → tranziții → ieșiri",
+        "Interpretarea funcționării unui automat"
+      ],
+      "concepte_cheie": [
+        "FSM",
+        "automat Moore",
+        "automat Mealy",
+        "automat Medvedev",
+        "graf de tranziție",
+        "tabel de tranziție",
+        "excitație",
+        "stare"
+      ]
+    },
+    {
+      "id": "S11",
+      "titlu": "Automate FSM — Partea II: sinteza schemei logice",
+      "data": "dec. 2026",
+      "capitol": "C11",
+      "teme": [
+        "Etapele sintezei unui automat",
+        "Reducerea stărilor echivalente",
+        "Asignarea stărilor și codarea cu variație minimă",
+        "Sinteza cu bistabili D, JK și cu MUX"
+      ],
+      "concepte_cheie": [
+        "sinteză",
+        "stări echivalente",
+        "asignarea stărilor",
+        "codare cu variație minimă",
+        "reducerea stărilor"
+      ]
+    }
+  ]
+}
