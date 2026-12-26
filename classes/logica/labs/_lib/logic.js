@@ -3,6 +3,11 @@
   'use strict';
   var L = {};
 
+  /* Bilingual strings: the page's <html lang> decides. RO pages keep the
+     original Romanian; EN twin pages (lang="en") get English. */
+  var EN = (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang === 'en');
+  function tr(ro, en){ return EN ? en : ro; }
+
   /* ---------- Kleene 3-valued logic: values 0, 1, 'X' ---------- */
   L.kNot = function (a) { return a === 'X' ? 'X' : 1 - a; };
   L.kAnd = function (a, b) { if (a === 0 || b === 0) return 0; if (a === 'X' || b === 'X') return 'X'; return 1; };
@@ -177,19 +182,19 @@
     var neg = false;
     if (str[0] === '-') { neg = true; str = str.slice(1); }
     var parts = str.split('.');
-    if (parts.length > 2) return { ok: false, err: 'prea multe puncte' };
+    if (parts.length > 2) return { ok: false, err: tr('prea multe puncte', 'too many decimal points') };
     var digits = L.validDigits(base);
     var val = 0;
     for (var i = 0; i < parts[0].length; i++) {
       var d = digits.indexOf(parts[0][i]);
-      if (d < 0) return { ok: false, err: 'cifra "' + parts[0][i] + '" nu există în baza ' + base };
+      if (d < 0) return { ok: false, err: tr('cifra "' + parts[0][i] + '" nu există în baza ' + base, 'digit "' + parts[0][i] + '" does not exist in base ' + base) };
       val = val * base + d;
     }
     var frac = 0;
     if (parts[1]) {
       for (var j = 0; j < parts[1].length; j++) {
         var fd = digits.indexOf(parts[1][j]);
-        if (fd < 0) return { ok: false, err: 'cifra "' + parts[1][j] + '" nu există în baza ' + base };
+        if (fd < 0) return { ok: false, err: tr('cifra "' + parts[1][j] + '" nu există în baza ' + base, 'digit "' + parts[1][j] + '" does not exist in base ' + base) };
         frac += fd / Math.pow(base, j + 1);
       }
     }
@@ -226,7 +231,7 @@
       else if (c === '(') { toks.push({ t: '(' }); i++; }
       else if (c === ')') { toks.push({ t: ')' }); i++; }
       else if (c === '0' || c === '1') { toks.push({ t: 'const', v: +c }); i++; }
-      else throw new Error('Caracter necunoscut: ' + c);
+      else throw new Error(tr('Caracter necunoscut: ', 'Unknown character: ') + c);
     }
     return toks;
   }
@@ -256,14 +261,14 @@
     }
     function parseAtom() {
       var t = next();
-      if (!t) throw new Error('Expresie neterminată');
+      if (!t) throw new Error(tr('Expresie neterminată', 'Unfinished expression'));
       if (t.t === 'var') return { op: 'var', v: t.v };
       if (t.t === 'const') return { op: 'const', v: t.v };
-      if (t.t === '(') { var e = parseOr(); if (!peek() || peek().t !== ')') throw new Error('Lipsește )'); next(); return e; }
-      throw new Error('Simbol neașteptat');
+      if (t.t === '(') { var e = parseOr(); if (!peek() || peek().t !== ')') throw new Error(tr('Lipsește )', 'Missing )')); next(); return e; }
+      throw new Error(tr('Simbol neașteptat', 'Unexpected symbol'));
     }
     var e = parseOr();
-    if (pos !== toks.length) throw new Error('Simbol în plus după expresie');
+    if (pos !== toks.length) throw new Error(tr('Simbol în plus după expresie', 'Extra symbol after expression'));
     return e;
   }
   L.parseBool = function (s) { return parseExpr(tokenize(s)); };
@@ -307,21 +312,21 @@
   };
   /* The 8 algebraic rules, with Romanian names (used by the simplifier lab). */
   L.RULES = [
-    { id: 'idempotenta', name: 'Idempotență', desc: 'x·x = x și x+x = x — un termen repetat se scrie o singură dată.' },
-    { id: 'complementare', name: 'Complementare', desc: 'x·x̄ = 0 și x+x̄ = 1 — o variabilă cu negata ei se anulează.' },
-    { id: 'identitate', name: 'Element neutru', desc: 'x·1 = x, x+0 = x — 1 la AND și 0 la OR nu schimbă nimic.' },
-    { id: 'anihilare', name: 'Element absorbant', desc: 'x·0 = 0, x+1 = 1 — 0 la AND și 1 la OR „înghit" tot.' },
-    { id: 'dubla-negatie', name: 'Dublă negație', desc: 'x̄̄ = x — două negații se anulează.' },
-    { id: 'absorbtie', name: 'Absorbție', desc: 'x + x·y = x și x·(x+y) = x — termenul mai mare e înghițit de cel mic.' },
-    { id: 'demorgan', name: 'De Morgan', desc: 'Negația unei sume e produsul negațiilor: (x+y)̄ = x̄·ȳ, iar (x·y)̄ = x̄+ȳ.' },
-    { id: 'factor-comun', name: 'Factor comun / adiacență', desc: 'x·y + x·ȳ = x — doi termeni care diferă printr-o singură variabilă se reduc la partea comună.' }
+    { id: 'idempotenta', name: tr('Idempotență', 'Idempotence'), desc: tr('x·x = x și x+x = x — un termen repetat se scrie o singură dată.', 'x·x = x and x+x = x — a repeated term is written once.') },
+    { id: 'complementare', name: tr('Complementare', 'Complementation'), desc: tr('x·x̄ = 0 și x+x̄ = 1 — o variabilă cu negata ei se anulează.', 'x·x̄ = 0 and x+x̄ = 1 — a variable with its negation cancels out.') },
+    { id: 'identitate', name: tr('Element neutru', 'Identity element'), desc: tr('x·1 = x, x+0 = x — 1 la AND și 0 la OR nu schimbă nimic.', 'x·1 = x, x+0 = x — 1 for AND and 0 for OR change nothing.') },
+    { id: 'anihilare', name: tr('Element absorbant', 'Annihilator'), desc: tr('x·0 = 0, x+1 = 1 — 0 la AND și 1 la OR „înghit" tot.', 'x·0 = 0, x+1 = 1 — 0 for AND and 1 for OR swallow everything.') },
+    { id: 'dubla-negatie', name: tr('Dublă negație', 'Double negation'), desc: tr('x̄̄ = x — două negații se anulează.', 'x̄̄ = x — two negations cancel out.') },
+    { id: 'absorbtie', name: tr('Absorbție', 'Absorption'), desc: tr('x + x·y = x și x·(x+y) = x — termenul mai mare e înghițit de cel mic.', 'x + x·y = x and x·(x+y) = x — the larger term is swallowed by the smaller one.') },
+    { id: 'demorgan', name: tr('De Morgan', 'De Morgan'), desc: tr('Negația unei sume e produsul negațiilor: (x+y)̄ = x̄·ȳ, iar (x·y)̄ = x̄+ȳ.', 'The negation of a sum is the product of negations: (x+y)̄ = x̄·ȳ, and (x·y)̄ = x̄+ȳ.') },
+    { id: 'factor-comun', name: tr('Factor comun / adiacență', 'Common factor / adjacency'), desc: tr('x·y + x·ȳ = x — doi termeni care diferă printr-o singură variabilă se reduc la partea comună.', 'x·y + x·ȳ = x — two terms differing in a single variable reduce to their common part.') }
   ];
   /* Simplify in 3 stages; returns {steps:[{rule, text, expr}], result, vars, ones}. */
   L.simplifyBool = function (src) {
     var steps = [];
     var ast = L.parseBool(src);
     var vars = L.astVars(ast);
-    if (vars.length > 4) throw new Error('Cel mult 4 variabile (a–d).');
+    if (vars.length > 4) throw new Error(tr('Cel mult 4 variabile (a–d).', 'At most 4 variables (a–d).'));
     function note(ruleId, expr) {
       var r = L.RULES.filter(function (x) { return x.id === ruleId; })[0];
       steps.push({ rule: r ? r.name : ruleId, desc: r ? r.desc : '', expr: expr });
@@ -343,7 +348,7 @@
       return e;
     }
     var n1 = norm(ast);
-    steps.unshift({ rule: 'Etapa 1 — Normalizare', desc: 'Negațiile se coboară spre variabile (De Morgan) și dublele negații dispar.', expr: L.astToString(n1) });
+    steps.unshift({ rule: tr('Etapa 1 — Normalizare', 'Step 1 — Normalization'), desc: tr('Negațiile se coboară spre variabile (De Morgan) și dublele negații dispar.', 'Negations are pushed down to the variables (De Morgan) and double negations disappear.'), expr: L.astToString(n1) });
     // Stage 2 — algebraic rules on the SOP form (via truth table, applied as term rewriting).
     var truth = L.astTruth(n1, vars);
     var ones = []; truth.forEach(function (v, i) { if (v) ones.push(i); });
@@ -354,10 +359,10 @@
       for (var i = 0; i < vars.length; i++) s += ((m >> (vars.length - 1 - i)) & 1) ? vars[i] : vars[i] + "'";
       return s;
     });
-    steps.push({ rule: 'Etapa 2 — Reguli algebrice', desc: 'Din forma canonică (sumă de mintermeni) se aplică factorul comun și absorbția: termenii care diferă printr-o singură variabilă se reduc.', expr: canonTerms.join(' + ') || '0' });
+    steps.push({ rule: tr('Etapa 2 — Reguli algebrice', 'Step 2 — Algebraic rules'), desc: tr('Din forma canonică (sumă de mintermeni) se aplică factorul comun și absorbția: termenii care diferă printr-o singură variabilă se reduc.', 'From the canonical form (sum of minterms) the common factor and absorption apply: terms differing in a single variable reduce.'), expr: canonTerms.join(' + ') || '0' });
     // Stage 3 — minimal cover (Karnaugh-equivalent, exact for ≤4 vars).
     var sop = L.sopString(cover.terms, vars);
-    steps.push({ rule: 'Etapa 3 — Minimizare', desc: 'Se aleg implicanții primi esențiali și cea mai mică acoperire — rezultatul e forma minimă (verificată cu tabelul de adevăr).', expr: sop });
+    steps.push({ rule: tr('Etapa 3 — Minimizare', 'Step 3 — Minimization'), desc: tr('Se aleg implicanții primi esențiali și cea mai mică acoperire — rezultatul e forma minimă (verificată cu tabelul de adevăr).', 'The essential prime implicants and the smallest cover are chosen — the result is the minimal form (checked against the truth table).'), expr: sop });
     return { steps: steps, result: sop, vars: vars, ones: ones, terms: cover.terms };
   };
 
