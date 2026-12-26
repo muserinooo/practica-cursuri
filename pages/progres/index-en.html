@@ -96,13 +96,13 @@
           card.style.setProperty("--accent", clasa.culoare);
           card.innerHTML =
             '<span class="hub-card-icon" aria-hidden="true">' + clasa.icon + "</span>" +
-            '<span class="hub-card-titlu">' + clasa.titlu + "</span>" +
-            '<span class="hub-bara-progres" role="progressbar" aria-label="Progress ' + clasa.titlu + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '">' +
+            '<span class="hub-card-titlu">' + (clasa.titlu_en || clasa.titlu) + "</span>" +
+            '<span class="hub-bara-progres" role="progressbar" aria-label="Progress ' + (clasa.titlu_en || clasa.titlu) + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '">' +
             '<span class="hub-bara-progres-umplere" style="width: ' + pct + '%"></span></span>' +
             '<span class="hub-card-progres-text">' + pct + "% complete · " +
             numarCompletate(inreg.quizuri) + " quizzes · " + numarCompletate(inreg.laburi) + " labs</span>" +
             '<span class="hub-muted">Last activity: ' + (inreg.ultima || "—") + "</span>" +
-            '<span><a class="hub-buton" href="../../' + clasa.link + '">Open class →</a></span>';
+            '<span><a class="hub-buton" href="../../' + clasa.link + (clasa.id === "logica" ? "index-en.html" : "") + '">Open class →</a></span>';
           container.appendChild(card);
         });
       })
