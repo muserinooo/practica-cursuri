@@ -19,3 +19,13 @@
   .chrome-nav{width:100%}
   .chrome-clasa-activa{display:none}
 }
+
+/* Comutator de limbă RO | EN */
+.lang-toggle{display:inline-flex;margin-left:auto;border:1px solid var(--control);border-radius:var(--radius,2px);overflow:hidden;flex:none}
+.lang-toggle button{min-height:32px;min-width:44px;padding:.25rem .6rem;font:600 .8125rem/1.2 var(--sans);color:var(--ink-2);background:transparent;border:0;border-radius:0;cursor:pointer}
+.lang-toggle button+button{border-left:1px solid var(--control)}
+.lang-toggle button.activ,.lang-toggle button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.lang-toggle button:focus-visible{outline-offset:-2px}
+@media (max-width:40rem){
+  .lang-toggle{margin-left:auto}
+}
