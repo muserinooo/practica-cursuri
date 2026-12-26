@@ -23,6 +23,7 @@
   </div>
   <p id="err" class="bad"></p>
   <p id="explic" class="muted"></p>
+  <div id="tabele"></div>
   <div class="row">
     <button id="ex1" type="button">Example: 193</button>
     <button id="ex2" type="button">Example: 0.6875</button>
@@ -75,10 +76,33 @@
     for (var i = 0; i < 16; i++) if (s[i] === '1') w.push('2^' + (15 - i));
     weights.innerHTML = w.length ? '<p class="muted">1 bits at weights: ' + w.join(', ') + '</p>' : '<p class="muted">No 1 bits.</p>';
   }
+  function fmt(x){ return (+x.toFixed(10)).toString(); }
+  function showTables(v){
+    var el = document.getElementById('tabele'); if (!el) return;
+    var av = Math.abs(v), ip = Math.floor(av), fp = av - ip;
+    var html = '';
+    var rows = [], n2 = ip;
+    if (n2 === 0) rows.push('0 ÷ 2 = 0, remainder 0');
+    while (n2 > 0) { var q = Math.floor(n2/2), r = n2%2; rows.push(n2 + ' ÷ 2 = ' + q + ', remainder ' + r); n2 = q; }
+    html += '<h3>Division table (integer part → binary)</h3><p class="mono">' + rows.join('<br>') + '</p>'
+      + '<p class="muted">The remainders, read bottom to top, give the integer part in binary.</p>';
+    if (fp > 0) {
+      var frows = [], f = fp, cut = false;
+      for (var i = 0; i < 10 && f > 1e-12; i++) {
+        var cur = f; f = f*2; var d = Math.floor(f);
+        frows.push(fmt(cur) + ' × 2 = ' + fmt(f) + ' → ' + d);
+        f -= d;
+      }
+      if (f > 1e-12) { cut = true; frows.push('…'); }
+      html += '<h3>Multiplication table (fractional part → binary)</h3><p class="mono">' + frows.join('<br>') + '</p>'
+        + '<p class="muted">The integer parts, in order, give the fractional part in binary.' + (cut ? ' The fraction goes on — it is cut off at 10 digits (… ).' : '') + '</p>';
+    }
+    el.innerHTML = html;
+  }
   function onInput(base){
     return function(){
       var raw = fields[base].value;
-      if (!raw.trim()) { err.textContent = ''; explic.textContent = ''; fields[base].classList.remove('err'); showBits(0); return; }
+      if (!raw.trim()) { err.textContent = ''; explic.textContent = ''; fields[base].classList.remove('err'); [2,8,10,16].forEach(function(b){ if (b !== base) fields[b].value = ''; }); var tb = document.getElementById('tabele'); if (tb) tb.innerHTML = ''; showBits(0); return; }
       var r = L.parseNum(raw, base);
       if (!r.ok) {
         fields[base].classList.add('err');
@@ -91,6 +115,7 @@
       lastGood = r.value; touched = true;
       setAll(r.value, base);
       showBits(r.value);
+      showTables(r.value);
       explic.textContent = 'The integer part ' + Math.floor(Math.abs(r.value)) + ' in base ' + base + ' was converted to the other bases by weights.';
       if (window.Progress && typeof Progress.setProgress === 'function') { try { Progress.setProgress('logica', 'lab:numere', 1); } catch(e){} }
     };
@@ -103,7 +128,7 @@
   document.getElementById('ex1').onclick = function(){ setVal(193, 10); };
   document.getElementById('ex2').onclick = function(){ setVal(0.6875, 10); };
   document.getElementById('ex3').onclick = function(){ setVal(24362, 10); };
-  document.getElementById('gol').onclick = function(){ [2,8,10,16].forEach(function(b){ fields[b].value=''; }); err.textContent=''; explic.textContent=''; showBits(0); };
+  document.getElementById('gol').onclick = function(){ [2,8,10,16].forEach(function(b){ fields[b].value=''; }); err.textContent=''; explic.textContent=''; var tb = document.getElementById('tabele'); if (tb) tb.innerHTML=''; showBits(0); };
   showBits(0);
 })();
 </script>
