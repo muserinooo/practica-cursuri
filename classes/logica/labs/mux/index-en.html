@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multiplexer — Digital Logic Design</title>
+<link rel="stylesheet" href="../../../../css/main.css">
+<link rel="stylesheet" href="../../../../css/chrome.css">
+<link rel="stylesheet" href="../_lib/lab.css">
+<style>
+.sch-bit{fill:var(--surface);stroke:var(--ink);stroke-width:1.5}
+.sch-bit-t{font:700 12px var(--mono);fill:var(--ink);text-anchor:middle}
+.sch-bitg.on .sch-bit{fill:var(--accent);stroke:var(--accent)}
+.sch-bitg.on .sch-bit-t{fill:var(--on-accent)}
+.sch-l{font:600 13px var(--mono);fill:var(--ink)}
+.sch-block{fill:var(--surface);stroke:var(--ink);stroke-width:1.5}
+.sch-block-t{font:700 14px var(--mono);fill:var(--ink);text-anchor:middle}
+.lab-wire.on{stroke:var(--accent);stroke-width:3}
+</style>
+</head>
+<body data-clasa="logica">
+<div id="header"></div>
+<main>
+<h1>Multiplexer (MUX)</h1>
+<p class="muted">S5 — A MUX is a "rotary switch" driven by the select code: a single data input reaches the output. Tap the select lines and the data inputs to change them.</p>
+
+<div class="card">
+  <h2>Simulator</h2>
+  <div class="row">
+    <label for="marime">Size:</label>
+    <select id="marime"><option value="2">MUX 2:1</option><option value="4" selected>MUX 4:1</option><option value="8">MUX 8:1</option></select>
+    <label>Enable E (active on 0):</label>
+    <button id="btnE" type="button">E = 0 (enabled)</button>
+  </div>
+  <h3>Select lines</h3>
+  <div class="row" id="selBtns"></div>
+  <h3>Data inputs (tap to toggle 0/1)</h3>
+  <div class="row" id="dataBtns"></div>
+  <p class="big">Y = <span id="yOut">?</span></p>
+  <p id="yExpl" class="muted"></p>
+</div>
+
+<div class="card">
+  <h2>Schematic</h2>
+  <div id="schemMux"></div>
+  <p class="muted">The selected wire is highlighted; Y shows the value of the chosen input (0 if E blocks).</p>
+</div>
+
+<div class="card">
+  <h2>Implement the function with a MUX</h2>
+  <p class="muted">Write the function's minterms (for example <span class="mono">1, 2, 4, 5, 7</span>), pick the MUX and the select variables. The site computes what goes on each data input.</p>
+  <label for="mintermi">Minterms (Σm):</label>
+  <input id="mintermi" class="mono" value="1, 2, 4, 5, 7" style="width:100%">
+  <div class="row" style="margin-top:8px">
+    <label for="muxSize">MUX:</label>
+    <select id="muxSize"><option value="8">8:1 (all variables on select lines)</option><option value="4" selected>4:1 (2 variables on select lines)</option><option value="2">2:1 (1 variable on select lines)</option></select>
+  </div>
+  <p class="muted">The function's variables are x₂x₁x₀ (for 3 variables) or abcd (for 4). The select lines are taken in order, starting from the highest-weight variable.</p>
+  <button id="calcMux" type="button" class="primary">Calculate subfunctions</button>
+  <div id="muxRez"></div>
+</div>
+
+<div class="card">
+  <h2>Expansion: MUX 16:1 from MUX 4:1</h2>
+  <p>You need 5 circuits: 4 on the lower stage + 1 on the upper stage. The select word S₃S₂S₁S₀ splits into two fields: <b>S₃S₂</b> at the single-circuit stage, <b>S₁S₀</b> at the 4-circuit stage. The first stage's outputs feed the second stage as data; the first stage's enables tie to 0.</p>
+  <svg viewBox="0 0 560 340" role="img" aria-label="MUX 16:1 expansion schematic from MUX 4:1">
+    <g font-family="monospace" font-size="13">
+      <rect x="20" y="20" width="120" height="46" fill="#fff" stroke="#334155" rx="8"/><text x="80" y="48" text-anchor="middle">MUX 4:1 (1)</text>
+      <rect x="20" y="90" width="120" height="46" fill="#fff" stroke="#334155" rx="8"/><text x="80" y="118" text-anchor="middle">MUX 4:1 (2)</text>
+      <rect x="20" y="160" width="120" height="46" fill="#fff" stroke="#334155" rx="8"/><text x="80" y="188" text-anchor="middle">MUX 4:1 (3)</text>
+      <rect x="20" y="230" width="120" height="46" fill="#fff" stroke="#334155" rx="8"/><text x="80" y="258" text-anchor="middle">MUX 4:1 (4)</text>
+      <rect x="300" y="125" width="120" height="46" fill="#dbeafe" stroke="#2563eb" rx="8"/><text x="360" y="153" text-anchor="middle">MUX 4:1 sus</text>
+      <text x="20" y="12" font-size="12">I₀–I₃, S₁S₀</text>
+      <text x="300" y="117" font-size="12">S₃S₂, lower outputs → upper data</text>
+      <text x="440" y="100" font-size="13">Y = 16:1 output</text>
+      <path d="M140,43 H220 V136 H300" fill="none" stroke="#2563eb" stroke-width="2"/>
+      <path d="M140,113 H220 V147 H300" fill="none" stroke="#2563eb" stroke-width="2"/>
+      <path d="M140,183 H220 V158 H300" fill="none" stroke="#2563eb" stroke-width="2"/>
+      <path d="M140,253 H220 V169 H300" fill="none" stroke="#2563eb" stroke-width="2"/>
+      <line x1="420" y1="148" x2="470" y2="148" stroke="#2563eb" stroke-width="2"/>
+    </g>
+    <text x="20" y="322" font-size="12" fill="#64748b">Each lower MUX 4:1 picks one of 4 inputs with S₁S₀; the upper one picks among the 4 outputs with S₃S₂.</text>
+  </svg>
+</div>
+</main>
+<div id="footer"></div>
+<script src="../_lib/logic.js"></script>
+<script src="../../../../js/core/schematics.js"></script>
+<script src="../../../../js/core/i18n.js"></script>
+<script src="../../../../js/core/chrome.js"></script>
+<script src="../../../../js/core/progress.js"></script>
+<script>
+(function(){
+  var size = 4, sel = [0,0], data = [0,0,0,0], E = 0;
+  var selBtns = document.getElementById('selBtns'), dataBtns = document.getElementById('dataBtns');
+  function nSel(){ return Math.log2(size); }
+  function renderSim(){
+    selBtns.innerHTML = ''; dataBtns.innerHTML = '';
+    for (var i = 0; i < nSel(); i++) {
+      (function(i){
+        var b = document.createElement('button');
+        b.type='button'; b.textContent = 'S' + (nSel()-1-i) + ' = ' + sel[i];
+        b.onclick = function(){ sel[i] = 1 - sel[i]; renderSim(); };
+        selBtns.appendChild(b);
+      })(i);
+    }
+    for (var j = 0; j < size; j++) {
+      (function(j){
+        var b = document.createElement('button');
+        b.type='button'; b.textContent = 'I' + j + ' = ' + data[j];
+        var code = 0; sel.forEach(function(s){ code = (code<<1)|s; });
+        if (j === code) b.classList.add('sel');
+        b.onclick = function(){ data[j] = 1 - data[j]; renderSim(); };
+        dataBtns.appendChild(b);
+      })(j);
+    }
+    var code = 0; sel.forEach(function(s){ code = (code<<1)|s; });
+    var y = E === 1 ? 0 : data[code];
+    document.getElementById('yOut').textContent = y;
+    document.getElementById('yExpl').textContent = E === 1
+      ? 'E = 1 blocks the output (active-on-0 enable): Y = 0, regardless of select lines and data.'
+      : 'Select ' + sel.join('') + '₂ = ' + code + ' → I' + code + ' = ' + data[code] + ' reaches the output.';
+    renderSchem();
+  }
+  /* Live schematic: multiplexer trapezoid with inputs, select lines and Y. */
+  function renderSchem(){
+    var box = document.getElementById('schemMux');
+    var gap = size===8 ? 28 : 40, top = 40;
+    var bot = top + (size-1)*gap;
+    var h = bot + 100;
+    var code = 0; sel.forEach(function(s){ code = (code<<1)|s; });
+    var y = E===1 ? 0 : data[code];
+    var midY = (top + bot) / 2;
+    var s = '<svg viewBox="0 0 560 '+h+'" role="img" aria-label="Multiplexer schematic">';
+    for (var j=0;j<size;j++){
+      var iy = top + j*gap;
+      var ty = size===1 ? midY : top + 8 + j*((bot-top-16)/(size-1));
+      var on = j===code && E!==1;
+      s += '<text x="14" y="'+(iy+5)+'" class="sch-l">I'+j+'</text>'
+        + '<g class="sch-bitg'+(data[j]?' on':'')+'"><circle cx="52" cy="'+iy+'" r="9" class="sch-bit"/><text x="52" y="'+(iy+4)+'" class="sch-bit-t">'+data[j]+'</text></g>'
+        + '<path class="lab-wire'+(on?' on':'')+'" d="'+Schematics.wirePath([61,iy],[180,ty])+'"/>';
+    }
+    s += '<path d="'+Schematics.muxTrap(180, top-10, 180, 0, bot-top+20)+'" class="sch-block"/>'
+      + '<text x="270" y="'+(midY-4)+'" class="sch-block-t">MUX</text>'
+      + '<text x="270" y="'+(midY+14)+'" class="sch-block-t">'+size+':1</text>';
+    for (var i=0;i<nSel();i++){
+      var sx = 220 + i*44;
+      s += '<g class="sch-bitg'+(sel[i]?' on':'')+'"><circle cx="'+sx+'" cy="'+(bot+40)+'" r="9" class="sch-bit"/><text x="'+sx+'" y="'+(bot+44)+'" class="sch-bit-t">'+sel[i]+'</text></g>'
+        + '<text x="'+sx+'" y="'+(bot+64)+'" class="sch-l">S'+(nSel()-1-i)+'</text>'
+        + '<path class="lab-wire" d="M'+sx+','+(bot+31)+' L'+sx+','+(bot+10)+'"/>';
+    }
+    s += '<path class="lab-wire'+(E===1?'':' on')+'" d="M351,'+midY+' L400,'+midY+'"/>'
+      + '<text x="406" y="'+(midY+5)+'" class="sch-l">Y</text>'
+      + '<g class="sch-bitg'+(y?' on':'')+'"><circle cx="440" cy="'+midY+'" r="11" class="sch-bit"/><text x="440" y="'+(midY+4)+'" class="sch-bit-t">'+y+'</text></g>'
+      + '<text x="470" y="'+(midY+5)+'" class="sch-l">'+(E===1?'E = 1 (blocked)':'E = 0 (enabled)')+'</text>';
+    s += '</svg>';
+    box.innerHTML = s;
+  }
+  document.getElementById('marime').onchange = function(){
+    size = +this.value; sel = []; data = [];
+    for (var i=0;i<nSel();i++) sel.push(0);
+    for (var j=0;j<size;j++) data.push(0);
+    renderSim();
+  };
+  document.getElementById('btnE').onclick = function(){
+    E = 1 - E;
+    this.textContent = 'E = ' + E + (E===0 ? ' (enabled)' : ' (blocked)');
+    renderSim();
+  };
+
+  /* Constructor: subfunctions for a minterm list. */
+  document.getElementById('calcMux').onclick = function(){
+    var raw = document.getElementById('mintermi').value;
+    var msize = +document.getElementById('muxSize').value;
+    var rez = document.getElementById('muxRez');
+    var mins = raw.split(/[,\s]+/).filter(Boolean).map(Number);
+    if (mins.some(function(m){ return isNaN(m) || m < 0; })) { rez.innerHTML = '<p class="bad">Write the minterms as numbers separated by commas.</p>'; return; }
+    var nVars = Math.max(3, Math.ceil(Math.log2(Math.max.apply(null, mins.concat([1])) + 1)));
+    if (nVars > 4) { rez.innerHTML = '<p class="bad">The builder covers functions of at most 4 variables.</p>'; return; }
+    var vars = ['a','b','c','d'].slice(0, nVars);
+    var nSelVars = Math.log2(msize);
+    var selVars = vars.slice(0, nSelVars);
+    var restVars = vars.slice(nSelVars);
+    var set = {};
+    mins.forEach(function(m){ set[m] = true; });
+    var rows = [];
+    for (var s = 0; s < msize; s++) {
+      var vals = [];
+      for (var r = 0; r < (1<<restVars.length); r++) {
+        var full = 0;
+        selVars.forEach(function(v, i){ full = (full<<1) | ((s >> (nSelVars-1-i)) & 1); });
+        restVars.forEach(function(v, i){ full = (full<<1) | ((r >> (restVars.length-1-i)) & 1); });
+        vals.push(set[full] ? 1 : 0);
+      }
+      var sub;
+      if (restVars.length === 0) sub = String(vals[0]);
+      else if (restVars.length === 1) sub = vals[0]===0 && vals[1]===0 ? '0' : vals[0]===1 && vals[1]===1 ? '1' : vals[0]===0 ? restVars[0] : restVars[0] + '̄';
+      else {
+        // 2 remaining vars: try simple forms, else list the minterms
+        var on = []; vals.forEach(function(v,i){ if (v) on.push(i); });
+        sub = on.length===0 ? '0' : on.length===4 ? '1' : 'Σm(' + on.join(',') + ') in (' + restVars.join(',') + ')';
+      }
+      rows.push('<tr><td>' + s.toString(2).padStart(nSelVars,'0') + '</td><td>I' + s + '</td><td><b>' + sub + '</b></td></tr>');
+    }
+    rez.innerHTML = '<p>Function F(' + vars.join(', ') + ') = Σm(' + mins.join(', ') + '). Select lines: ' + (selVars.join(', ') || '—') + '; ' +
+      (restVars.length ? 'the remaining variable ' + restVars.join(', ') + ' appears in the subfunctions.' : 'all variables are on select lines — the data inputs copy straight from the truth table (case A).') + '</p>' +
+      '<table><tr><th>Select</th><th>Data input</th><th>Subfunction</th></tr>' + rows.join('') + '</table>' +
+      '<p class="muted">Rule: for each select combination, take the function\'s values for the two values of the remaining variable: 0,0 → 0; 1,1 → 1; 0,1 → the variable; 1,0 → the negated variable.</p>';
+    if (window.Progress && typeof Progress.setProgress === 'function') { try { Progress.setProgress('logica','lab:mux',1); } catch(e){} }
+  };
+  renderSim();
+})();
+</script>
+</body>
+</html>
