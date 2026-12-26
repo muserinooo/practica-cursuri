@@ -112,24 +112,30 @@
       return src ? src.value : 'X';
     });
     if (c.type==='OUT') return vals[0];
-    if (c.type==='DFF'){
-      var clk = vals[1], d = vals[0];
-      if (c.prevClk===0 && clk===1) c.q = (d==='X') ? 'X' : d; // front crescător
-      if (clk===0 || clk===1) c.prevClk = clk; else c.prevClk = 'X';
-      return c.q;
-    }
-    if (c.type==='JKFF'){
-      var j = vals[0], k = vals[1], clk2 = vals[2];
-      if (c.prevClk===1 && clk2===0){ // front descrescător, ca 74LS73
-        if (j===1 && k===1) c.q = (c.q==='X') ? 'X' : 1-c.q;
-        else if (j===1 && k===0) c.q = 1;
-        else if (j===0 && k===1) c.q = 0;
-        else if (j!==0 || k!==0) c.q = 'X'; // J/K necunoscute → Q necunoscut
-      }
-      if (clk2===0 || clk2===1) c.prevClk = clk2; else c.prevClk = 'X';
-      return c.q;
-    }
+    if (c.type==='DFF' || c.type==='JKFF') return c.q;
     return L.evalGate(c.type, vals);
+  }
+  /* Sample every flip-flop first, then commit: all FFs on one clock see the OLD outputs. */
+  function clockFFs(){
+    function val(s){ var x = s==null ? null : byId(s); return x ? x.value : 'X'; }
+    var upd = [];
+    state.comps.forEach(function(c){
+      if (c.type!=='DFF' && c.type!=='JKFF') return;
+      var clk = val(c.ins[c.ins.length-1]), q = c.q;
+      if (c.type==='DFF' && c.prevClk===0 && clk===1) q = val(c.ins[0]);
+      if (c.type==='JKFF' && c.prevClk===1 && clk===0){
+        var j = val(c.ins[0]), k = val(c.ins[1]);
+        if (j===0 && k===0) q = c.q;
+        else if (j===1 && k===0) q = 1;
+        else if (j===0 && k===1) q = 0;
+        else if (j===1 && k===1) q = c.q==='X' ? 'X' : 1-c.q;
+        else q = 'X';
+      }
+      c.prevClk = (clk===0 || clk===1) ? clk : 'X';
+      if (q!==c.q) upd.push([c, q]);
+    });
+    upd.forEach(function(u){ u[0].q = u[1]; });
+    return upd.length > 0;
   }
   function simulate(){
     /* Valorile se păstrează între rulări (fără reset la X): altfel circuitele
@@ -139,22 +145,20 @@
        topologie (fir legat/dezlegat, componentă ștearsă) se re-evaluează;
        o componentă își propagă mai departe ieșirea doar dacă i s-a schimbat
        valoarea (sau e intrare/ceas, care propagă mereu). */
-    var queue = [], events = 0, looped = false;
-    state.comps.forEach(function(c){ queue.push({t:0, id:c.id}); });
-    queue.sort(function(a,b){ return a.t-b.t; });
-    while (queue.length) {
-      var ev = queue.shift();
-      events++;
-      if (events > MAX_EVENTS) { looped = true; break; }
-      var c = byId(ev.id);
-      if (!c) continue;
-      var nv = evalComp(c);
-      if (nv !== c.value || c.type==='IN' || c.type==='CLK') {
-        c.value = nv;
-        dependents(c.id).forEach(function(d){ queue.push({t: ev.t+1, id: d}); });
-        queue.sort(function(a,b){ return a.t-b.t; });
+    var events = 0, looped = false, rounds = 0;
+    function settle(){
+      var queue = state.comps.map(function(c){ return c.id; }), n = 0;
+      while (queue.length) {
+        if (++n > MAX_EVENTS) { looped = true; break; }
+        var c = byId(queue.shift());
+        if (!c) continue;
+        var nv = evalComp(c);
+        if (nv !== c.value) { c.value = nv; dependents(c.id).forEach(function(d){ queue.push(d); }); }
       }
+      events += n;
     }
+    settle();
+    while (clockFFs()) { if (++rounds > 64) { looped = true; break; } settle(); }
     loopWarn.textContent = looped ? tr('Buclă de reacție detectată: simularea s-a oprit după ','Feedback loop detected: the simulation stopped after ') + MAX_EVENTS + tr(' evenimente (gardă de iterații). Ieșirile rămase necunoscute (X) arată că schema are feedback fără stabilizare.',' events (iteration guard). Outputs still unknown (X) mean the circuit has unstabilised feedback.') : '';
     var outs = state.comps.filter(function(c){ return c.type==='OUT'; });
     var segs = state.comps.filter(function(c){ return c.type==='SEG7'; });
@@ -162,8 +166,12 @@
     outs.forEach(function(o){ parts.push('OUT'+o.id+' = '+o.value); });
     segs.forEach(function(s){ parts.push('7SEG'+s.id+' = '+segDigit(s)); });
     simInfo.textContent = parts.length ? tr('Ieșiri: ','Outputs: ') + parts.join(' · ') + ' · ' + events + tr(' evenimente simulate.',' events simulated.') : tr('Adaugă o ieșire (OUT) ca să vezi rezultatul.','Add an output (OUT) to see the result.');
-    if (window.Progress && typeof Progress.setProgress === 'function') { try { if (state.comps.length >= 3) Progress.setProgress('logica','lab:circuite',1); } catch(e){} }
     return {events: events, looped: looped};
+  }
+  /* Labul se marchează făcut doar la o acțiune a utilizatorului (așezare de
+     componentă / legare de fir), nu la încărcarea unui preset. */
+  function markLabDone(){
+    if (window.Progress && typeof Progress.setProgress === 'function') { try { Progress.setProgress('logica','lab:circuite',1); } catch(e){} }
   }
   /* Cifra afișată de un 7SEG, din cele 7 intrări (a..g). '?' = intrări necunoscute. */
   var SEG_MAP = {'1111110':'0','0110000':'1','1101101':'2','1111001':'3','0110011':'4',
@@ -267,12 +275,13 @@
     var h = '';
     state.comps.forEach(function(c){ h += compHTML(c); });
     compsSvg.innerHTML = h;
+    updateToolbar(); updateClockbar();
   }
   function portHTML(c, p, kind, idx, filled){
     var label = kind==='out' ? 'Y' : portLabel(c, idx);
     var lx = kind==='out' ? p[0]+12 : p[0]-12;
     var cls = kind==='out' ? '' : ' l';
-    return '<circle class="port-hit" data-port="'+kind+':'+idx+'" data-cid="'+c.id+'" cx="'+p[0]+'" cy="'+p[1]+'" r="10"/>'
+    return '<circle class="port-hit" data-port="'+kind+':'+idx+'" data-cid="'+c.id+'" cx="'+p[0]+'" cy="'+p[1]+'" r="16"/>'
       + '<circle class="port '+(kind==='out'?'out':'in')+(filled?' filled':'')+(state.pendingSrc && state.pendingSrc.comp===c.id && kind==='out'?' src':'')+'" data-port="'+kind+':'+idx+'" data-cid="'+c.id+'" cx="'+p[0]+'" cy="'+p[1]+'" r="6"/>'
       + '<text class="sch-port-t'+cls+'" x="'+lx+'" y="'+(p[1]+4)+'">'+label+'</text>';
   }
@@ -357,8 +366,9 @@
   /* ---------- persistence ---------- */
   var saveTimer = null;
   function saveSoon(){
-    if (saveTimer) clearTimeout(saveTimer);
+    if (saveTimer) return;
     saveTimer = setTimeout(function(){
+      saveTimer = null;
       try {
         localStorage.setItem(SAVE_KEY, JSON.stringify({v:1, comps: state.comps, nextId: state.nextId, view: state.view, speed: state.clock.speed}));
         if (saveState) saveState.textContent = tr('Salvat automat ✓','Autosaved ✓');
@@ -449,6 +459,11 @@
   function hasSequential(){
     return state.comps.some(function(c){ return c.type==='CLK' || c.type==='DFF' || c.type==='JKFF'; });
   }
+  /* Feedback prin porți (ex. latch SR): există un ciclu în graful de dependențe. */
+  function hasFeedback(){ var st={};
+    function dfs(id){ if(st[id]===1) return true; if(st[id]===2) return false; st[id]=1;
+      var c=byId(id); var r=!!c && c.ins.some(function(s){return s!=null && dfs(s);}); st[id]=2; return r; }
+    return state.comps.some(function(c){return dfs(c.id);}); }
   function truthTable(){
     var ins = state.comps.filter(function(c){ return c.type==='IN'; });
     var outs = state.comps.filter(function(c){ return c.type==='OUT'; });
@@ -457,7 +472,8 @@
     if (!ins.length || (!outs.length && !segs.length)) { out.innerHTML = '<p class="bad">'+tr('Ai nevoie de cel puțin o intrare și o ieșire.','You need at least one input and one output.')+'</p>'; return; }
     if (ins.length > 4) { out.innerHTML = '<p class="bad">'+tr('Prea multe intrări (','Too many inputs (')+ins.length+tr(') — tabelul se face pentru cel mult 4.',' — the table covers at most 4.')+'</p>'; return; }
     if (hasSequential()) { out.innerHTML = '<p class="bad">'+tr('Tabelul de adevăr e pentru circuite combinaționale — scoate ceasul și bistabilii (starea lor depinde de istoric, nu doar de intrări).','The truth table is for combinational circuits — remove the clock and flip-flops (their state depends on history, not just on the inputs).')+'</p>'; return; }
-    var saved = ins.map(function(c){ return c.value; });
+    if (hasFeedback()) { out.innerHTML = '<p class="bad">'+tr('Circuitul are reacție (fire care se întorc, ex. latch SR) — tabelul de adevăr nu se poate face: ieșirea depinde de istoric, nu doar de intrări.','The circuit has feedback (wires looping back, e.g. an SR latch) — no truth table can be made: the output depends on history, not just on the inputs.')+'</p>'; return; }
+    var savedVals = state.comps.map(function(c){ return c.value; });
     var html = '<table><tr>' + ins.map(function(c){ return '<th>IN'+c.id+'</th>'; }).join('') + outs.map(function(c){ return '<th>OUT'+c.id+'</th>'; }).join('') + segs.map(function(c){ return '<th>7SEG'+c.id+'</th>'; }).join('') + '</tr>';
     for (var m=0; m < (1<<ins.length); m++) {
       ins.forEach(function(c,i){ c.value = (m >> (ins.length-1-i)) & 1; });
@@ -465,13 +481,13 @@
       html += '<tr>' + ins.map(function(c){ return '<td>'+c.value+'</td>'; }).join('') + outs.map(function(c){ return '<td><b>'+c.value+'</b></td>'; }).join('') + segs.map(function(c){ return '<td><b>'+segDigit(c)+'</b></td>'; }).join('') + '</tr>';
     }
     html += '</table>';
-    out.innerHTML = html;
-    ins.forEach(function(c,i){ c.value = saved[i]; });
+    out.innerHTML = '<div style="overflow-x:auto">'+html+'</div>';
+    state.comps.forEach(function(c,i){ c.value = savedVals[i]; });
     simulate(); render();
   }
   /* NAND-only / NOR-only conversion counts (S3). */
   var NAND_COST = {AND:2, OR:3, NAND:1, NOR:4, XOR:4, XNOR:5, NOT:1};
-  var NOR_COST  = {AND:3, OR:2, NAND:4, NOR:1, XOR:4, XNOR:5, NOT:1};
+  var NOR_COST  = {AND:3, OR:2, NAND:4, NOR:1, XOR:5, XNOR:4, NOT:1};
   function conversion(){
     var gates = state.comps.filter(function(c){ return NAND_COST[c.type]; });
     var out = $('convOut');
@@ -612,6 +628,19 @@
     });
     return best;
   }
+  /* Ieșirea cea mai apropiată de punct (pentru tragerea unui fir de la o
+     intrare spre o ieșire); raza de prindere 16, ca cercul portului. */
+  function nearestOutPort(wx, wy, excludeComp){
+    var best = null, bestD = 16;
+    state.comps.forEach(function(c){
+      if (c.id===excludeComp) return;
+      var g = geom(c);
+      if (!g.out) return;
+      var d = Math.hypot(c.x+g.out[0]-wx, c.y+g.out[1]-wy);
+      if (d < bestD){ bestD = d; best = c.id; }
+    });
+    return best;
+  }
   function showTempWire(a, b){
     tempWire.style.display = '';
     tempWire.setAttribute('d', Schematics.wirePath(a, b));
@@ -712,6 +741,9 @@
       }
     } else if (gesture.kind==='wire'){
       showTempWire(gesture.start, [snap(pt.x), snap(pt.y)]);
+    } else if (gesture.kind==='inport'){
+      var ip = portPos(gesture.comp, false, gesture.idx);
+      if (ip) showTempWire(ip, [snap(pt.x), snap(pt.y)]);
     }
   });
   window.addEventListener('pointerup', function(ev){
@@ -734,7 +766,7 @@
         pushUndo();
         var sp = freeSpot(g.pt.x-32, g.pt.y-28, state.selectedType);
         addComp(state.selectedType, sp.x, sp.y);
-        simulate(); render(); saveSoon();
+        simulate(); render(); saveSoon(); markLabDone();
         hintEl.textContent = typeLabel(state.selectedType) + tr(' așezat. Atinge din nou planșa pentru încă unul, sau alege altceva din paletă.',' placed. Tap the board again for another one, or pick something else from the palette.');
       }
       return;
@@ -764,25 +796,31 @@
       if (tgt){
         pushUndo();
         connect(g.src, tgt.comp, tgt.idx);
-        simulate(); render(); saveSoon();
+        simulate(); render(); saveSoon(); markLabDone();
       }
       return;
     }
     if (g.kind==='inport'){
-      if (g.moved) return;
+      if (g.moved){
+        /* Tragere de la o intrare spre o ieșire: leagă firul invers. */
+        var pt2 = toWorld(ev.clientX, ev.clientY);
+        var src2 = nearestOutPort(pt2.x, pt2.y, g.comp);
+        if (src2){
+          pushUndo();
+          connect(src2, g.comp, g.idx);
+          simulate(); render(); saveSoon(); markLabDone();
+        }
+        return;
+      }
       var c2 = byId(g.comp);
       if (!c2) return;
       if (state.pendingSrc){
         if (state.pendingSrc.comp !== g.comp){
           pushUndo();
           connect(state.pendingSrc.comp, g.comp, g.idx);
-          simulate(); render(); saveSoon();
+          simulate(); render(); saveSoon(); markLabDone();
         }
         state.pendingSrc = null; render();
-      } else if (c2.ins[g.idx]){
-        pushUndo();
-        disconnect(g.comp, g.idx);
-        simulate(); render(); saveSoon();
       }
       return;
     }
@@ -799,9 +837,10 @@
   });
   window.addEventListener('pointercancel', function(ev){
     pointers.delete(ev.pointerId);
-    gesture = null; hideTempWire(); hideGhost();
+    gesture = null; hideTempWire(); hideGhost(); palDrag = null;
   });
   svg.addEventListener('wheel', function(ev){
+    if (!(ev.ctrlKey || ev.metaKey)) return; // fără Ctrl/Cmd, rotița derulează pagina
     ev.preventDefault();
     zoomAt(ev.clientX, ev.clientY, ev.deltaY < 0 ? 1.12 : 1/1.12);
   }, {passive: false});
@@ -837,7 +876,7 @@
         pushUndo();
         var sp2 = freeSpot(pt.x-32, pt.y-28, d.type);
         addComp(d.type, sp2.x, sp2.y);
-        simulate(); render(); saveSoon();
+        simulate(); render(); saveSoon(); markLabDone();
       }
       suppressPalClick = true; // clickul care urmează după drag se ignoră
       setTimeout(function(){ suppressPalClick = false; }, 0);
@@ -909,7 +948,7 @@
   if (!loadSaved()){ loadPreset('xor'); state.undoStack = []; }
   simulate(); render(); updateToolbar(); updateClockbar();
   selNow.textContent = tr('nimic','nothing');
-  hintEl.textContent = tr('Trage o componentă din paletă pe planșă, sau atinge-o și apoi planșa. Trage de spațiul gol ca să muți vederea.','Drag a component from the palette onto the board, or tap it and then the board. Drag empty space to pan the view.');
+  hintEl.textContent = tr('Trage o componentă din paletă pe planșă, sau atinge-o și apoi planșa. Trage de spațiul gol ca să muți vederea. Rotița mărește doar cu Ctrl (sau Cmd) apăsat.','Drag a component from the palette onto the board, or tap it and then the board. Drag empty space to pan the view. The wheel zooms only with Ctrl (or Cmd) held.');
 
   window.CircuitLab = {
     state: state, addComp: addComp, connect: connect, disconnect: disconnect,
