@@ -16,20 +16,26 @@
     });
     fig.appendChild(d); return d;
   }
-  /* Motor de pași: render(i) aplică starea pasului i (0..n). Redă avansează la 1s. */
+  /* Motor de pași: render(i) aplică starea pasului i (0..n). Redă avansează la 1s.
+     La ultimul pas se oprește (nu reia de la capăt), iar când figura iese din
+     vizor animația se pune pe pauză și se reia la revenire — altfel bucla
+     merge la nesfârșit și în afara ecranului. */
   function stepper(fig, n, render){
-    var cur=0, timer=null;
+    var cur=0, timer=null, playing=false, autoStarted=false;
     var bar=ctl(fig, [[T("f.play","Redă"),"play"],[T("f.step","Pas"),"step"],[T("f.reset","De la capăt"),"reset"]]);
     var playBtn=bar.querySelector('[data-act="play"]');
     function arata(i){ cur=Math.max(0,Math.min(n,i)); render(cur); }
-    function opreste(){ if(timer){clearInterval(timer);timer=null;} playBtn.textContent=T("f.play","Redă"); }
+    function porneste(){ if(timer) return;
+      timer=setInterval(function(){ if(cur>=n){ opreste(); } else { arata(cur+1); } }, 1000);
+      playBtn.textContent=T("f.pause","Pauză"); }
+    function opreste(){ if(timer){clearInterval(timer);timer=null;} playing=false; playBtn.textContent=T("f.play","Redă"); }
+    function pauza(){ if(timer){clearInterval(timer);timer=null; playBtn.textContent=T("f.play","Redă");} }
     bar.addEventListener("click", function(e){
       var b=e.target.closest("button"); if(!b) return;
       var a=b.getAttribute("data-act");
       if(a==="play"){
         if(timer){ opreste(); }
-        else { playBtn.textContent=T("f.pause","Pauză");
-          timer=setInterval(function(){ if(cur>=n){ arata(0); } else { arata(cur+1); } }, 1000); }
+        else { if(cur>=n) arata(0); playing=true; porneste(); }
       } else if(a==="step"){ opreste(); arata(cur>=n?0:cur+1); }
       else if(a==="reset"){ opreste(); arata(0); }
     });
@@ -37,7 +43,12 @@
     arata(0);
     if("IntersectionObserver" in window){
       var io=new IntersectionObserver(function(en){
-        en.forEach(function(x){ if(x.isIntersecting){ arata(0); playBtn.click(); io.disconnect(); } });
+        en.forEach(function(x){
+          if(x.isIntersecting){
+            if(!autoStarted){ autoStarted=true; playing=true; arata(0); porneste(); }
+            else if(playing && !timer && cur<n){ porneste(); }
+          } else if(timer){ pauza(); }
+        });
       },{threshold:.4});
       io.observe(fig);
     }

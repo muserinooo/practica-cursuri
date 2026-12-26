@@ -8,11 +8,18 @@
   function S(k,v,d){var x=T(k,v);return x!=null&&x!==k?x:d;}
   function titluEn(c){return (window.I18N&&I18N.lang()==="en"&&c.titlu_en)?c.titlu_en:c.titlu;}
   function descrEn(c){return (window.I18N&&I18N.lang()==="en"&&c.descriere_en)?c.descriere_en:c.descriere;}
-  /* Pe EN, linkurile spre directoare Logică (care au geamăn index-en.html)
-     duc la geamăn; celelalte clase n-au geamăn și rămân cum sunt. */
+  /* Pe EN, linkurile spre directoare cu geamăn index-en.html (Logică și
+     Informatică) duc la geamăn; Algebră/Analiză n-au geamăn și rămân cum sunt. */
   function enLink(u){
     if (!u || !(window.I18N&&I18N.lang()==="en")) return u;
-    if (/\/$/.test(u) && /^classes\/logica\//.test(u)) return u + "index-en.html";
+    if (/\/$/.test(u) && /^classes\/(logica|informatica)\//.test(u)) return u + "index-en.html";
+    return u;
+  }
+  /* Link intern sigur: doar căi relative din site, fără "..", fără scheme. */
+  function linkSigur(u){
+    if (!u || typeof u !== "string") return null;
+    if (!/^(classes|pages)\/[A-Za-z0-9._\-\/]+\/?$/.test(u)) return null;
+    if (u.indexOf("..") >= 0) return null;
     return u;
   }
   function actT(s){return window.I18N?I18N.actTitle(s):s;}
@@ -133,13 +140,30 @@
     var detalii = [];
     if (act.saptamana) detalii.push(actT(act.saptamana));
     if (act.tip) detalii.push(actT(act.tip));
-    var link = enLink(act.link || (clasa ? clasa.link : null));
+    var link = linkSigur(enLink(act.link || (clasa ? clasa.link : null)));
     var card = document.createElement("div");
     card.className = "hub-card-continuare";
-    card.innerHTML =
-      '<p class="hub-card-continuare-titlu">' + titlu + "</p>" +
-      (detalii.length ? '<p class="hub-muted">' + detalii.join(" · ") + "</p>" : "") +
-      (link ? '<p><a class="hub-buton" href="' + link + '">' + S("h.continuaBtn",null,"Continuă →") + '</a></p>' : "");
+    /* Titlul/detaliile vin din localStorage (pot veni dintr-un import) — se
+       pun cu textContent, niciodată cu innerHTML. */
+    var pTitlu = document.createElement("p");
+    pTitlu.className = "hub-card-continuare-titlu";
+    pTitlu.textContent = titlu;
+    card.appendChild(pTitlu);
+    if (detalii.length) {
+      var pDet = document.createElement("p");
+      pDet.className = "hub-muted";
+      pDet.textContent = detalii.join(" · ");
+      card.appendChild(pDet);
+    }
+    if (link) {
+      var pLink = document.createElement("p");
+      var a = document.createElement("a");
+      a.className = "hub-buton";
+      a.href = link;
+      a.textContent = S("h.continuaBtn",null,"Continuă →");
+      pLink.appendChild(a);
+      card.appendChild(pLink);
+    }
     container.innerHTML = "";
     container.appendChild(card);
   }

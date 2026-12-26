@@ -12,7 +12,7 @@
       aplica: function (date) {
         if (!date || typeof date !== "object") return null;
         if (!date.clase) date.clase = {};
-        ["logica", "algebra", "analiza"].forEach(function (id) {
+        ["logica", "algebra", "analiza", "informatica"].forEach(function (id) {
           if (!date.clase[id]) date.clase[id] = { progres: 0, ultima: null, quizuri: {} };
         });
         if (!date.streak) date.streak = { zile: 0, ultimaZi: null };
