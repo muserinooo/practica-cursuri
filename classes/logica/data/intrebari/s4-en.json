@@ -64,10 +64,10 @@
       "tip": "text"
     },
     {
-      "explicatie": "For each segment write the truth table (4 BCD inputs, 7 outputs) and simplify with the Karnaugh map. Segment a (active-low): it is off (logic 1) only for digits 1 and 4, don't care for 10–15, so a = C̄·(B ⊕ D), where B, C, D are the BCD bits (A = MSB). Check: digit 0 (0000) → a = 1·0 = 0 (on ✓); digit 1 (0001) → a = 1·1 = 1 (off ✓); digit 4 (0100) → a = 1·1 = 1 (off ✓); digit 8 (1000) → a = 1·0 = 0 (on ✓). The other 6 segments are derived the same way, each with its own Karnaugh map.",
+      "explicatie": "a = 1 (off) for digits 1 and 4 and for codes 10–15. Digit 9 (1001) → a = 0 (lit).",
       "id": "S4.9",
       "intrebare": "Design the BCD → 7-segment display decoder (segments light up with logic 0). For decimal digits, input codes > 9 keep all segments off. Give the expression for segment a.",
-      "raspuns": "a = C̄·(B ⊕ D)",
+      "raspuns": "a = Ā·B̄·C̄·D + B·C̄·D̄ + A·C + A·B",
       "tip": "text"
     }
   ],

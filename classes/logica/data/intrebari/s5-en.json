@@ -22,10 +22,10 @@
       "tip": "text"
     },
     {
-      "explicatie": "The subfunctions of x₁ are: I₀ = x₁, I₁ = x̄₁, I₂ = x₁, I₃ = 1. Rearrange the canonical form by the select variables and factor out each select combination; the coefficient of each combination is the subfunction on the respective data input.",
+      "explicatie": "The subfunctions of x₁ are: I₀ = x₁, I₁ = x̄₁, I₂ = x̄₁, I₃ = 1. Rearrange the canonical form by the select variables and factor out each select combination; the coefficient of each combination is the subfunction on the respective data input.",
       "id": "S5.4",
       "intrebare": "Implement the same function F = Σm(1, 2, 4, 5, 7) with a 4:1 MUX, choosing selects x₂ → A, x₀ → B.",
-      "raspuns": "I₀ = x₁, I₁ = x̄₁, I₂ = x₁, I₃ = 1",
+      "raspuns": "I₀ = x₁, I₁ = x̄₁, I₂ = x̄₁, I₃ = 1",
       "tip": "text"
     },
     {

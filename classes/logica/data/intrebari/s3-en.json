@@ -41,17 +41,17 @@
       "toleranta": 0
     },
     {
-      "explicatie": "Table: X=0→Y=3, 1→4, 2→5, 3→6, 4→7, 5→8, 6→9, 7→10. y₀ = x₀; y₁ = XNOR(x₁, x₀); y₂ = XNOR(x₂, P) where P = x₁ ⊕ x₀; y₃ = x₂·P. The product P is computed only once and used for y₂ and y₃. The implementation needs 7 gates in 3 chips (74LS04, 74LS08, 74LS266).",
+      "explicatie": "Table: X=0→Y=3, 1→4, 2→5, 3→6, 4→7, 5→8, 6→9, 7→10. y₀ = x̄₀; y₁ = XNOR(x₁, x₀). Let Q = x₁ + x₀; then y₂ = x₂ ⊕ Q and y₃ = x₂·Q. 5 gates: NOT, XNOR, OR, XOR, AND (74LS04, 74LS266, 74LS32, 74LS86, 74LS08).",
       "id": "S3.5",
       "intrebare": "Design the circuit Y = X + 3 (X on 3 bits, Y on 4 bits): write the truth table, simplify each output and give the combinational logic circuit.",
-      "raspuns": "y₀ = x₀; y₁ = XNOR(x₁, x₀); y₂ = XNOR(x₂, P); y₃ = x₂·P, with P = x₁ ⊕ x₀",
+      "raspuns": "y₀ = x̄₀; y₁ = XNOR(x₁, x₀); y₂ = x₂ ⊕ (x₁ + x₀); y₃ = x₂·(x₁ + x₀)",
       "tip": "text"
     },
     {
-      "explicatie": "Table: 0→7, 1→8, 2→9, 3→10, 4→11, 5→12, 6→13, 7→14. y₀ = x̄₀; y₁ = XNOR(x₁, x₀); y₂ = x₂·(x̄₁ + x₀) + x̄₂·x̄₁·x̄₀; y₃ = x₂ + x₁ + x₀. Check: for X = 5 (101): y₀ = 0, y₁ = XNOR(0,1) = 0, y₂ = 1·(1+1) + 0 = 1, y₃ = 1 → Y = 1100₂ = 12 ✓ (5 + 7). Conversion to NAND-NAND is done by applying DeMorgan to each expression.",
+      "explicatie": "Table: 0→7, 1→8, 2→9, 3→10, 4→11, 5→12, 6→13, 7→14. y₀ = x̄₀; y₁ = XNOR(x₁, x₀); y₂ = x₂·(x₁ + x₀) + x̄₂·x̄₁·x̄₀; y₃ = x₂ + x₁ + x₀. Check: for X = 5 (101): y₀ = 0, y₁ = XNOR(0,1) = 0, y₂ = 1·(0+1) + 0 = 1, y₃ = 1 → Y = 1100₂ = 12 ✓ (5 + 7). Conversion to NAND-NAND is done by applying DeMorgan to each expression.",
       "id": "S3.6",
       "intrebare": "Design the circuit Y = X + 7 (X on 3 bits, Y on 4 bits) and implement it with NAND gates.",
-      "raspuns": "y₀ = x̄₀; y₁ = XNOR(x₁, x₀); y₂ = x₂·(x̄₁ + x₀) + x̄₂·x̄₁·x̄₀; y₃ = x₂ + x₁ + x₀",
+      "raspuns": "y₀ = x̄₀; y₁ = XNOR(x₁, x₀); y₂ = x₂·(x₁ + x₀) + x̄₂·x̄₁·x̄₀; y₃ = x₂ + x₁ + x₀",
       "tip": "text"
     }
   ],

@@ -68,8 +68,8 @@
       "id": "S4.9",
       "tip": "text",
       "intrebare": "Proiectează decodorul BCD → afișaj cu 7 segmente (segmentele luminează cu 0 logic). Pentru cifrele zecimale, codurile de intrare > 9 țin toate segmentele stinse. Dă expresia segmentului a.",
-      "raspuns": "a = C̄·(B ⊕ D)",
-      "explicatie": "Pentru fiecare segment se scrie tabelul de adevăr (4 intrări BCD, 7 ieșiri) și se simplifică cu harta Karnaugh. Segmentul a (activ pe 0): este stins (1 logic) doar pentru cifrele 1 și 4, don't care pentru 10–15, deci a = C̄·(B ⊕ D), unde B, C, D sunt biții BCD (A = MSB). Verificare: cifra 0 (0000) → a = 1·0 = 0 (aprins ✓); cifra 1 (0001) → a = 1·1 = 1 (stins ✓); cifra 4 (0100) → a = 1·1 = 1 (stins ✓); cifra 8 (1000) → a = 1·0 = 0 (aprins ✓). Celelalte 6 segmente se deduc la fel, fiecare cu propria hartă Karnaugh."
+      "raspuns": "a = Ā·B̄·C̄·D + B·C̄·D̄ + A·C + A·B",
+      "explicatie": "a = 1 (stins) pentru cifrele 1 și 4 și pentru codurile 10–15. Cifra 9 (1001) → a = 0 (aprins)."
     }
   ]
 }

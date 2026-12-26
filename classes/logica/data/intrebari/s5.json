@@ -26,8 +26,8 @@
       "id": "S5.4",
       "tip": "text",
       "intrebare": "Implementează aceeași funcție F = Σm(1, 2, 4, 5, 7) cu un MUX 4:1, alegând selecțiile x₂ → A, x₀ → B.",
-      "raspuns": "I₀ = x₁, I₁ = x̄₁, I₂ = x₁, I₃ = 1",
-      "explicatie": "Subfuncțiile de x₁ sunt: I₀ = x₁, I₁ = x̄₁, I₂ = x₁, I₃ = 1. Se rearanjează forma canonică după variabilele de selecție și se dă factor comun fiecare combinație de selecție; coeficientul fiecărei combinații este subfuncția de pe intrarea de date respectivă."
+      "raspuns": "I₀ = x₁, I₁ = x̄₁, I₂ = x̄₁, I₃ = 1",
+      "explicatie": "Subfuncțiile de x₁ sunt: I₀ = x₁, I₁ = x̄₁, I₂ = x̄₁, I₃ = 1. Se rearanjează forma canonică după variabilele de selecție și se dă factor comun fiecare combinație de selecție; coeficientul fiecărei combinații este subfuncția de pe intrarea de date respectivă."
     },
     {
       "id": "S5.5",

@@ -82,8 +82,8 @@
       "id": "S1.10",
       "tip": "text",
       "intrebare": "Arată că între mintermenul m₃ și maxtermenul M₃ al unei funcții de 3 variabile există relația m₃ = M̄₃.",
-      "raspuns": "m₃ = x₂·x̄₁·x₀; M₃ = x̄₂ + x₁ + x̄₀",
-      "explicatie": "m₃ = x₂·x̄₁·x₀ (în produs, variabila e directă dacă bitul e 1, complementată dacă e 0). Negând și aplicând DeMorgan: m̄₃ = x̄₂ + x₁ + x̄₀ = M₃ (în sumă, variabila e directă dacă bitul e 0, complementată dacă e 1). Deci m₃ = M̄₃ și, simetric, M₃ = m̄₃."
+      "raspuns": "m₃ = x̄₂·x₁·x₀; M₃ = x₂ + x̄₁ + x̄₀",
+      "explicatie": "m₃ = x̄₂·x₁·x₀ (în produs, variabila e directă dacă bitul e 1, complementată dacă e 0). Negând și aplicând DeMorgan: m̄₃ = x₂ + x̄₁ + x̄₀ = M₃ (în sumă, variabila e directă dacă bitul e 0, complementată dacă e 1). Deci m₃ = M̄₃ și, simetric, M₃ = m̄₃."
     }
   ]
 }

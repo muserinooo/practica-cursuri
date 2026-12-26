@@ -78,10 +78,10 @@
       "tip": "truefalse"
     },
     {
-      "explicatie": "m₃ = x₂·x̄₁·x₀ (in the product, the variable is direct if the bit is 1, complemented if it is 0). Negating and applying DeMorgan: m̄₃ = x̄₂ + x₁ + x̄₀ = M₃ (in the sum, the variable is direct if the bit is 0, complemented if it is 1). So m₃ = M̄₃ and, symmetrically, M₃ = m̄₃.",
+      "explicatie": "m₃ = x̄₂·x₁·x₀ (in the product, the variable is direct if the bit is 1, complemented if it is 0). Negating and applying DeMorgan: m̄₃ = x₂ + x̄₁ + x̄₀ = M₃ (in the sum, the variable is direct if the bit is 0, complemented if it is 1). So m₃ = M̄₃ and, symmetrically, M₃ = m̄₃.",
       "id": "S1.10",
       "intrebare": "Show that between minterm m₃ and maxterm M₃ of a 3-variable function there is the relation m₃ = M̄₃.",
-      "raspuns": "m₃ = x₂·x̄₁·x₀; M₃ = x̄₂ + x₁ + x̄₀",
+      "raspuns": "m₃ = x̄₂·x₁·x₀; M₃ = x₂ + x̄₁ + x̄₀",
       "tip": "text"
     }
   ],

@@ -45,15 +45,15 @@
       "id": "S3.5",
       "tip": "text",
       "intrebare": "Proiectează circuitul Y = X + 3 (X pe 3 biți, Y pe 4 biți): scrie tabelul de adevăr, simplifică fiecare ieșire și dă schema în logică combinată.",
-      "raspuns": "y₀ = x₀; y₁ = XNOR(x₁, x₀); y₂ = XNOR(x₂, P); y₃ = x₂·P, cu P = x₁ ⊕ x₀",
-      "explicatie": "Tabel: X=0→Y=3, 1→4, 2→5, 3→6, 4→7, 5→8, 6→9, 7→10. y₀ = x₀; y₁ = XNOR(x₁, x₀); y₂ = XNOR(x₂, P) unde P = x₁ ⊕ x₀; y₃ = x₂·P. Produsul P se calculează o singură dată și se folosește la y₂ și y₃. Implementarea cere 7 porți în 3 capsule (74LS04, 74LS08, 74LS266)."
+      "raspuns": "y₀ = x̄₀; y₁ = XNOR(x₁, x₀); y₂ = x₂ ⊕ (x₁ + x₀); y₃ = x₂·(x₁ + x₀)",
+      "explicatie": "Tabel: X=0→Y=3, 1→4, 2→5, 3→6, 4→7, 5→8, 6→9, 7→10. y₀ = x̄₀; y₁ = XNOR(x₁, x₀). Fie Q = x₁ + x₀; atunci y₂ = x₂ ⊕ Q și y₃ = x₂·Q. 5 porți: NOT, XNOR, OR, XOR, AND (74LS04, 74LS266, 74LS32, 74LS86, 74LS08)."
     },
     {
       "id": "S3.6",
       "tip": "text",
       "intrebare": "Proiectează circuitul Y = X + 7 (X pe 3 biți, Y pe 4 biți) și implementează-l cu porți NAND.",
-      "raspuns": "y₀ = x̄₀; y₁ = XNOR(x₁, x₀); y₂ = x₂·(x̄₁ + x₀) + x̄₂·x̄₁·x̄₀; y₃ = x₂ + x₁ + x₀",
-      "explicatie": "Tabel: 0→7, 1→8, 2→9, 3→10, 4→11, 5→12, 6→13, 7→14. y₀ = x̄₀; y₁ = XNOR(x₁, x₀); y₂ = x₂·(x̄₁ + x₀) + x̄₂·x̄₁·x̄₀; y₃ = x₂ + x₁ + x₀. Verificare: pentru X = 5 (101): y₀ = 0, y₁ = XNOR(0,1) = 0, y₂ = 1·(1+1) + 0 = 1, y₃ = 1 → Y = 1100₂ = 12 ✓ (5 + 7). Conversia la NAND-NAND se face aplicând DeMorgan fiecărei expresii."
+      "raspuns": "y₀ = x̄₀; y₁ = XNOR(x₁, x₀); y₂ = x₂·(x₁ + x₀) + x̄₂·x̄₁·x̄₀; y₃ = x₂ + x₁ + x₀",
+      "explicatie": "Tabel: 0→7, 1→8, 2→9, 3→10, 4→11, 5→12, 6→13, 7→14. y₀ = x̄₀; y₁ = XNOR(x₁, x₀); y₂ = x₂·(x₁ + x₀) + x̄₂·x̄₁·x̄₀; y₃ = x₂ + x₁ + x₀. Verificare: pentru X = 5 (101): y₀ = 0, y₁ = XNOR(0,1) = 0, y₂ = 1·(0+1) + 0 = 1, y₃ = 1 → Y = 1100₂ = 12 ✓ (5 + 7). Conversia la NAND-NAND se face aplicând DeMorgan fiecărei expresii."
     }
   ]
 }
