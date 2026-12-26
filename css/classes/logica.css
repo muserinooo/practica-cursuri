@@ -10,7 +10,7 @@
 .prog-wrap{display:flex;align-items:center;gap:var(--s3);flex-wrap:wrap}
 .prog-wrap span{font:.875rem/1.45 var(--sans);color:var(--muted);font-variant-numeric:tabular-nums}
 .prog{height:4px;min-width:8rem;background:var(--rule);overflow:hidden}
-.prog>i{display:block;height:100%;width:0;background:var(--accent);transition:width .5s ease-out}
+.prog>i{display:block;height:100%;width:100%;background:var(--accent);transform:scaleX(0);transform-origin:left;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
 
 /* week table of contents */
 .weekgrid{counter-reset:sapt -1;display:block;margin:var(--s4) 0;padding:0;list-style:none;border-top:2px solid var(--ink)}
@@ -69,6 +69,11 @@ table.tt tr.sel{background:var(--tint);box-shadow:inset 3px 0 0 var(--accent);fo
 .q .expl{margin:var(--s3) 0;padding:var(--s3) var(--s4);background:var(--inset);font-size:.9375rem}
 .selfmark{font-family:var(--sans)}
 
+/* loading skeleton while questions fetch (quiz.js) */
+.skeleton i{display:block;height:1rem;margin:.75rem 0;background:var(--inset);animation:sk 1.2s ease-in-out infinite alternate}
+.skeleton i:nth-child(2){width:80%}.skeleton i:nth-child(3){width:55%}
+@keyframes sk{to{opacity:.45}}
+
 .opts{margin:var(--s3) 0}
 .opts label{display:flex;gap:var(--s3);align-items:flex-start;width:100%;min-height:44px;padding:var(--s2) var(--s3);margin:0;text-align:left;font:1rem/1.5 var(--serif);color:var(--ink);background:transparent;border:0;border-bottom:1px solid var(--rule);cursor:pointer}
 .opts label:hover{background:var(--surface)}
@@ -86,6 +91,7 @@ table.tt tr.sel{background:var(--tint);box-shadow:inset 3px 0 0 var(--accent);fo
 .wid{margin:var(--s5) 0;padding:var(--s4) 0;border-block:1px dashed var(--accent);min-width:0}
 .wid .fig-svg{display:block;width:100%;max-width:34rem;height:auto;margin:var(--s3) auto 0}
 .wid .ff-q{stroke:var(--accent);stroke-width:2.5}
+.wid .ff-grid{fill:none;stroke:var(--rule);stroke-width:1;stroke-dasharray:2 4}
 .wid label{font:600 .875rem var(--sans)}
 .wid .out{display:block;font:600 1rem/1.6 var(--mono);margin:var(--s3) 0;overflow-wrap:anywhere}
 .bitgrid{display:flex;flex-wrap:wrap;gap:var(--s2);margin:var(--s3) 0}
@@ -111,6 +117,9 @@ table.tt tr.sel{background:var(--tint);box-shadow:inset 3px 0 0 var(--accent);fo
   .footnav a{flex:1 1 100%}
   .weekcard{grid-template-columns:2.25rem minmax(0,1fr)}
   .weekcard::before{font-size:1.75rem}
+  .fig-anim{overflow-x:auto}
+  .fig-anim .fig-svg{min-width:30rem}
+  .fig-ctl{position:sticky;left:0;width:100%}
 }
 
 /* --- figuri animate din teorie (.fig-anim, js/core/theory-figs.js) --- */
@@ -164,6 +173,11 @@ table.tt tr.sel{background:var(--tint);box-shadow:inset 3px 0 0 var(--accent);fo
 [data-y].on{fill:var(--accent);font-weight:700}
 .is-propagating .fig-pulse{animation:fig-pulse 2.2s linear infinite}
 @keyframes fig-pulse{0%{opacity:1}70%{opacity:1}100%{opacity:0}}
+.fig-wire,.fig-block,.fig-bit,.fig-bit-t,.fig-cell,.fig-cell+.fig-txt,
+.fig-node,.fig-node+.fig-txt,.fig-edge,.fig-row{
+  transition:fill .25s cubic-bezier(.4,0,.2,1),stroke .25s cubic-bezier(.4,0,.2,1)
+}
+.fig-group,.fig-term,.fig-step,.fig-qseg{transition:opacity .35s cubic-bezier(.2,.8,.2,1)}
 @media (prefers-reduced-motion: reduce){
   .fig-anim *{animation:none!important;transition:none!important}
   .fig-pulse{display:none}
