@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bistabili și latch-uri — Proiectare Logică</title>
+<link rel="stylesheet" href="../_lib/lab.css">
+<style>
+.wave{width:100%;height:120px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.qbox{font-size:2rem;font-weight:700;text-align:center;padding:10px;border-radius:10px;border:2px solid #334155}
+.qbox.q1{background:#dcfce7;border-color:var(--ok)}.qbox.q0{background:#fee2e2;border-color:var(--bad)}
+</style>
+</head>
+<body data-clasa="logica">
+<div id="header"></div>
+<main>
+<h1>Bistabili și latch-uri</h1>
+<p class="muted">S6 — Latch-ul „vede" intrările pe tot nivelul activ al ceasului; bistabilul copiază intrările numai la tranziția activă. Prezentul e despărțit de viitor de frontul ceasului.</p>
+
+<div class="card">
+  <div class="row">
+    <label for="tip">Tipul:</label>
+    <select id="tip">
+      <option value="D">Bistabil D</option>
+      <option value="T">Bistabil T</option>
+      <option value="JK">Bistabil JK</option>
+      <option value="RS">Latch RS (NAND, activ pe 0)</option>
+      <option value="Dlatch">Latch D (transparent)</option>
+    </select>
+    <span class="muted" id="ecuatia">Q⁺ = D</span>
+  </div>
+  <h3>Intrări (atinge ca să comuți)</h3>
+  <div class="row" id="inBtns"></div>
+  <h3>Intrări asincrone (prioritare, fără ceas)</h3>
+  <div class="row">
+    <button id="btnCLR" type="button">CLR = 1 (inactiv)</button>
+    <button id="btnPR" type="button">PR = 1 (inactiv)</button>
+  </div>
+  <h3>Ceas</h3>
+  <div class="row">
+    <button id="btnClk" type="button" class="primary">Tact de ceas (front 0→1)</button>
+    <button id="btnAuto" type="button">Rulează automat (divizor cu 2)</button>
+  </div>
+  <div class="grid g2" style="margin-top:10px">
+    <div><div class="muted">Q (starea prezentă)</div><div class="qbox q0" id="qBox">0</div></div>
+    <div><div class="muted">Q̄ (complementul)</div><div class="qbox q1" id="qnBox">1</div></div>
+  </div>
+  <p id="stareInfo" class="muted"></p>
+</div>
+
+<div class="card">
+  <h2>Diagrama de timp</h2>
+  <p class="muted">Fiecare tact adaugă o coloană: ceasul, intrările și Q. Latch-ul D urmărește intrarea cât timp CK = 1; bistabilul se schimbă numai la front.</p>
+  <svg id="wave" class="wave" viewBox="0 0 600 120" preserveAspectRatio="none"></svg>
+  <div class="row"><button id="waveClear" type="button">Șterge diagrama</button></div>
+</div>
+
+<div class="card">
+  <h2>Divizor cu 2 al frecvenței</h2>
+  <p>Un bistabil T cu T = 1 (sau JK cu J = K = 1, sau D cu D = Q̄) basculează la fiecare tact → Q are jumătate din frecvența ceasului. Apasă „Rulează automat" de mai sus și urmărește Q în diagramă: un impuls complet de Q durează două tacte de ceas.</p>
+</div>
+
+<div class="card">
+  <h2>Convertor între tipuri de bistabili</h2>
+  <p class="muted">Conversia se face prin ecuația funcțională: alegi intrările bistabilului-țintă astfel încât starea viitoare să fie cea dorită.</p>
+  <div class="row">
+    <label for="din">Din:</label>
+    <select id="din"><option value="D">D</option><option value="T">T</option><option value="JK">JK</option></select>
+    <label for="in">În:</label>
+    <select id="in"><option value="T">T</option><option value="D">D</option><option value="JK">JK</option></select>
+    <button id="convBtn" type="button" class="primary">Arată conversia</button>
+  </div>
+  <div id="convOut"></div>
+</div>
+</main>
+<div id="footer"></div>
+<script src="../_lib/logic.js"></script>
+<script src="../../../../js/core/chrome.js"></script>
+<script src="../../../../js/core/progress.js"></script>
+<script>
+(function(){
+  var tip = 'D', Q = 0, CLR = 1, PR = 1, CK = 0;
+  var ins = { D: 0, T: 0, J: 0, K: 0, S: 1, R: 1 };
+  var hist = []; // {ck, in:{...}, q}
+  var autoTimer = null;
+  var ECU = {
+    D: 'Q⁺ = D — la front, Q copiază D.',
+    T: 'Q⁺ = T·Q̄ + T̄·Q — cu T = 1 basculează, cu T = 0 memorează.',
+    JK: 'Q⁺ = J·Q̄ + K̄·Q — J = K = 0 memorează, J = 1/K = 0 setează, J = 0/K = 1 resetează, J = K = 1 basculează.',
+    RS: 'Latch RS cu NAND (activ pe 0): S̄ = 0 setează, R̄ = 0 resetează, ambele 1 memorează, ambele 0 = stare interzisă.',
+    Dlatch: 'Latch D: cât timp CK = 1, Q = D (transparent); când CK = 0, Q memorează.'
+  };
+  var inBtns = document.getElementById('inBtns');
+  function inputNames(){
+    if (tip === 'D') return ['D'];
+    if (tip === 'T') return ['T'];
+    if (tip === 'JK') return ['J','K'];
+    if (tip === 'RS') return ['S','R'];
+    return ['D'];
+  }
+  function renderInputs(){
+    document.getElementById('ecuatia').textContent = ECU[tip];
+    inBtns.innerHTML = '';
+    inputNames().forEach(function(name){
+      var b = document.createElement('button');
+      b.type='button';
+      var v = ins[name];
+      b.textContent = (tip==='RS' ? name+'̄' : name) + ' = ' + v;
+      b.onclick = function(){
+        ins[name] = 1 - ins[name];
+        if (tip === 'RS') applyRS();
+        else if (tip === 'Dlatch') { if (CK === 1) { Q = ins.D; } }
+        renderAll();
+      };
+      inBtns.appendChild(b);
+    });
+    document.getElementById('btnCLR').textContent = 'CLR = ' + CLR + (CLR===0 ? ' (ștergere activă!)' : ' (inactiv)');
+    document.getElementById('btnPR').textContent = 'PR = ' + PR + (PR===0 ? ' (preset activ!)' : ' (inactiv)');
+  }
+  function applyAsync(){
+    if (CLR === 0 && PR === 0) { document.getElementById('stareInfo').textContent = 'CLR și PR active simultan — interzis (contradicție logică).'; return false; }
+    if (CLR === 0) { Q = 0; return true; }
+    if (PR === 0) { Q = 1; return true; }
+    return false;
+  }
+  function applyRS(){
+    // NAND RS latch, inputs active-low; S=ins.S, R=ins.R (1 = inactive)
+    if (ins.S === 0 && ins.R === 0) { Q = 1; document.getElementById('stareInfo').textContent = 'Stare interzisă: Q = Q̄ = 1. La ieșirea din ea, starea finală e neprecizabilă (hazard).'; return; }
+    if (ins.S === 0) Q = 1;
+    if (ins.R === 0) Q = 0;
+  }
+  function nextQ(){
+    if (tip === 'D') return ins.D;
+    if (tip === 'T') return ins.T ? 1 - Q : Q;
+    if (tip === 'JK') return (ins.J && !Q) || (!ins.K && Q) ? 1 : 0;
+    return Q;
+  }
+  function clock(){
+    CK = 1 - CK;
+    if (tip === 'RS') { renderAll(); return; }
+    if (tip === 'Dlatch') {
+      if (CK === 1) Q = ins.D;
+    } else if (CK === 1) { // rising edge only
+      if (!applyAsync()) Q = nextQ();
+    }
+    pushHist();
+    renderAll();
+  }
+  function pushHist(){
+    var snap = { ck: CK, q: Q };
+    inputNames().forEach(function(n){ snap[n] = ins[n]; });
+    hist.push(snap);
+    if (hist.length > 24) hist.shift();
+    drawWave();
+  }
+  function drawWave(){
+    var svg = document.getElementById('wave');
+    svg.innerHTML = '';
+    var NS = 'http://www.w3.org/2000/svg';
+    var rows = [['CK', function(h){ return h.ck; }], ['Q', function(h){ return h.q; }]];
+    inputNames().forEach(function(n){ rows.push([n, function(h){ return h[n]; }]); });
+    var W = 600, H = 120, top = 8, rh = (H - 16) / rows.length;
+    rows.forEach(function(row, ri){
+      var y0 = top + ri*rh, y1 = y0 + rh - 10;
+      var t = document.createElementNS(NS,'text');
+      t.setAttribute('x', 4); t.setAttribute('y', y0 + rh/2); t.setAttribute('font-size','11'); t.textContent = row[0];
+      svg.appendChild(t);
+      if (!hist.length) return;
+      var step = (W - 50) / 24;
+      var x = 50, prev = row[1](hist[0]);
+      var path = 'M ' + x + ' ' + (prev ? y0+2 : y1);
+      hist.forEach(function(h, i){
+        var v = row[1](h);
+        var nx = 50 + (i+1)*step;
+        if (v !== prev) { path += ' L ' + (50 + i*step) + ' ' + (prev ? y0+2 : y1) + ' L ' + (50 + i*step) + ' ' + (v ? y0+2 : y1); prev = v; }
+        path += ' L ' + nx + ' ' + (v ? y0+2 : y1);
+      });
+      var p = document.createElementNS(NS,'path');
+      p.setAttribute('d', path); p.setAttribute('stroke', ri===1 ? '#15803d' : '#2563eb');
+      p.setAttribute('stroke-width','2'); p.setAttribute('fill','none');
+      svg.appendChild(p);
+    });
+  }
+  function renderAll(){
+    renderInputs();
+    var qb = document.getElementById('qBox'), qnb = document.getElementById('qnBox');
+    qb.textContent = Q; qb.className = 'qbox ' + (Q ? 'q1' : 'q0');
+    qnb.textContent = 1 - Q; qnb.className = 'qbox ' + (Q ? 'q0' : 'q1');
+    if (tip !== 'RS' && !(CLR===0 && PR===0)) {
+      document.getElementById('stareInfo').textContent = 'Starea prezentă Q = ' + Q + '. ' +
+        (tip === 'Dlatch' ? 'Latch transparent: Q urmărește D cât timp CK = 1.' : 'La următorul front activ, Q⁺ = ' + nextQ() + ' cu intrările curente.');
+    }
+  }
+  document.getElementById('tip').onchange = function(){ tip = this.value; Q = 0; hist = []; drawWave(); renderAll(); };
+  document.getElementById('btnClk').onclick = clock;
+  document.getElementById('btnCLR').onclick = function(){ CLR = 1 - CLR; applyAsync(); pushHist(); renderAll(); };
+  document.getElementById('btnPR').onclick = function(){ PR = 1 - PR; applyAsync(); pushHist(); renderAll(); };
+  document.getElementById('btnAuto').onclick = function(){
+    var b = this;
+    if (autoTimer) { clearInterval(autoTimer); autoTimer = null; b.textContent = 'Rulează automat (divizor cu 2)'; return; }
+    if (tip !== 'T' && tip !== 'JK' && tip !== 'D') { document.getElementById('tip').value = 'T'; tip = 'T'; }
+    if (tip === 'T') ins.T = 1; if (tip === 'JK') { ins.J = 1; ins.K = 1; } if (tip === 'D') ins.D = 1 - Q;
+    b.textContent = 'Oprește rularea';
+    autoTimer = setInterval(function(){
+      if (tip === 'D') ins.D = 1 - Q;
+      clock(); clock(); // un tact complet (0→1→0), cu front activ la mijloc
+    }, 700);
+  };
+  document.getElementById('waveClear').onclick = function(){ hist = []; drawWave(); };
+
+  var CONV = {
+    'D>T': 'T = D ⊕ Q. Verificare: dacă Q = 0, T = D și Q⁺ = D; dacă Q = 1, T = D̄ și Q⁺ = D. Deci Q⁺ = D în ambele cazuri.',
+    'D>JK': 'J = D, K = D̄. Cu J = D și K = D̄, ecuația JK dă Q⁺ = D·Q̄ + D·Q = D.',
+    'T>D': 'D = T·Q̄ + T̄·Q (adică D = T ⊕ Q). Bistabilul D copiază această combinație la front.',
+    'T>JK': 'T = J·Q̄ + K̄·Q. Înlocuit în ecuația bistabilului T, după simplificări se obține exact Q⁺ = J·Q̄ + K̄·Q.',
+    'JK>D': 'D = J·Q̄ + K̄·Q. Bistabilul D copiază direct expresia funcției JK.',
+    'JK>T': 'T = J·Q̄ + K·Q. Cu J = K = 1, T = 1 (basculare); cu J = K = 0, T = 0 (memorare).'
+  };
+  document.getElementById('convBtn').onclick = function(){
+    var a = document.getElementById('din').value, b = document.getElementById('in').value;
+    var out = document.getElementById('convOut');
+    if (a === b) { out.innerHTML = '<p>Alege două tipuri diferite.</p>'; return; }
+    out.innerHTML = '<p><b>Ca să se comporte un bistabil ' + a + ' ca unul ' + b + ':</b> ' + (CONV[a+'>'+b] || 'conversia se face egalând ecuațiile funcționale.') + '</p>';
+    if (window.Progress && typeof Progress.setProgress === 'function') { try { Progress.setProgress('logica','lab:bistabili',1); } catch(e){} }
+  };
+  renderAll(); drawWave();
+})();
+</script>
+</body>
+</html>
