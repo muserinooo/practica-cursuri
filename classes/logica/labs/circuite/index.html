@@ -159,6 +159,7 @@
         var a = portPos(src, true, 0), b = portPos(c.id, false, i);
         if (!a || !b) return;
         var line = document.createElementNS('http://www.w3.org/2000/svg','line');
+        line.setAttribute('class','lab-wire');
         line.setAttribute('x1',a[0]); line.setAttribute('y1',a[1]);
         line.setAttribute('x2',b[0]); line.setAttribute('y2',b[1]);
         line.setAttribute('stroke','#2563eb'); line.setAttribute('stroke-width','2');
@@ -268,6 +269,25 @@
       + conv(NAND_COST, 'Varianta NAND-only') + conv(NOR_COST, 'Varianta NOR-only')
       + '<p class="muted">Regula: o poartă AND din 2 porți NAND (poarta + inversorul), OR din 3, XOR din 4 (schema ingenioasă refolosește poarta din mijloc). Negarea unei variabile se face legând intrările unei porți împreună.</p>';
   };
+  /* Animație semnal: la fiecare atingere pe planșă, un impuls parcurge
+     firele (clona .lab-impuls se șterge singură la finalul animației),
+     iar firele primesc fluxul .is-propagating. Ascunsă la reduced motion (CSS). */
+  stage.addEventListener('click', function(){
+    requestAnimationFrame(function(){
+      Array.prototype.forEach.call(wiresSvg.querySelectorAll('line'), function(wire){
+        var pulse = wire.cloneNode();
+        pulse.setAttribute('class', 'lab-impuls');
+        pulse.setAttribute('pathLength', '100');
+        pulse.addEventListener('animationend', function(){ pulse.remove(); });
+        wire.after(pulse);
+        wire.classList.add('is-propagating');
+        wire.addEventListener('animationend', function h(){
+          wire.classList.remove('is-propagating');
+          wire.removeEventListener('animationend', h);
+        });
+      });
+    });
+  }, true);
   buildPalette(); render(); simulate();
 })();
 </script>
