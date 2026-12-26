@@ -1,6 +1,8 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><title>Linear Algebra &amp; Geometry — practice</title>
 <meta name="claude:search" content="Practice worksheet site for a Romanian university course in linear algebra and analytic geometry, seminars 1 to 14. Randomized problems with the formal Romanian statement and a plain English translation, tips with video links, study notes, prerequisite math and a Romanian-English glossary. Looks like ink on paper.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
 <link rel="stylesheet" href="../../css/main.css">
 <link rel="stylesheet" href="../../css/chrome.css">
 <style>
@@ -53,7 +55,7 @@ table{border-collapse:collapse;width:100%;font-size:.95rem}td{border-bottom:1px 
 <p class="k">ALGA · seminars 1–14</p><h1>Linear Algebra &amp; Geometry — practice</h1>
 <p class="sub">Same problem types as your seminar PDF, new numbers every time. Formal Romanian statement on top, plain English under it.</p>
 <label class="sw"><input type="checkbox" id="en" checked> show plain English</label>
-<nav id="nav"></nav><div id="app"></div></main>
+<nav id="nav"></nav><div id="vid"></div><div id="app"></div></main>
 <script>
 const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),nz=(a,b)=>{let x;do x=R(a,b);while(!x);return x},
 f=x=>String(x).replace('-','−'),par=x=>x<0?'('+f(x)+')':f(x),V=v=>'('+v.map(f).join(', ')+')',gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a),
@@ -85,7 +87,7 @@ const g2=()=>{let T,B;do{T=[[R(-2,3),R(-2,3)],[R(-2,3),R(-2,3)]];B=[[R(-3,3),R(-
 const C=[0,1].map(i=>[0,1].map(j=>B[i][0]*T[0][j]+B[i][1]*T[1][j])),c=(M,j)=>[M[0][j],M[1][j]],dB=d2(B[0][0],B[0][1],B[1][0],B[1][1]);
 return{ro:`În R² se dau bazele B = {b₁ = ${V(c(B,0))}, b₂ = ${V(c(B,1))}} și B′ = {b′₁ = ${V(c(C,0))}, b′₂ = ${V(c(C,1))}}. Determinați matricea de trecere T de la baza B la baza B′.`,
 en:`Write each new vector as a mix of the old ones: b′₁ = t₁₁b₁ + t₂₁b₂ and b′₂ = t₁₂b₁ + t₂₂b₂. The coefficients of b′ⱼ make column j of T. Enter the four entries.`,
-F:['t₁₁','t₁₂','t₂₁','t₂₂'],A:[T[0][0],T[0][1],T[1][0],T[1][1]],
+F:['t₁₁ (exact fraction, e.g. 2/3)','t₁₂ (exact fraction, e.g. 2/3)','t₂₁ (exact fraction, e.g. 2/3)','t₂₂ (exact fraction, e.g. 2/3)'],A:[T[0][0],T[0][1],T[1][0],T[1][1]],
 sol:[`Coloanele lui T sunt coordonatele vectorilor b′₁, b′₂ în baza B: T = B⁻¹·C.`,`T = [${T[0].map(f).join(', ')} ; ${T[1].map(f).join(', ')}]`],
 how:[`Each column of T says how to build one new vector from the old ones: b′₁ = t₁₁b₁ + t₂₁b₂.`,`For b′₁ = ${V(c(C,0))} write it coordinate by coordinate: ${f(B[0][0])}t₁₁ + ${par(B[0][1])}t₂₁ = ${f(C[0][0])} and ${f(B[1][0])}t₁₁ + ${par(B[1][1])}t₂₁ = ${f(C[1][0])}.`,`Solve it with Cramer’s rule. det B = ${f(dB)}. t₁₁ = ${f(d2(C[0][0],B[0][1],C[1][0],B[1][1]))}/${f(dB)} = **${f(T[0][0])}** and t₂₁ = ${f(d2(B[0][0],C[0][0],B[1][0],C[1][0]))}/${f(dB)} = **${f(T[1][0])}**. That is column 1.`,`Same system with b′₂ = ${V(c(C,1))} on the right: t₁₂ = ${f(d2(C[0][1],B[0][1],C[1][1],B[1][1]))}/${f(dB)} = **${f(T[0][1])}** and t₂₂ = ${f(d2(B[0][0],C[0][1],B[1][0],C[1][1]))}/${f(dB)} = **${f(T[1][1])}**. That is column 2.`,`Put the columns together: **T = {${T[0].map(f).join(' ')}|${T[1].map(f).join(' ')}}**.`,`Check: B·T must give back {${C[0].map(f).join(' ')}|${C[1].map(f).join(' ')}}, the matrix whose columns are b′₁ and b′₂.`],tip:`Column j of T answers: “how much b₁ and how much b₂ do I need to build b′ⱼ?” That is a 2×2 system for each column. Shortcut: T = B⁻¹C, where B and C have the basis vectors as columns.`}};
 
@@ -109,7 +111,7 @@ how:[`Matrix of f: A = {${A[0].map(f).join(' ')}|${A[1].map(f).join(' ')}}`,`Cha
 const g5=()=>{let x,y,c;do{x=rv(3);y=cr(x,rv(3));const g=gcd(gcd(y[0],y[1]),y[2])||1;y=y.map(v=>v/g);c=cr(x,y)}while(!x[0]||z0(y)||!c[0]);
 return{ro:`În spațiul euclidian (R³, ⟨·,·⟩), cu produsul scalar uzual, se consideră vectorii x = ${V(x)} și y = ${V(y)}. Arătați că sunt ortogonali și determinați z = (1, z₂, z₃) astfel încât {x, y, z} să fie bază ortogonală.`,
 en:`Orthogonal just means perpendicular: ⟨x, y⟩ = 0. Find z (first coordinate 1) that is perpendicular to both x and y, i.e. ⟨x, z⟩ = 0 and ⟨y, z⟩ = 0.`,
-F:['z₂','z₃'],A:[c[1]/c[0],c[2]/c[0]],
+F:['z₂ (exact fraction, e.g. 2/3)','z₃ (exact fraction, e.g. 2/3)'],A:[c[1]/c[0],c[2]/c[0]],
 sol:[`⟨x, y⟩ = ${f(dot(x,y))} = 0 ⇒ x ⊥ y.`,`z ∥ x × y = ${V(c)} ⇒ z = (1, ${fr(c[1],c[0])}, ${fr(c[2],c[0])}).`],
 how:[`Orthogonality check: ⟨x, y⟩ = ${x.map((v,i)=>par(v)+'·'+par(y[i])).join(' + ')} = ${f(dot(x,y))}. Zero means perpendicular.`,`z must satisfy ⟨x, z⟩ = 0 and ⟨y, z⟩ = 0. With z = (1, z₂, z₃): ${f(x[0])} + ${par(x[1])}z₂ + ${par(x[2])}z₃ = 0 and ${f(y[0])} + ${par(y[1])}z₂ + ${par(y[2])}z₃ = 0.`,`Solve that 2×2 system for z₂ and z₃. (Shortcut: x × y = ${V(c)} is perpendicular to both; divide by its first coordinate.)`,`z = (1, ${fr(c[1],c[0])}, ${fr(c[2],c[0])}).`],tip:`Two equations: x₁ + x₂z₂ + x₃z₃ = 0 and the same with y (that is ⟨x,z⟩ = 0 and ⟨y,z⟩ = 0). Or take the cross product x × y, which is perpendicular to both, and divide so the first coordinate is 1.`}};
 
@@ -199,12 +201,12 @@ return mk2(`Verificați dacă S = {f | f(${a}) = ${cs}f(${b})} ⊂ V = {f | f : 
 const g2b=()=>{const{F,T,G}=FG(),fs=[0,1,2].map(j=>cv(F,j)),gs=[0,1,2].map(j=>cv(G,j));
 return mk2(`În spațiul vectorial R³ se consideră sistemele de vectori F = {${nm('f',fs)}} și G = {${nm('g',gs)}}. Arătați că F și G sunt baze și determinați matricea de trecere de la baza F la baza G.`,
 `A transition matrix T lists, column by column, how to build each new vector from the old basis: gⱼ = t₁ⱼf₁ + t₂ⱼf₂ + t₃ⱼf₃. First check both sets are bases (determinant ≠ 0), then find the nine entries.`,
-['det F','det G','t₁₁','t₁₂','t₁₃','t₂₁','t₂₂','t₂₃','t₃₁','t₃₂','t₃₃'],[d3(F),d3(G),...T.flat()],
+['det F','det G','t₁₁ (exact fraction, e.g. 2/3)','t₁₂ (exact fraction, e.g. 2/3)','t₁₃ (exact fraction, e.g. 2/3)','t₂₁ (exact fraction, e.g. 2/3)','t₂₂ (exact fraction, e.g. 2/3)','t₂₃ (exact fraction, e.g. 2/3)','t₃₁ (exact fraction, e.g. 2/3)','t₃₂ (exact fraction, e.g. 2/3)','t₃₃ (exact fraction, e.g. 2/3)'],[d3(F),d3(G),...T.flat()],
 [`Put the vectors in as **columns**: F = {${rows(F)}} and G = {${rows(G)}}.`,`**det F = ${f(d3(F))} ≠ 0** and **det G = ${f(d3(G))} ≠ 0**, so both are bases of ℝ³.`,`Column j of T solves F·t = gⱼ (3 equations, 3 unknowns: Cramer or row reduction). Column 1 = ${V(cv(T,0))}, column 2 = ${V(cv(T,1))}, column 3 = ${V(cv(T,2))}.`,`**T = {${rows(T)}}**`,`Check: F·T = {${rows(mul(F,T))}} must equal G.`],
 `Column j of T = coordinates of gⱼ in the basis F. Solve F·t = gⱼ three times, or compute T = F⁻¹G.`)};
 const g2c=()=>{const{F,T,G}=FG(),c=[nz(-4,5),R(-4,5),R(-4,5)],v=cv(mul(F,c.map(x=>[x])),0),k=cv(mul(inv3(T),c.map(x=>[x])),0),fs=[0,1,2].map(j=>cv(F,j)),gs=[0,1,2].map(j=>cv(G,j));
 return mk2(`În R³ se consideră bazele F = {${nm('f',fs)}} și G = {${nm('g',gs)}}. Determinați coordonatele vectorului v = ${L(c,['f₁','f₂','f₃'])} în baza G.`,
-`v is given by its coordinates in F. Find its coordinates in G: the numbers k₁, k₂, k₃ with v = k₁g₁ + k₂g₂ + k₃g₃.`,['k₁','k₂','k₃'],k,
+`v is given by its coordinates in F. Find its coordinates in G: the numbers k₁, k₂, k₃ with v = k₁g₁ + k₂g₂ + k₃g₃.`,['k₁ (exact fraction, e.g. 2/3)','k₂ (exact fraction, e.g. 2/3)','k₃ (exact fraction, e.g. 2/3)'],k,
 [`First write v in the standard basis: v = ${L(c,['f₁','f₂','f₃'])} = **${V(v)}**.`,`We need k with G·k = v, where G has g₁, g₂, g₃ as columns: G = {${rows(G)}}.`,`Solve the 3×3 system (Cramer or row reduction): **k = ${V(k)}**`,`Check: ${L(k,['g₁','g₂','g₃'])} should give back ${V(v)}.`],
 `Convert v to ordinary coordinates first (v = F·c), then solve G·k = v.`)};
 const g2d=()=>{let s,pr;const e=k=>[0,1,2,3].map(c=>c==k?1:0);do{s=[0,1].map(()=>[0,1,2,3].map(()=>R(-2,2)));pr=[];for(let i=0;i<4;i++)for(let j=i+1;j<4;j++)if(d4([s[0],s[1],e(i),e(j)]))pr.push([i,j])}while(!pr.length);
@@ -214,7 +216,7 @@ return mk2(`Fie mulțimea S = {s₁ = ${V(s[0])}, s₂ = ${V(s[1])}} liniar inde
 `Test pairs of standard vectors: a pair works if the 4×4 determinant with s₁ and s₂ is nonzero. One working pair is enough for the exam.`)};
 const g3b=()=>{const M=mul(uni(),uni()),dt=d3(M),I=inv3(M),X=['x₁','x₂','x₃'];
 return mk2(`Fie f : R³ → R³, f(x₁, x₂, x₃) = (${M.map(r=>L(r,X)).join(', ')}). Verificați dacă f este inversabilă și, în caz afirmativ, determinați f⁻¹.`,
-`f is invertible when its matrix A has det A ≠ 0. The inverse map f⁻¹ has matrix A⁻¹. Enter det A and the nine entries of A⁻¹ (row by row).`,['det A','a₁₁','a₁₂','a₁₃','a₂₁','a₂₂','a₂₃','a₃₁','a₃₂','a₃₃'],[dt,...I.flat()],
+`f is invertible when its matrix A has det A ≠ 0. The inverse map f⁻¹ has matrix A⁻¹. Enter det A and the nine entries of A⁻¹ (row by row).`,['det A','a₁₁ (exact fraction, e.g. 2/3)','a₁₂ (exact fraction, e.g. 2/3)','a₁₃ (exact fraction, e.g. 2/3)','a₂₁ (exact fraction, e.g. 2/3)','a₂₂ (exact fraction, e.g. 2/3)','a₂₃ (exact fraction, e.g. 2/3)','a₃₁ (exact fraction, e.g. 2/3)','a₃₂ (exact fraction, e.g. 2/3)','a₃₃ (exact fraction, e.g. 2/3)'],[dt,...I.flat()],
 [`The matrix of f has the coefficients as rows: A = {${rows(M)}}.`,`**det A = ${f(dt)} ≠ 0**, so f is invertible.`,`Inverse by cofactors: A⁻¹ = (1/det A)·adj(A). Each entry is a signed 2×2 determinant divided by det A.`,`**A⁻¹ = {${rows(I)}}**`,`So f⁻¹(y) = A⁻¹·y. Check: A·A⁻¹ = I.`],
 `det A ≠ 0 ⇒ invertible. Then A⁻¹ = adj(A)/det A, or row-reduce [A | I] to [I | A⁻¹].`)};
 const g4b=()=>{const t=R(0,2),l=R(-3,3);let m,z;do m=R(-3,3);while(m==l);do z=R(-3,3);while(z==l||z==m);
@@ -225,7 +227,7 @@ return mk2(`Studiați posibilitatea diagonalizării matricei A = (${A.map(r=>r.m
 `Triangular matrix: eigenvalues = diagonal. If an eigenvalue repeats, compare rank(A − λI) with what diagonalizability needs (dimension of eigenspace = multiplicity).`)};
 const g5b=()=>{let x,y;do{x=rv(3);y=rv(3)}while(z0(x)||z0(y));const dt=dot(x,y),nx=dot(x,x),ny=dot(y,y);
 return mk2(`Determinați unghiul θ dintre vectorii x = ${V(x)} și y = ${V(y)} din R³, cu produsul scalar uzual ⟨x, y⟩ = x₁y₁ + x₂y₂ + x₃y₃.`,
-`cos θ = ⟨x, y⟩ / (‖x‖·‖y‖). To keep whole numbers, enter ⟨x, y⟩, ‖x‖², ‖y‖² and cos²θ (a fraction).`,['⟨x, y⟩','‖x‖²','‖y‖²','cos²θ'],[dt,nx,ny,dt*dt/(nx*ny)],
+`cos θ = ⟨x, y⟩ / (‖x‖·‖y‖). To keep whole numbers, enter ⟨x, y⟩, ‖x‖², ‖y‖² and cos²θ (a fraction).`,['⟨x, y⟩','‖x‖²','‖y‖²','cos²θ (exact fraction, e.g. 2/3)'],[dt,nx,ny,dt*dt/(nx*ny)],
 [`⟨x, y⟩ = ${x.map((v,i)=>'('+f(v)+')('+f(y[i])+')').join(' + ')} = **${f(dt)}**.`,`‖x‖² = ${f(nx)} and ‖y‖² = ${f(ny)}.`,`cos θ = ${f(dt)} / √(${f(nx)}·${f(ny)}), so **cos²θ = ${fr(dt*dt,nx*ny)}**, and θ ≈ ${(Math.acos(dt/Math.sqrt(nx*ny))*180/Math.PI).toFixed(1)}°.`],
 `Dot product on top, product of lengths below. Squaring avoids the square roots.`)};
 const g5c=()=>{const a=R(2,4),b=R(0,1)?1:-1,c=R(2,4),u=rv(2);let v;do v=rv(2);while(z0(v));const G2=(p,q)=>a*p[0]*q[0]+b*(p[0]*q[1]+p[1]*q[0])+c*p[1]*q[1],sg=b<0?'−':'+';
@@ -241,13 +243,13 @@ return mk2(`Folosind procedeul Gram–Schmidt, ortogonalizați sistemul S = {x�
 `Same formula as two vectors, one extra subtraction: subtract the shadow on y₁ and the shadow on y₂ from x₃.`)};
 const g7b=()=>{let a,b;do{a=[R(-4,5),R(-4,5),R(-4,5)];b=[R(-4,5),R(-4,5),R(-4,5)]}while(z0(cr(a,b)));const dt=dot(a,b),na=dot(a,a),nb=dot(b,b),c=cr(a,b),pr=b.map(v=>v*dt/nb);
 return mk2(`Se consideră vectorii ā = ${L(a,IJK)} și b̄ = ${L(b,IJK)}. Să se determine: a) unghiul dintre cei doi vectori; b) proiecția vectorului ā pe direcția lui b̄; c) înălțimea paralelogramului construit pe ā și b̄, corespunzătoare bazei ā.`,
-`a) cos θ = ⟨ā,b̄⟩/(‖ā‖‖b̄‖); enter cos²θ. b) The projection of ā onto b̄ is the vector (⟨ā,b̄⟩/‖b̄‖²)·b̄; enter its i, j, k components. c) Height = parallelogram area ÷ base = ‖ā × b̄‖/‖ā‖; enter its square.`,['cos²θ','pr i','pr j','pr k','h²'],[dt*dt/(na*nb),...pr,dot(c,c)/na],
+`a) cos θ = ⟨ā,b̄⟩/(‖ā‖‖b̄‖); enter cos²θ. b) The projection of ā onto b̄ is the vector (⟨ā,b̄⟩/‖b̄‖²)·b̄; enter its i, j, k components. c) Height = parallelogram area ÷ base = ‖ā × b̄‖/‖ā‖; enter its square.`,['cos²θ (exact fraction, e.g. 2/3)','pr i (exact fraction, e.g. 2/3)','pr j (exact fraction, e.g. 2/3)','pr k (exact fraction, e.g. 2/3)','h² (exact fraction, e.g. 2/3)'],[dt*dt/(na*nb),...pr,dot(c,c)/na],
 [`a) ⟨ā,b̄⟩ = ${f(dt)}, ‖ā‖² = ${na}, ‖b̄‖² = ${nb}. **cos²θ = ${fr(dt*dt,na*nb)}**.`,`b) pr = (⟨ā,b̄⟩/‖b̄‖²)·b̄ = (${fr(dt,nb)})·${V(b)} = **${vq(pr)}**.`,`c) ā × b̄ = ${V(c)}, so ‖ā × b̄‖² = ${dot(c,c)}. **h² = ${fr(dot(c,c),na)}**.`],
 `Angle from dot product; projection = (dot / ‖b̄‖²)·b̄; height = area ÷ base, where area = ‖ā × b̄‖.`)};
 const g7c=()=>{let P;do P=[0,1,2,3].map(()=>rv(3));while(!d3([sub(P[1],P[0]),sub(P[2],P[0]),sub(P[3],P[0])]));
 const AB=sub(P[1],P[0]),AC=sub(P[2],P[0]),AD=sub(P[3],P[0]),D=d3([AB,AC,AD]),cc=cr(AB,AD);
 return mk2(`Se dau punctele A${V(P[0])}, B${V(P[1])}, C${V(P[2])}, D${V(P[3])}. a) Arătați că vectorii AB, AC și AD sunt necoplanari; b) calculați volumul tetraedrului ABCD; c) calculați aria triunghiului ABD.`,
-`a) Three vectors are non-coplanar when their mixed product (3×3 determinant) is not 0. b) Volume of the tetrahedron = |mixed product| / 6. c) Area of triangle ABD = ½‖AB × AD‖; enter the area squared.`,['det[AB, AC, AD]','volume','area² of ABD'],[D,Math.abs(D)/6,dot(cc,cc)/4],
+`a) Three vectors are non-coplanar when their mixed product (3×3 determinant) is not 0. b) Volume of the tetrahedron = |mixed product| / 6. c) Area of triangle ABD = ½‖AB × AD‖; enter the area squared.`,['det[AB, AC, AD]','volume (exact fraction, e.g. 2/3)','area² of ABD'],[D,Math.abs(D)/6,dot(cc,cc)/4],
 [`AB = ${V(AB)}, AC = ${V(AC)}, AD = ${V(AD)}.`,`Mixed product = det of these three rows = **${f(D)}** ≠ 0, so they are not coplanar.`,`Volume = |${f(D)}| / 6 = **${fr(Math.abs(D),6)}**.`,`AB × AD = ${V(cc)}, so area² = ${dot(cc,cc)}/4 = **${fr(dot(cc,cc),4)}**.`],
 `Mixed product = determinant of AB, AC, AD. Tetrahedron volume is a sixth of its absolute value. Triangle area is half the cross product’s length.`)};
 const g7d=()=>{let a1,b2,b3,c1,e2,g3,d1,f2,h3,k2,k0;do{a1=nz(-3,3);b2=nz(-3,3);b3=nz(-3,3);c1=nz(-3,3);e2=nz(-3,3);g3=nz(-3,3);d1=R(-3,3);f2=R(-3,3);h3=R(-3,3);k2=a1*c1+b2*e2+b3*g3;k0=a1*d1+b2*f2+b3*h3}while(!k2);
@@ -268,7 +270,7 @@ return mk2(`Să se determine ecuația dreptei determinată de punctele A${V(A)} 
 const g9b=()=>{let n1,n2,v,B,P0;const A=rv(3),D1=R(-5,5),D2=R(-5,5);do{n1=[nz(-3,3),R(-3,3),R(-3,3)];n2=rv(3);v=rv(3);B=rv(3);P0=rv(3)}while(z0(cr(n1,n2))||z0(v)||z0(cr(sub(B,P0),v)));
 const w=sub(B,P0),cw=cr(w,v),s1=dot(n1,A)+D1;
 return mk2(`Se dau planele p₁ : ${L(n1,XYZ,D1)} = 0 și p₂ : ${L(n2,XYZ,D2)} = 0, punctul A${V(A)}, dreapta d care trece prin P₀${V(P0)} și are direcția v̄ = ${V(v)}, și punctul B${V(B)}. Determinați unghiul dintre p₁ și p₂, distanța de la A la p₁ și distanța de la B la d.`,
-`Angle between planes = angle between their normals (use the absolute value). Distance from a point to a plane: |n·A + D|/‖n‖. Distance from a point to a line: ‖(vector from P₀ to B) × v̄‖/‖v̄‖. To avoid square roots, enter cos²φ and the two distances squared.`,['cos²φ','d(A, p₁)²','d(B, d)²'],[dot(n1,n2)**2/(dot(n1,n1)*dot(n2,n2)),s1*s1/dot(n1,n1),dot(cw,cw)/dot(v,v)],
+`Angle between planes = angle between their normals (use the absolute value). Distance from a point to a plane: |n·A + D|/‖n‖. Distance from a point to a line: ‖(vector from P₀ to B) × v̄‖/‖v̄‖. To avoid square roots, enter cos²φ and the two distances squared.`,['cos²φ (exact fraction, e.g. 2/3)','d(A, p₁)² (exact fraction, e.g. 2/3)','d(B, d)² (exact fraction, e.g. 2/3)'],[dot(n1,n2)**2/(dot(n1,n1)*dot(n2,n2)),s1*s1/dot(n1,n1),dot(cw,cw)/dot(v,v)],
 [`Normals: n₁ = ${V(n1)}, n₂ = ${V(n2)}. ⟨n₁,n₂⟩ = ${f(dot(n1,n2))}, ‖n₁‖² = ${dot(n1,n1)}, ‖n₂‖² = ${dot(n2,n2)}: **cos²φ = ${fr(dot(n1,n2)**2,dot(n1,n1)*dot(n2,n2))}**.`,`Point–plane: n₁·A + D₁ = ${f(s1)}, so **d² = ${par(s1)}²/${dot(n1,n1)} = ${fr(s1*s1,dot(n1,n1))}**.`,`Point–line: P₀B = ${V(w)}, P₀B × v̄ = ${V(cw)}, so **d² = ${dot(cw,cw)}/${dot(v,v)} = ${fr(dot(cw,cw),dot(v,v))}**.`],
 `Plane angle: normals. Point–plane: |n·A + D| ÷ ‖n‖. Point–line: ‖P₀B × v̄‖ ÷ ‖v̄‖.`)};
 const g10b=()=>{const p=R(-3,3),q=R(-3,3),t=R(0,2),tr=`obținut prin translația reperului cu vectorul v̄ = ${L([p,q],[IJK[0],IJK[1]])}`,sx=L([1],['x′'],p),sy=L([1],['y′'],q);
@@ -362,21 +364,22 @@ const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'
 const vidHtml=v=>'<figure class="vid"><div class="vid-frame"><iframe src="https://www.youtube-nocookie.com/embed/'+v[0]+'" title="'+esc(v[1])+'" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><figcaption><b>'+esc(v[1])+'</b>'+(v[2]?' — '+esc(v[2]):'')+'</figcaption></figure>';
 function nav(){$('#nav').innerHTML=[...W.map((w,i)=>i+1),'Mix','A–Z'].map((l,i)=>`<button data-w="${i}" class="${i==wi?'on':''}">${l}</button>`).join('')}
 function np(){const w=wi==14?R(0,11):wi,gs=W[w].g;cur={...gs[R(0,gs.length-1)](),w};tried=0;draw()}
+let vidShown=null;
+function videos(i){if(i===vidShown)return;vidShown=i;const w=i==null?null:W[i];$('#vid').innerHTML=w&&w.vid?'<details class="vids"><summary>Video ('+w.vid.length+') · Watch before the problems</summary>'+w.vid.map(vidHtml).join('')+'</details>':''}
 function draw(){const w=W[cur.w],s=sc[wi]||[0,0];
 $('#app').innerHTML=`<p class="k">${wi==14?'Mixed practice · from seminar '+(cur.w+1):'Seminar '+(wi+1)}</p><h2>${w.ro}</h2><p class="en2">${w.en}</p>
 <details><summary>Study notes · ${w.t}</summary><p>${w.what}</p><p class="k">Topic</p><p>${w.t}</p><p>${lnk(w)}</p><p class="k">Prerequisite math</p><p>${w.pre}</p></details>
-${w.vid?'<section class="card" aria-labelledby="h-video"><h2 id="h-video">Video</h2><p class="sub">Urmărește înainte de probleme · Watch before the problems.</p>'+w.vid.map(vidHtml).join('')+'</section>':''}
 <section class="card"><p class="ro">${cur.ro}</p><p class="en">${cur.en}</p>
 <div class="f">${cur.F.map((l,i)=>`<label>${l}<input type="text" autocomplete="off" autocapitalize="off" data-i="${i}"></label>`).join('')}</div>
 <div class="bt"><button class="b" id="ck">Check</button><button class="b o" id="tp">Tip</button><button class="b o" id="wk">Walkthrough</button><button class="b o" id="so">Solution</button><button class="b o" id="nx">New numbers</button></div><div id="out"></div></section>
-<p class="sc">${wi==14?'Mix':'Seminar '+(wi+1)} score: ${s[0]} / ${s[1]} first tries</p>`}
+<p class="sc">${wi==14?'Mix':'Seminar '+(wi+1)} score: ${s[0]} / ${s[1]} first tries</p>`;videos(wi==14?null:wi)}
 function tip(){$('#out').innerHTML=`<div class="tp"><b>Tip.</b> ${cur.tip}<br><br>${lnk(W[cur.w])}</div>`}
 const md=s=>s.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`(.+?)`/g,'<code>$1</code>').replace(/\{(.+?)\}/g,(m,t)=>'<span class="mx">'+t.split('|').map(r=>'<i>'+r.trim().split(/\s+/).map(c=>'<u>'+c+'</u>').join('')+'</i>').join('')+'</span>');
 function wk(){const n=cur.how.length;$('#out').innerHTML='<div class="wk"><p class="k">Walkthrough</p>'+cur.how.map((s,i)=>'<div class="st'+(i==n-1?' fin':'')+'"><span class="n">'+(i+1)+'</span><div>'+md(s)+'</div></div>').join('')+'<div class="ans">'+cur.F.map((l,i)=>'<span>'+l+' = <b>'+dv(cur.A[i])+'</b></span>').join('')+'</div><p>'+lnk(W[cur.w])+'</p></div>'}
-function gl(){$('#app').innerHTML=`<p class="k">Glossary</p><h2>Romanian → English</h2><table>${G.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table>`}
+function gl(){videos(null);$('#app').innerHTML=`<p class="k">Glossary</p><h2>Romanian → English</h2><table>${G.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table>`}
 function go(i){wi=i;nav();i==15?gl():np()}
 function check(){const ins=[...document.querySelectorAll('.f input')];let all=1;
-ins.forEach((el,i)=>{const tol=/2 dec/.test(cur.F[i])?0.011:1e-9;const ok=Math.abs(num(el.value)-cur.A[i])<tol;el.className=ok?'ok':'bad';if(!ok)all=0});
+ins.forEach((el,i)=>{const tol=/2 dec/.test(cur.F[i])?0.011:1e-9;const ok=el.value.trim()!==''&&Math.abs(num(el.value)-cur.A[i])<tol;el.className=ok?'ok':'bad';if(!ok)all=0});
 if(!tried){tried=1;const s=sc[wi]=sc[wi]||[0,0];s[1]++;if(all){s[0]++;if(window.Progress)Progress.setProgress('algebra','lab:sem'+((wi==14?cur.w:wi)+1),1)}save();$('.sc').textContent=`${wi==14?'Mix':'Seminar '+(wi+1)} score: ${s[0]} / ${s[1]} first tries`}
 if(all)$('#out').innerHTML='<p class="good"><b>Corect.</b> Hit “New numbers” for another one.</p>';
 else{tip();$('#out').insertAdjacentHTML('afterbegin','<p class="bd">Not quite. Red boxes are off. Stuck? Hit Walkthrough.</p>')}}
