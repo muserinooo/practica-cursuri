@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Number Converter — Logic Design</title>
+<link rel="stylesheet" href="../../../../css/main.css">
+<link rel="stylesheet" href="../../../../css/chrome.css">
+<link rel="stylesheet" href="../_lib/lab.css">
+</head>
+<body data-clasa="logica">
+<div id="header"></div>
+<main>
+<h1>Number Converter</h1>
+<p class="muted">S0 — Number systems. Type in one field and the other three update automatically. It also works with a fractional part (after the point).</p>
+
+<div class="card">
+  <div class="grid g2">
+    <div><label for="bin">Binary (base 2)</label><input id="bin" class="mono" inputmode="text" placeholder="1011.01" autocomplete="off"></div>
+    <div><label for="oct">Octal (base 8)</label><input id="oct" class="mono" inputmode="text" placeholder="13.2" autocomplete="off"></div>
+    <div><label for="dec">Decimal (base 10)</label><input id="dec" class="mono" inputmode="text" placeholder="11.25" autocomplete="off"></div>
+    <div><label for="hex">Hexadecimal (base 16)</label><input id="hex" class="mono" inputmode="text" placeholder="B.4" autocomplete="off"></div>
+  </div>
+  <p id="err" class="bad"></p>
+  <p id="explic" class="muted"></p>
+  <div class="row">
+    <button id="ex1" type="button">Example: 193</button>
+    <button id="ex2" type="button">Example: 0.6875</button>
+    <button id="ex3" type="button">Example: 5F2A</button>
+    <button id="gol" type="button">Clear</button>
+  </div>
+</div>
+
+<div class="card">
+  <h2>16-bit display</h2>
+  <p>The integer part, grouped in 4 bits (nibble):</p>
+  <p class="bits big" id="bits16">0000 0000 0000 0000</p>
+  <p id="bitsInfo" class="muted">Value: 0 · the most significant bit is on the left.</p>
+  <div id="weights"></div>
+</div>
+
+<div class="card">
+  <h2>How to convert?</h2>
+  <p><b>Integers, decimal → binary:</b> successive divisions by 2; the remainders, read backwards, give the bits. <b>Binary → decimal:</b> add the weights of the 1 bits (…, 8, 4, 2, 1).</p>
+  <p><b>Hexadecimal ↔ binary:</b> each hexadecimal digit means exactly 4 bits (hence the nibble grouping above).</p>
+  <p><b>The fractional part:</b> decimal → binary by successive multiplications by 2 (the integer parts, in order); binary → decimal by negative weights (½, ¼, ⅛, …). Fractional conversion can give an infinite string — here it is cut off at 10 digits.</p>
+</div>
+</main>
+<div id="footer"></div>
+<script src="../_lib/logic.js"></script>
+<script src="../../../../js/core/chrome.js"></script>
+<script src="../../../../js/core/progress.js"></script>
+<script>
+(function(){
+  var L = window.LabLogic;
+  var fields = {2: document.getElementById('bin'), 8: document.getElementById('oct'), 10: document.getElementById('dec'), 16: document.getElementById('hex')};
+  var err = document.getElementById('err'), explic = document.getElementById('explic');
+  var bits16 = document.getElementById('bits16'), bitsInfo = document.getElementById('bitsInfo'), weights = document.getElementById('weights');
+  var lastGood = 0, touched = false;
+
+  function setAll(v, exceptBase){
+    [2,8,10,16].forEach(function(b){
+      if (b === exceptBase) return;
+      fields[b].value = L.toBase(v, b, 10);
+      fields[b].classList.remove('err');
+    });
+  }
+  function showBits(v){
+    var ip = Math.floor(Math.abs(v));
+    var s = ip.toString(2).padStart(16, '0');
+    if (s.length > 16) s = s.slice(-16);
+    bits16.textContent = s.replace(/(.{4})/g, '$1 ').trim();
+    bitsInfo.textContent = 'Integer value: ' + ip + (v < 0 ? ' (negative — the display shows the magnitude)' : '') + (ip > 65535 ? ' — exceeds 16 bits, the last 16 are shown.' : '');
+    var w = [];
+    for (var i = 0; i < 16; i++) if (s[i] === '1') w.push('2^' + (15 - i));
+    weights.innerHTML = w.length ? '<p class="muted">1 bits at weights: ' + w.join(', ') + '</p>' : '<p class="muted">No 1 bits.</p>';
+  }
+  function onInput(base){
+    return function(){
+      var raw = fields[base].value;
+      if (!raw.trim()) { err.textContent = ''; explic.textContent = ''; fields[base].classList.remove('err'); showBits(0); return; }
+      var r = L.parseNum(raw, base);
+      if (!r.ok) {
+        fields[base].classList.add('err');
+        err.textContent = 'Not valid in base ' + base + ': ' + r.err + '.';
+        explic.textContent = 'Allowed digits in base ' + base + ': ' + L.validDigits(base) + '.';
+        return;
+      }
+      fields[base].classList.remove('err');
+      err.textContent = '';
+      lastGood = r.value; touched = true;
+      setAll(r.value, base);
+      showBits(r.value);
+      explic.textContent = 'The integer part ' + Math.floor(Math.abs(r.value)) + ' in base ' + base + ' was converted to the other bases by weights.';
+      if (window.Progress && typeof Progress.setProgress === 'function') { try { Progress.setProgress('logica', 'lab:numere', 1); } catch(e){} }
+    };
+  }
+  [2,8,10,16].forEach(function(b){ fields[b].addEventListener('input', onInput(b)); });
+  function setVal(v, base){
+    fields[base].value = L.toBase(v, base, 10);
+    onInput(base)();
+  }
+  document.getElementById('ex1').onclick = function(){ setVal(193, 10); };
+  document.getElementById('ex2').onclick = function(){ setVal(0.6875, 10); };
+  document.getElementById('ex3').onclick = function(){ setVal(24362, 10); };
+  document.getElementById('gol').onclick = function(){ [2,8,10,16].forEach(function(b){ fields[b].value=''; }); err.textContent=''; explic.textContent=''; showBits(0); };
+  showBits(0);
+})();
+</script>
+</body>
+</html>
