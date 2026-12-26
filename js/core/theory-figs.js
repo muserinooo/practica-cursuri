@@ -58,7 +58,7 @@
       var rows=pasi.map(function(p,i){
         var y=18+i*20;
         return '<g class="fig-step" data-i="'+i+'"><text x="10" y="'+(y+5)+'" class="fig-txt">'+p[0]+' ÷ 2 = '+p[1]+'</text>'
-          +'<rect x="160" y="'+(y-11)+'" width="86" height="18" rx="2" class="fig-chip"/><text x="203" y="'+(y+5)+'" class="fig-txt fig-chip-t">rest '+p[2]+'</text></g>';
+          +'<rect x="160" y="'+(y-11)+'" width="86" height="18" rx="2" class="fig-chip"/><text x="203" y="'+(y+5)+'" class="fig-txt fig-chip-t">'+T("f.rest","rest")+' '+p[2]+'</text></g>';
       }).join("");
       var bits=pasi.map(function(p,i){
         var x=470-i*26;
@@ -67,7 +67,7 @@
       }).join("");
       fig.insertAdjacentHTML("afterbegin", svg(
         '<text x="10" y="10" class="fig-h">193 ÷ 2</text>'+rows
-        +'<text x="300" y="10" class="fig-h">resturile, citite de jos în sus →</text>'
+        +'<text x="300" y="10" class="fig-h">'+T("f.resturi","resturile, citite de jos în sus →")+'</text>'
         +'<text x="300" y="178" class="fig-h">11000001₂</text>'+bits, "0 0 560 228"));
       stepper(fig, 8, function(i){
         fig.querySelectorAll(".fig-step").forEach(function(g){
@@ -374,7 +374,7 @@
         fig.querySelectorAll(".fig-pipe").forEach(function(r){
           r.classList.toggle("on", +r.getAttribute("data-p") < i);
         });
-        fig.querySelector(".fig-pipe-t").textContent = i===0 ? "" : ("Pasul "+i+" / 6 — "+pasi[L][i-1]);
+        fig.querySelector(".fig-pipe-t").textContent = i===0 ? "" : (T("f.step","Pas")+" "+i+" / 6 — "+pasi[L][i-1]);
       });
     }
   };

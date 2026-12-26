@@ -3,8 +3,10 @@
    cele 12 săptămâni, glosar, resurse, progres, cele 11 laboratoare.
    Comutatorul din antet navighează între gemeni; pe paginile fără geamăn
    (Algebră, Analiză) comută doar textele din antet/subsol, pe loc.
-   Alegerea se păstrează în localStorage ("st:lang"); la încărcare, dacă limba
-   efectivă diferă de limba paginii și pagina are geamăn, se redirecționează.
+   Alegerea se păstrează în localStorage ("st:lang"). La încărcare NU se
+   redirecționează: URL-ul e sursa adevărului, iar preferința salvată se
+   aliniază la limba paginii (doar pe paginile cu geamăn) — altfel un link
+   direct către geamănul EN ar fi trimis înapoi la pagina RO.
    Textele dinamice din quiz/widgets/hub/glosar se iau din dicționarul de mai jos. */
 (function(){
   "use strict";
@@ -29,6 +31,7 @@
       "chrome.progres":"Progres","chrome.clasa":"Clasa: {x}",
       "chrome.clasa.logica":"logica","chrome.clasa.algebra":"algebră","chrome.clasa.analiza":"analiză",
       "chrome.limba":"Limbă / Language",
+      "chrome.nav":"Navigație principală",
       "chrome.footer1":"Site de practică — exerciții, quizuri și laboratoare. Conținut original de exercițiu; materialele de curs rămân în arhiva cursului, nu pe site.",
       "q.tip.mcq":"grilă","q.tip.multi":"grilă multiplă","q.tip.truefalse":"adevărat / fals",
       "q.tip.numeric":"numeric","q.tip.text":"răspuns deschis","q.tip.short":"răspuns scurt",
@@ -76,6 +79,7 @@
       "h.continuaBtn":"Continuă →",
       "f.play":"Redă","f.pause":"Pauză","f.step":"Pas","f.reset":"De la capăt",
       "f.fwd":"înainte","f.bwd":"înapoi","f.state":"starea {s}","f.shiftOut":"a ieșit {v}",
+      "f.resturi":"resturile, citite de jos în sus →","f.rest":"rest",
       "g.inchide":"Închide definiția"
     },
     en: {
@@ -84,6 +88,7 @@
       "chrome.progres":"Progress","chrome.clasa":"Class: {x}",
       "chrome.clasa.logica":"Digital Logic","chrome.clasa.algebra":"Linear Algebra","chrome.clasa.analiza":"Mathematical Analysis",
       "chrome.limba":"Language",
+      "chrome.nav":"Main navigation",
       "chrome.footer1":"Practice site — exercises, quizzes and labs. Original practice content; course materials stay in the course archive, not on this site.",
       "q.tip.mcq":"multiple choice","q.tip.multi":"multiple answer","q.tip.truefalse":"true / false",
       "q.tip.numeric":"numeric","q.tip.text":"open answer","q.tip.short":"short answer",
@@ -131,6 +136,7 @@
       "h.continuaBtn":"Continue →",
       "f.play":"Play","f.pause":"Pause","f.step":"Step","f.reset":"Restart",
       "f.fwd":"forward","f.bwd":"backward","f.state":"state {s}","f.shiftOut":"out: {v}",
+      "f.resturi":"remainders, read bottom to top →","f.rest":"remainder",
       "g.inchide":"Close definition"
     }
   };
@@ -216,12 +222,14 @@
   }
   window.I18N={lang:lang,t:t,setLang:setLang,applyChrome:applyChrome,
     twinUrl:twinUrl,actTitle:actTitle,pageLang:pageLang};
-  /* Redirecționare automată la încărcare, dacă limba efectivă diferă de cea a paginii. */
+  /* Fără redirecționare la încărcare: URL-ul e sursa adevărului. Pe paginile
+     cu geamăn, preferința salvată se aliniază la limba paginii, ca un link
+     direct către geamănul EN să nu mai fie trimis înapoi la pagina RO.
+     Pe paginile fără geamăn (Algebră, Analiză) preferința nu se atinge,
+     pentru că acolo comutarea e doar pe loc, în antet/subsol. */
   (function(){
-    var cur=lang(), pg=pageLang();
-    if(cur!==pg){
-      var u=twinUrl(cur);
-      if(u) location.replace(u);
+    if (twinUrl("en") || twinUrl("ro")){
+      try{ localStorage.setItem(CHEIE, pageLang()); }catch(e){}
     }
   })();
 })();

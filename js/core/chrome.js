@@ -27,10 +27,11 @@
         glosar=T("chrome.glosar")||"Glosar",
         progres=T("chrome.progres")||"Progres",
         limba=T("chrome.limba")||"Limbă / Language",
+        nav=T("chrome.nav")||"Navigație principală",
         lang=(window.I18N?I18N.lang():"ro");
     return '<header class="chrome-header"><div class="chrome-container">'
       +'<a class="chrome-sigla" href="'+r+'index.html">'+brand+'</a>'
-      +'<nav class="chrome-nav" aria-label="Navigație principală">'
+      +'<nav class="chrome-nav" aria-label="'+nav+'">'
       +'<a href="'+r+'index.html">'+toate+'</a>'
       +'<a href="'+r+'classes/logica/" data-clasa="logica">'+logica+'</a>'
       +'<a href="'+r+'classes/logica/resurse/" data-clasa="logica">'+resurse+'</a>'
