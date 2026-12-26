@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Interactive practice — exercises, quizzes and labs</title>
+<meta name="description" content="Interactive exercises, quizzes and labs for three courses: Logic Design, Linear Algebra and Mathematical Analysis.">
+<link rel="stylesheet" href="css/main.css">
+<link rel="stylesheet" href="css/chrome.css">
+</head>
+<body>
+<div id="header"></div>
+
+<main class="hub-container">
+  <section class="hub-hero">
+    <h1>Interactive practice</h1>
+    <p class="hub-hero-descriere">Interactive exercises, quizzes and labs for three courses — logic, algebra and analysis.</p>
+    <p class="hub-hero-progres" id="progres-total">Total progress: 0%</p>
+    <div class="hub-bara-progres" role="progressbar" aria-label="Total progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="bara-progres-total">
+      <span class="hub-bara-progres-umplere" style="width: 0%"></span>
+    </div>
+  </section>
+
+  <section aria-labelledby="titlu-clase">
+    <h2 id="titlu-clase">Choose a class</h2>
+    <div class="hub-grid-clase" id="clase">
+      <p class="hub-incarcare">Loading classes…</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="titlu-continua" id="sectiune-continua">
+    <h2 id="titlu-continua">Continue where you left off</h2>
+    <div id="ultima-activitate">
+      <p class="hub-muted">No activity recorded yet. Choose a class above to start.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="titlu-widget" class="hub-widget-progres" id="widget-progres">
+    <h2 id="titlu-widget">Your progress</h2>
+    <dl class="hub-widget-lista">
+      <div><dt>Quizzes completed</dt><dd id="widget-quizuri">0</dd></div>
+      <div><dt>Labs completed</dt><dd id="widget-laburi">0</dd></div>
+      <div><dt>Streak (consecutive days)</dt><dd id="widget-streak">0</dd></div>
+    </dl>
+    <p><a class="hub-buton" href="pages/progres/index-en.html">See the progress page</a></p>
+  </section>
+</main>
+
+<div id="footer"></div>
+
+<script src="js/core/progress.js" defer></script>
+<script src="js/core/migrations.js" defer></script>
+<script src="js/core/prefs.js" defer></script>
+<script src="js/core/i18n.js" defer></script>
+<script src="js/core/chrome.js" defer></script>
+<script src="js/core/hub.js" defer></script>
+</body>
+</html>
