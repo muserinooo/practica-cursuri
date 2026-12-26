@@ -189,7 +189,7 @@
   /* Porturi în coordonate locale (originea = colțul stânga-sus al componentei). */
   function geom(c){
     switch (c.type){
-      case 'IN': return {w:28, h:56, ins:[], out:[28,28]};
+      case 'IN': return {w:28, h:56, ins:[], out:[34,28]};
       case 'OUT': return {w:40, h:56, ins:[[0,28]], out:null};
       case 'CLK': return {w:40, h:56, ins:[], out:[40,28]};
       case 'DFF': return {w:64, h:56, ins:[[0,14],[0,42]], out:[64,28]};
@@ -198,6 +198,26 @@
       case 'NOT': return {w:48, h:56, ins:[[0,28]], out:[48,28]};
       default: return {w:64, h:56, ins:[[0,14],[0,42]], out:[Schematics.bodyWidth(c.type),28]};
     }
+  }
+  /* Loc liber pentru o componentă nouă: dacă punctul de așezare se suprapune
+     cu o componentă existentă, decalăm spre dreapta (câte 80 px) și, după
+     5 încercări, în jos — ca o componentă așezată prin atingere sau trasă
+     din paletă să nu mai cadă exact peste alta. */
+  function seSuprapune(x, y, w, h){
+    return state.comps.some(function(c){
+      var g = geom(c);
+      return x < c.x+g.w+8 && x+w+8 > c.x && y < c.y+g.h+8 && y+h+8 > c.y;
+    });
+  }
+  function freeSpot(x, y, type){
+    var g = geom({type: type});
+    var fx = snap(x), fy = snap(y), inc = 0;
+    while (seSuprapune(fx, fy, g.w, g.h) && inc < 40){
+      inc++;
+      fx += 80;
+      if (inc % 5 === 0){ fx = snap(x); fy += 80; }
+    }
+    return {x: fx, y: fy};
   }
   function portLabel(c, i){
     if (c.type==='DFF') return i===0 ? 'D' : 'CLK';
@@ -252,7 +272,7 @@
     var label = kind==='out' ? 'Y' : portLabel(c, idx);
     var lx = kind==='out' ? p[0]+12 : p[0]-12;
     var cls = kind==='out' ? '' : ' l';
-    return '<circle class="port-hit" data-port="'+kind+':'+idx+'" data-cid="'+c.id+'" cx="'+p[0]+'" cy="'+p[1]+'" r="14"/>'
+    return '<circle class="port-hit" data-port="'+kind+':'+idx+'" data-cid="'+c.id+'" cx="'+p[0]+'" cy="'+p[1]+'" r="10"/>'
       + '<circle class="port '+(kind==='out'?'out':'in')+(filled?' filled':'')+(state.pendingSrc && state.pendingSrc.comp===c.id && kind==='out'?' src':'')+'" data-port="'+kind+':'+idx+'" data-cid="'+c.id+'" cx="'+p[0]+'" cy="'+p[1]+'" r="6"/>'
       + '<text class="sch-port-t'+cls+'" x="'+lx+'" y="'+(p[1]+4)+'">'+label+'</text>';
   }
@@ -265,7 +285,8 @@
     if (c.type==='IN'){
       inner += '<text class="sch-pin-label" x="14" y="10">IN'+c.id+'</text>'
         + '<rect class="sch-pin" x="0" y="14" width="28" height="28"/>'
-        + '<text class="sch-pin-val" x="14" y="33">'+c.value+'</text>';
+        + '<text class="sch-pin-val" x="14" y="33">'+c.value+'</text>'
+        + '<line x1="28" y1="28" x2="34" y2="28" class="lab-wire '+wireClass(c.value)+'"/>';
     } else if (c.type==='OUT'){
       inner += '<text class="sch-pin-label" x="20" y="10">OUT'+c.id+'</text>'
         + '<circle class="led led'+valClass(c.value)+'" cx="20" cy="28" r="13"/>'
@@ -711,7 +732,8 @@
     if (g.kind==='place'){
       if (!g.moved){
         pushUndo();
-        addComp(state.selectedType, g.pt.x-32, g.pt.y-28);
+        var sp = freeSpot(g.pt.x-32, g.pt.y-28, state.selectedType);
+        addComp(state.selectedType, sp.x, sp.y);
         simulate(); render(); saveSoon();
         hintEl.textContent = typeLabel(state.selectedType) + tr(' așezat. Atinge din nou planșa pentru încă unul, sau alege altceva din paletă.',' placed. Tap the board again for another one, or pick something else from the palette.');
       }
@@ -813,7 +835,8 @@
       if (d.ghost && ev.clientX>=r.left && ev.clientX<=r.right && ev.clientY>=r.top && ev.clientY<=r.bottom){
         var pt = toWorld(ev.clientX, ev.clientY);
         pushUndo();
-        addComp(d.type, pt.x-32, pt.y-28);
+        var sp2 = freeSpot(pt.x-32, pt.y-28, d.type);
+        addComp(d.type, sp2.x, sp2.y);
         simulate(); render(); saveSoon();
       }
       suppressPalClick = true; // clickul care urmează după drag se ignoră
@@ -894,7 +917,7 @@
     loadPreset: loadPreset, clockTick: clockTick, clockStep: clockStep,
     segDigit: segDigit, restore: restore, snapshot: snapshot,
     undo: undo, loadSaved: loadSaved, saveSoon: saveSoon,
-    render: render, truthTable: truthTable,
+    render: render, truthTable: truthTable, freeSpot: freeSpot, geom: geom,
     reset: function(){ state.comps=[]; state.nextId=1; state.undoStack=[]; state.selectedComp=null; state.selectedWire=null; }
   };
 })();
