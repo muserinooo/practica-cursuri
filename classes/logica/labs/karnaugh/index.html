@@ -10,7 +10,8 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
 <style>
-.kmap td{width:64px;height:56px;font-size:1.2rem}
+.kmap td{width:64px;height:56px;font-size:1.2rem;padding:0}
+.kmap td button{display:block;width:100%;height:56px;background:transparent;border:0;font:inherit;cursor:pointer;padding:2px 0}
 .kmap td.sel{outline:3px solid var(--accent)}
 .kmap td.grp{background:#bfdbfe}
 </style>
@@ -30,20 +31,22 @@
     <button id="preset3" type="button">Exemplu: divizibil cu 3</button>
     <button id="goleste" type="button">Golește</button>
   </div>
-  <div id="harta"></div>
+  <div id="harta" style="overflow-x:auto"></div>
   <p class="muted">Celule de 1: <span id="nr1">0</span> · don't care: <span id="nrdc">0</span></p>
 </div>
 
 <div class="card">
   <h2>Gruparea mea</h2>
-  <p class="muted">Activează „Selectez grup", apoi atinge celulele grupului. Un grup valid e un dreptunghi de 1, 2, 4 sau 8 celule (cu wraparound pe margini), care conține numai 1 și ∗.</p>
+  <p class="muted">Activează „Selectez grup", apoi atinge celulele grupului. Un grup valid e un dreptunghi de 1, 2, 4, 8 sau 16 celule (cu wraparound pe margini), care conține numai 1 și ∗.</p>
   <div class="row">
     <button id="modGrup" type="button">Selectez grup: OFF</button>
     <button id="verGrup" type="button">Verifică grupul</button>
+    <button id="verAcop" type="button">Verifică acoperirea mea</button>
     <button id="stergeGrup" type="button">Șterge selecția</button>
   </div>
   <p id="grupFb"></p>
   <div id="grupuri"></div>
+  <p id="coverFb"></p>
 </div>
 
 <div class="card">
@@ -100,9 +103,10 @@
         var gIdx = -1;
         savedGroups.forEach(function(g, gi){ if (gIdx < 0 && g.indexOf(m) >= 0) gIdx = gi; });
         var saved = gIdx >= 0;
-        html += '<td class="cell ' + cls + (saved ? ' is-grouped' : '') + '" data-m="' + m + '"'
+        html += '<td class="cell ' + cls + (saved ? ' is-grouped' : '') + '"'
           + (saved ? ' data-group="' + ((gIdx % 4) + 1) + '"' : '') + '>'
-          + (v === '*' ? '∗' : v) + '</td>';
+          + '<button type="button" data-m="' + m + '" aria-label="' + (document.documentElement.lang==='en' ? 'Minterm ' : 'Mintermenul ') + m + ' = ' + (v === '*' ? 'dc' : v) + '">'
+          + (v === '*' ? '∗' : v) + '<span style="display:block;font-size:10px;line-height:1;color:#64748b">m' + m + '</span></button></td>';
       });
       html += '</tr>';
     });
@@ -112,7 +116,7 @@
     for (var m = 0; m < (1<<n); m++) { if (cells[m] === 1) ones++; if (cells[m] === '*') dcs++; }
     document.getElementById('nr1').textContent = ones;
     document.getElementById('nrdc').textContent = dcs;
-    Array.prototype.forEach.call(hartaEl.querySelectorAll('td.cell'), function(td){
+    Array.prototype.forEach.call(hartaEl.querySelectorAll('td.cell button'), function(td){
       td.addEventListener('click', function(){
         var m = +td.dataset.m;
         if (groupMode) {
@@ -122,12 +126,15 @@
         }
         var cur = cells[m] == null ? 0 : cells[m];
         cells[m] = cur === 1 ? 0 : cur === 0 ? '*' : 1;
+        savedGroups=[]; groupSel=[];
         render();
       });
     });
   }
   function setMap(ones, dcs){
     cells = {}; groupSel = []; savedGroups = [];
+    document.getElementById('rez').innerHTML=''; document.getElementById('grupFb').textContent=''; document.getElementById('grupuri').innerHTML='';
+    var cf = document.getElementById('coverFb'); if (cf) cf.textContent='';
     for (var m = 0; m < (1<<n); m++) cells[m] = 0;
     ones.forEach(function(m){ cells[m] = 1; });
     (dcs||[]).forEach(function(m){ cells[m] = '*'; });
@@ -151,12 +158,44 @@
     modBtn.classList.toggle('sel', groupMode);
   };
   document.getElementById('stergeGrup').onclick = function(){ groupSel=[]; render(); document.getElementById('grupFb').textContent=''; };
+  function cubeOf(sel){
+    var s0 = currentSets();
+    var res0 = L.cubes(n, s0.ones, s0.dcs);
+    var allCubes = [];
+    (function gen(pos, cur){ if (pos===n){ allCubes.push(cur); return; } gen(pos+1,cur+'0'); gen(pos+1,cur+'1'); gen(pos+1,cur+'-'); })(0,'');
+    for (var i=0;i<allCubes.length;i++){
+      var ms = res0.cubeMinterms(allCubes[i]).slice().sort(function(a,b){return a-b;});
+      var srt = sel.slice().sort(function(a,b){return a-b;});
+      if (ms.length===srt.length && ms.every(function(v,j){ return v===srt[j]; })) return allCubes[i];
+    }
+    return null;
+  }
+  document.getElementById('verAcop').onclick = function(){
+    var fb = document.getElementById('coverFb');
+    var s = currentSets();
+    if (!savedGroups.length) { fb.innerHTML = '<span class="bad">Niciun grup salvat încă.</span> 1 neacoperiți: ' + (s.ones.join(', ') || 'niciunul') + '.'; return; }
+    var covered = {};
+    savedGroups.forEach(function(g){ g.forEach(function(m){ covered[m]=true; }); });
+    var uncovered = s.ones.filter(function(m){ return !covered[m]; });
+    var res = L.cubes(n, s.ones, s.dcs);
+    var growable = [];
+    savedGroups.forEach(function(g){
+      var cube = cubeOf(g);
+      if (cube && res.primes.indexOf(cube) < 0) growable.push('[' + g.join(', ') + '] (' + L.cubeToTermStr(cube, VARS.slice(0,n)) + ')');
+    });
+    fb.innerHTML = (uncovered.length
+      ? '<span class="bad">1 neacoperiți: ' + uncovered.join(', ') + '.</span>'
+      : '<span class="good">Toți 1 sunt acoperiți de grupurile tale salvate.</span>')
+      + (growable.length
+        ? '<br><span class="warn">Grupuri care pot crește încă: ' + growable.join(' · ') + ' — fiecare poate fi mărit (nu e implicant prim).</span>'
+        : '<br><span class="good">Niciun grup salvat nu mai poate crește.</span>');
+  };
   document.getElementById('verGrup').onclick = function(){
     var fb = document.getElementById('grupFb');
     var s = currentSets();
     if (!groupSel.length) { fb.textContent = 'Selectează mai întâi celule (cu „Selectez grup: ON").'; return; }
     var size = groupSel.length;
-    if (size !== 1 && size !== 2 && size !== 4 && size !== 8) { fb.innerHTML = '<span class="bad">Grup invalid:</span> un grup are 1, 2, 4 sau 8 celule, nu ' + size + '.'; return; }
+    if (size !== 1 && size !== 2 && size !== 4 && size !== 8 && size !== 16) { fb.innerHTML = '<span class="bad">Grup invalid:</span> un grup are 1, 2, 4, 8 sau 16 celule, nu ' + size + '.'; return; }
     if (groupSel.some(function(m){ return cells[m] === 0; })) { fb.innerHTML = '<span class="bad">Grup invalid:</span> grupul conține o celulă de 0. Un grup poate conține numai 1 și ∗.'; return; }
     // cube check: the selected cells must be exactly one cube (all cells of some cube)
     var res = L.cubes(n, s.ones, s.dcs);
