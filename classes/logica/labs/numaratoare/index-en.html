@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Counters — Logic Design</title>
+<link rel="stylesheet" href="../../../../css/main.css">
+<link rel="stylesheet" href="../../../../css/chrome.css">
+<link rel="stylesheet" href="../_lib/lab.css">
+<style>
+.bitbox{display:inline-block;min-width:56px;text-align:center;font-size:1.6rem;font-weight:700;border:2px solid #334155;border-radius:10px;padding:8px;margin:3px;font-family:monospace}
+.bitbox.b1{background:#dcfce7;border-color:var(--ok)}
+.bitbox.mid{background:#fef3c7;border-color:var(--warn)}
+.wave{width:100%;height:150px;border:1px solid var(--line);border-radius:8px;background:#fff}
+</style>
+</head>
+<body data-clasa="logica">
+<div id="header"></div>
+<main>
+<h1>Counters</h1>
+<p class="muted">S7–S8 — Asynchronous: the clock directly drives only the first flip-flop, the others toggle in cascade — intermediate states appear. Synchronous: the clock reaches all flip-flops at the same time — no intermediate states.</p>
+
+<div class="card">
+  <h2>Asynchronous counter (4 bits, step by step)</h2>
+  <p class="muted">When going from 15 to 0, watch how the bits turn off one by one — the intermediate states are animated.</p>
+  <div id="asyncBits"></div>
+  <p id="asyncInfo" class="muted">State: 0</p>
+  <div class="row">
+    <button id="aClk" type="button" class="primary">Clock pulse</button>
+    <button id="aReset" type="button">Reset (0)</button>
+  </div>
+  <svg id="aWave" class="wave" viewBox="0 0 600 150" preserveAspectRatio="none"></svg>
+</div>
+
+<div class="card">
+  <h2>Synchronous counter (4 bits)</h2>
+  <p class="muted">Bit i toggles only if all previous bits are 1. No intermediate states.</p>
+  <div id="syncBits"></div>
+  <p id="syncInfo" class="muted">State: 0 · TC (end of count) = 0</p>
+  <div class="row">
+    <button id="sCE" type="button">CE = 1 (counting enabled)</button>
+    <button id="sDir" type="button">Direction: up (UP)</button>
+    <button id="sClk" type="button" class="primary">Clock pulse</button>
+  </div>
+  <div class="row" style="margin-top:8px">
+    <label for="sLoad">Load (LOAD):</label>
+    <input id="sLoad" type="number" min="0" max="15" value="5" style="width:90px">
+    <button id="sLoadBtn" type="button">LOAD</button>
+    <button id="sReset" type="button">Reset (0)</button>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Frequency divider designer (asynchronous)</h2>
+  <p class="muted">Choose factor K: take a counter with 2^N ≥ K, detect the first forbidden state and drive Reset.</p>
+  <div class="row">
+    <label for="kVal">K =</label>
+    <input id="kVal" type="number" min="2" max="256" value="12" style="width:90px">
+    <button id="kCalc" type="button" class="primary">Design the divider</button>
+  </div>
+  <div id="kOut"></div>
+</div>
+
+<div class="card">
+  <h2>K and δ calculator from the circuit</h2>
+  <p class="muted">Dividers connected in series: the overall factor is the product of the factors. For the divider with two alternating constants k₁, k₂ (D flip-flop): K = k₁·k₂, and the duty factor δ = k₁/(k₁+k₂) or k₂/(k₁+k₂), depending on the initial state of the flip-flop.</p>
+  <div class="row">
+    <label for="k1">k₁ =</label><input id="k1" type="number" min="1" value="7" style="width:80px">
+    <label for="k2">k₂ =</label><input id="k2" type="number" min="1" value="13" style="width:80px">
+    <button id="kdCalc" type="button">Calculate K and δ</button>
+  </div>
+  <p id="kdOut"></p>
+  <p class="muted">Course example: 7 × 13 = 91, δ = 7/20 = 0.35 or 13/20 = 0.65. The duty factor of any output of a binary counter is δ = 0.5.</p>
+</div>
+</main>
+<div id="footer"></div>
+<script src="../_lib/logic.js"></script>
+<script src="../../../../js/core/chrome.js"></script>
+<script src="../../../../js/core/progress.js"></script>
+<script>
+(function(){
+  /* Restarts a CSS animation on an element (removes the class, forces reflow, adds it back). */
+  function replay(el, cls){
+    if(!el) return;
+    el.classList.remove(cls);
+    void el.getBoundingClientRect();
+    el.classList.add(cls);
+  }
+  /* ---- Async counter with animated ripple ---- */
+  var aState = 0, aHist = [];
+  var aBitsEl = document.getElementById('asyncBits');
+  function renderBits(el, state, mid){
+    el.innerHTML = '';
+    for (var i = 3; i >= 0; i--) {
+      var b = document.createElement('span');
+      b.className = 'bitbox' + (((state>>i)&1) ? ' b1' : '') + (mid && mid.indexOf(i) >= 0 ? ' mid' : '');
+      b.textContent = 'Q' + i + '=' + ((state>>i)&1);
+      el.appendChild(b);
+    }
+  }
+  function drawWave(svg, hist, label){
+    svg.innerHTML = '';
+    var NS = 'http://www.w3.org/2000/svg';
+    var W = 600, H = 150;
+    for (var bit = 0; bit < 4; bit++) {
+      var y0 = 8 + bit*36, y1 = y0 + 22;
+      var t = document.createElementNS(NS,'text');
+      t.setAttribute('x',4); t.setAttribute('y',y0+15); t.setAttribute('font-size','11');
+      t.textContent = 'Q' + (3-bit);
+      svg.appendChild(t);
+      if (!hist.length) continue;
+      var step = (W-50)/24, x = 50, prev = (hist[0]>>(3-bit))&1;
+      var path = 'M '+x+' '+(prev?y0+2:y1);
+      hist.forEach(function(h,i){
+        var v = (h>>(3-bit))&1, nx = 50+(i+1)*step;
+        if (v!==prev){ path += ' L '+(50+i*step)+' '+(prev?y0+2:y1)+' L '+(50+i*step)+' '+(v?y0+2:y1); prev=v; }
+        path += ' L '+nx+' '+(v?y0+2:y1);
+      });
+      var p = document.createElementNS(NS,'path');
+      p.setAttribute('d',path); p.setAttribute('stroke','#2563eb'); p.setAttribute('stroke-width','2'); p.setAttribute('fill','none');
+      p.setAttribute('pathLength','100'); // for the wave-draw animation (dasharray 100 = the whole path)
+      svg.appendChild(p);
+    }
+  }
+  function aRender(mid){
+    renderBits(aBitsEl, aState, mid);
+    document.getElementById('asyncInfo').textContent = 'State: ' + aState + ' (' + aState.toString(2).padStart(4,'0') + '₂) · the frequency at Q₀ is half the clock, at Q₁ a quarter, at Q₂ an eighth, at Q₃ a sixteenth.';
+    drawWave(document.getElementById('aWave'), aHist);
+  }
+  document.getElementById('aClk').onclick = function(){
+    var btn = this; btn.disabled = true;
+    replay(btn, 'is-ticking');
+    replay(document.getElementById('aWave'), 'is-drawing');
+    var from = aState, to = (aState + 1) % 16;
+    // ripple: bits flip from LSB upward, one at a time (animated intermediates)
+    var flipping = [];
+    for (var i = 0; i < 4; i++) if (((from>>i)&1) !== ((to>>i)&1)) flipping.push(i);
+    var cur = from, step = 0;
+    function tick(){
+      if (step >= flipping.length) {
+        aState = to; aHist.push(aState); if (aHist.length > 24) aHist.shift();
+        aRender(null); btn.disabled = false; return;
+      }
+      cur ^= (1 << flipping[step]);
+      aRender(flipping.slice(0, step+1));
+      step++;
+      setTimeout(tick, 260);
+    }
+    tick();
+  };
+  document.getElementById('aReset').onclick = function(){ aState = 0; aHist = [0]; aRender(null); };
+
+  /* ---- Sync counter ---- */
+  var sState = 0, CE = 1, up = true;
+  var sBitsEl = document.getElementById('syncBits');
+  function sRender(){
+    renderBits(sBitsEl, sState, null);
+    var tc = (up && sState === 15) || (!up && sState === 0) ? 1 : 0;
+    document.getElementById('syncInfo').textContent = 'State: ' + sState + ' (' + sState.toString(2).padStart(4,'0') + '₂) · TC = ' + tc + (tc ? ' — the counter has reached full scale.' : '');
+  }
+  document.getElementById('sCE').onclick = function(){ CE = 1 - CE; this.textContent = 'CE = ' + CE + (CE ? ' (counting enabled)' : ' (counting blocked)'); };
+  document.getElementById('sDir').onclick = function(){ up = !up; this.textContent = 'Direction: ' + (up ? 'up (UP)' : 'down (DOWN)'); sRender(); };
+  document.getElementById('sClk').onclick = function(){
+    if (!CE) { document.getElementById('syncInfo').textContent = 'CE = 0 — the pulse does not change the state (counting blocked). State: ' + sState; return; }
+    var from = sState;
+    sState = up ? (sState + 1) % 16 : (sState + 15) % 16;
+    sRender();
+    // bits that toggled get the flip animation (the spans are Q3..Q0, in order)
+    sBitsEl.querySelectorAll('.bitbox').forEach(function(sp, idx){
+      var bit = 3 - idx;
+      if (((from >> bit) & 1) !== ((sState >> bit) & 1)) sp.classList.add('is-flipping');
+    });
+  };
+  document.getElementById('sLoadBtn').onclick = function(){
+    var v = +document.getElementById('sLoad').value;
+    if (isNaN(v) || v < 0 || v > 15) { document.getElementById('syncInfo').textContent = 'LOAD must be between 0 and 15.'; return; }
+    sState = v; sRender();
+  };
+  document.getElementById('sReset').onclick = function(){ sState = 0; sRender(); };
+
+  /* ---- Divider constructor ---- */
+  document.getElementById('kCalc').onclick = function(){
+    var K = +document.getElementById('kVal').value;
+    var out = document.getElementById('kOut');
+    if (isNaN(K) || K < 2 || K > 256) { out.innerHTML = '<p class="bad">K must be between 2 and 256.</p>'; return; }
+    var N = Math.ceil(Math.log2(K));
+    var forb = K.toString(2).padStart(N, '0');
+    var ones = [];
+    for (var i = 0; i < N; i++) if (forb[i] === '1') ones.push('Q' + (N-1-i));
+    var resetEq = ones.length === 1 ? 'R = ¬' + ones[0] : 'R = ¬(' + ones.join('·') + ')';
+    out.innerHTML = '<p><b>Counter with ' + N + ' bits</b> (2^' + N + ' = ' + (1<<N) + ' ≥ ' + K + '). Allowed states: 0–' + (K-1) + '.</p>'
+      + '<p><b>First forbidden state:</b> ' + K + ' = ' + forb + '₂.</p>'
+      + '<p><b>Reset:</b> ' + resetEq + ' — ' + (ones.length === 1 ? 'a single NOT gate on that output.' : 'a NAND gate with ' + ones.length + ' inputs on outputs ' + ones.join(', ') + '.') + ' State ' + K + ' is "touched tangentially" (a few nanoseconds) and the counter returns to 0.</p>'
+      + '<p class="muted">Duty factor at the divider output: δ = 1/' + K + ' ≈ ' + (1/K).toFixed(3) + ' (short reset pulse), not 0.5 as at the outputs of the binary counter.</p>';
+    if (window.Progress && typeof Progress.setProgress === 'function') { try { Progress.setProgress('logica','lab:numaratoare',1); } catch(e){} }
+  };
+  document.getElementById('kdCalc').onclick = function(){
+    var k1 = +document.getElementById('k1').value, k2 = +document.getElementById('k2').value;
+    var out = document.getElementById('kdOut');
+    if (isNaN(k1) || isNaN(k2) || k1 < 1 || k2 < 1) { out.textContent = 'k₁ and k₂ must be numbers ≥ 1.'; return; }
+    out.innerHTML = 'K = k₁ · k₂ = ' + (k1*k2) + ' · δ = k₁/(k₁+k₂) = ' + (k1/(k1+k2)).toFixed(3) + ' or δ = k₂/(k₁+k₂) = ' + (k2/(k1+k2)).toFixed(3) + ', depending on the initial state of the D flip-flop.';
+  };
+  aHist = [0]; aRender(null); sRender();
+})();
+</script>
+</body>
+</html>
