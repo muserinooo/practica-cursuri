@@ -110,8 +110,8 @@
         var n=Math.min(6,qs.length), idx=qs.map(function(_,i){return i;});
         for(var i=idx.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=idx[i];idx[i]=idx[j];idx[j]=t;}
         var sel=idx.slice(0,n), cur=0, scor=0;
-        var intro=el('<p>Quiz scurt: '+n+' întrebări din banca săptămânii. Răspunsurile se verifică pe loc.</p>'
-          +'<div class="btnrow"><button type="button" class="btn" id="quiz-start">Începe quizul</button></div>');
+        var intro=el('<div><p>Quiz scurt: '+n+' întrebări din banca săptămânii. Răspunsurile se verifică pe loc.</p>'
+          +'<div class="btnrow"><button type="button" class="btn" id="quiz-start">Începe quizul</button></div></div>');
         quiz.appendChild(intro);
         intro.querySelector("#quiz-start").addEventListener("click",function(){
           intro.remove(); showQ();
