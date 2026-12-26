@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multiplexor — Proiectare Logică</title>
+<link rel="stylesheet" href="../_lib/lab.css">
+</head>
+<body data-clasa="logica">
+<div id="header"></div>
+<main>
+<h1>Multiplexor (MUX)</h1>
+<p class="muted">S5 — Un MUX e un „comutator rotativ" comandat de codul de selecție: o singură intrare de date ajunge la ieșire. Apasă pe selecții și pe intrările de date ca să le schimbi.</p>
+
+<div class="card">
+  <h2>Simulator</h2>
+  <div class="row">
+    <label for="marime">Mărimea:</label>
+    <select id="marime"><option value="2">MUX 2:1</option><option value="4" selected>MUX 4:1</option><option value="8">MUX 8:1</option></select>
+    <label>Validare E (activă pe 0):</label>
+    <button id="btnE" type="button">E = 0 (validat)</button>
+  </div>
+  <h3>Selecții</h3>
+  <div class="row" id="selBtns"></div>
+  <h3>Intrări de date (atinge ca să comuți 0/1)</h3>
+  <div class="row" id="dataBtns"></div>
+  <p class="big">Y = <span id="yOut">?</span></p>
+  <p id="yExpl" class="muted"></p>
+</div>
+
+<div class="card">
+  <h2>Implementează funcția cu MUX</h2>
+  <p class="muted">Scrie mintermenii funcției (de exemplu <span class="mono">1, 2, 4, 5, 7</span>), alege MUX-ul și variabilele de selecție. Site-ul calculează ce intră pe fiecare intrare de date.</p>
+  <label for="mintermi">Mintermeni (Σm):</label>
+  <input id="mintermi" class="mono" value="1, 2, 4, 5, 7" style="width:100%">
+  <div class="row" style="margin-top:8px">
+    <label for="muxSize">MUX:</label>
+    <select id="muxSize"><option value="8">8:1 (toate variabilele pe selecții)</option><option value="4" selected>4:1 (2 variabile pe selecții)</option><option value="2">2:1 (1 variabilă pe selecții)</option></select>
+  </div>
+  <p class="muted">Variabilele funcției sunt x₂x₁x₀ (pentru 3 variabile) sau abcd (pentru 4). Selecțiile se iau în ordine, de la variabila cu ponderea cea mai mare.</p>
+  <button id="calcMux" type="button" class="primary">Calculează subfuncțiile</button>
+  <div id="muxRez"></div>
+</div>
+
+<div class="card">
+  <h2>Extindere: MUX 16:1 din MUX 4:1</h2>
+  <p>Îți trebuie 5 circuite: 4 pe etajul inferior + 1 pe etajul superior. Cuvântul de selecție S₃S₂S₁S₀ se împarte în două câmpuri: <b>S₃S₂</b> la etajul cu un singur circuit, <b>S₁S₀</b> la etajul cu 4 circuite. Ieșirile primului etaj intră ca date în al doilea; validările primului etaj se leagă la 0.</p>
+  <svg viewBox="0 0 560 260" role="img" aria-label="Schema extinderii MUX 16:1 din MUX 4:1">
+    <g font-family="monospace" font-size="13">
+      <rect x="20" y="20" width="120" height="46" fill="#fff" stroke="#334155" rx="8"/><text x="80" y="48" text-anchor="middle">MUX 4:1 (1)</text>
+      <rect x="20" y="90" width="120" height="46" fill="#fff" stroke="#334155" rx="8"/><text x="80" y="118" text-anchor="middle">MUX 4:1 (2)</text>
+      <rect x="20" y="160" width="120" height="46" fill="#fff" stroke="#334155" rx="8"/><text x="80" y="188" text-anchor="middle">MUX 4:1 (3)</text>
+      <rect x="20" y="230" width="0" height="0" fill="none"/>
+      <rect x="300" y="90" width="120" height="46" fill="#dbeafe" stroke="#2563eb" rx="8"/><text x="360" y="118" text-anchor="middle">MUX 4:1 sus</text>
+      <text x="20" y="12" font-size="12">I₀–I₃, S₁S₀</text>
+      <text x="300" y="82" font-size="12">S₃S₂, ieșirile jos → date sus</text>
+      <text x="440" y="118" font-size="13">Y = ieșire 16:1</text>
+      <line x1="140" y1="43" x2="300" y2="100" stroke="#2563eb" stroke-width="2"/>
+      <line x1="140" y1="113" x2="300" y2="113" stroke="#2563eb" stroke-width="2"/>
+      <line x1="140" y1="183" x2="300" y2="126" stroke="#2563eb" stroke-width="2"/>
+      <line x1="420" y1="113" x2="470" y2="113" stroke="#2563eb" stroke-width="2"/>
+    </g>
+    <text x="20" y="252" font-size="12" fill="#64748b">Al 4-lea MUX 4:1 (jos) intră pe a 4-a intrare de date a celui de sus — schema e simetrică.</text>
+  </svg>
+</div>
+</main>
+<div id="footer"></div>
+<script src="../_lib/logic.js"></script>
+<script src="../../../../js/core/chrome.js"></script>
+<script src="../../../../js/core/progress.js"></script>
+<script>
+(function(){
+  var size = 4, sel = [0,0], data = [0,0,0,0], E = 0;
+  var selBtns = document.getElementById('selBtns'), dataBtns = document.getElementById('dataBtns');
+  function nSel(){ return Math.log2(size); }
+  function renderSim(){
+    selBtns.innerHTML = ''; dataBtns.innerHTML = '';
+    for (var i = 0; i < nSel(); i++) {
+      (function(i){
+        var b = document.createElement('button');
+        b.type='button'; b.textContent = 'S' + (nSel()-1-i) + ' = ' + sel[i];
+        b.onclick = function(){ sel[i] = 1 - sel[i]; renderSim(); };
+        selBtns.appendChild(b);
+      })(i);
+    }
+    for (var j = 0; j < size; j++) {
+      (function(j){
+        var b = document.createElement('button');
+        b.type='button'; b.textContent = 'I' + j + ' = ' + data[j];
+        var code = 0; sel.forEach(function(s){ code = (code<<1)|s; });
+        if (j === code) b.classList.add('sel');
+        b.onclick = function(){ data[j] = 1 - data[j]; renderSim(); };
+        dataBtns.appendChild(b);
+      })(j);
+    }
+    var code = 0; sel.forEach(function(s){ code = (code<<1)|s; });
+    var y = E === 1 ? 0 : data[code];
+    document.getElementById('yOut').textContent = y;
+    document.getElementById('yExpl').textContent = E === 1
+      ? 'E = 1 blochează ieșirea (validare activă pe 0): Y = 0, indiferent de selecții și date.'
+      : 'Selecția ' + sel.join('') + '₂ = ' + code + ' → la ieșire ajunge I' + code + ' = ' + data[code] + '.';
+  }
+  document.getElementById('marime').onchange = function(){
+    size = +this.value; sel = []; data = [];
+    for (var i=0;i<nSel();i++) sel.push(0);
+    for (var j=0;j<size;j++) data.push(0);
+    renderSim();
+  };
+  document.getElementById('btnE').onclick = function(){
+    E = 1 - E;
+    this.textContent = 'E = ' + E + (E===0 ? ' (validat)' : ' (blocat)');
+    renderSim();
+  };
+
+  /* Constructor: subfunctions for a minterm list. */
+  document.getElementById('calcMux').onclick = function(){
+    var raw = document.getElementById('mintermi').value;
+    var msize = +document.getElementById('muxSize').value;
+    var rez = document.getElementById('muxRez');
+    var mins = raw.split(/[,\s]+/).filter(Boolean).map(Number);
+    if (mins.some(function(m){ return isNaN(m) || m < 0; })) { rez.innerHTML = '<p class="bad">Scrie mintermenii ca numere separate prin virgulă.</p>'; return; }
+    var nVars = Math.max(3, Math.ceil(Math.log2(Math.max.apply(null, mins.concat([1])) + 1)));
+    if (nVars > 4) { rez.innerHTML = '<p class="bad">Constructorul acoperă funcții de cel mult 4 variabile.</p>'; return; }
+    var vars = ['a','b','c','d'].slice(0, nVars);
+    var nSelVars = Math.log2(msize);
+    var selVars = vars.slice(0, nSelVars);
+    var restVars = vars.slice(nSelVars);
+    var set = {};
+    mins.forEach(function(m){ set[m] = true; });
+    var rows = [];
+    for (var s = 0; s < msize; s++) {
+      var vals = [];
+      for (var r = 0; r < (1<<restVars.length); r++) {
+        var full = 0;
+        selVars.forEach(function(v, i){ full = (full<<1) | ((s >> (nSelVars-1-i)) & 1); });
+        restVars.forEach(function(v, i){ full = (full<<1) | ((r >> (restVars.length-1-i)) & 1); });
+        vals.push(set[full] ? 1 : 0);
+      }
+      var sub;
+      if (restVars.length === 0) sub = String(vals[0]);
+      else if (restVars.length === 1) sub = vals[0]===0 && vals[1]===0 ? '0' : vals[0]===1 && vals[1]===1 ? '1' : vals[0]===0 ? restVars[0] : restVars[0] + '̄';
+      else {
+        // 2 remaining vars: try simple forms, else list the minterms
+        var on = []; vals.forEach(function(v,i){ if (v) on.push(i); });
+        sub = on.length===0 ? '0' : on.length===4 ? '1' : 'Σm(' + on.join(',') + ') în (' + restVars.join(',') + ')';
+      }
+      rows.push('<tr><td>' + s.toString(2).padStart(nSelVars,'0') + '</td><td>I' + s + '</td><td><b>' + sub + '</b></td></tr>');
+    }
+    rez.innerHTML = '<p>Funcția F(' + vars.join(', ') + ') = Σm(' + mins.join(', ') + '). Selecții: ' + (selVars.join(', ') || '—') + '; ' +
+      (restVars.length ? 'variabila rămasă ' + restVars.join(', ') + ' apare în subfuncții.' : 'toate variabilele sunt pe selecții — intrările de date se copiază direct din tabelul de adevăr (cazul A).') + '</p>' +
+      '<table><tr><th>Selecție</th><th>Intrare de date</th><th>Subfuncție</th></tr>' + rows.join('') + '</table>' +
+      '<p class="muted">Regula: pentru fiecare combinație de selecții se iau valorile funcției pentru cele două valori ale variabilei rămase: 0,0 → 0; 1,1 → 1; 0,1 → variabila; 1,0 → variabila negată.</p>';
+    if (window.Progress && typeof Progress.setProgress === 'function') { try { Progress.setProgress('logica','lab:mux',1); } catch(e){} }
+  };
+  renderSim();
+})();
+</script>
+</body>
+</html>
