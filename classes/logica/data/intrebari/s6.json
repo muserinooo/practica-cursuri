@@ -59,9 +59,9 @@
     {
       "id": "S6.8",
       "tip": "text",
-      "intrebare": "Arată că un bistabil T cu T = J·Q̄ + K̄·Q se comportă ca un bistabil JK.",
+      "intrebare": "Arată că un bistabil T cu T = J·Q̄ + K·Q se comportă ca un bistabil JK.",
       "raspuns": "Q⁺ = J·Q̄ + K̄·Q",
-      "explicatie": "Se înlocuiește T în ecuația bistabilului T, Q⁺ = T·Q̄ + T̄·Q, și după simplificări algebrice (inclusiv J·Q̄·K̄·Q = 0) se obține Q⁺ = J·Q̄ + K̄·Q, adică exact ecuația funcțională a bistabilului JK."
+      "explicatie": "Q⁺ = T ⊕ Q. Dacă Q = 0: T = J, deci Q⁺ = J. Dacă Q = 1: T = K, deci Q⁺ = K̄. Împreună: Q⁺ = J·Q̄ + K̄·Q."
     },
     {
       "id": "S6.9",
@@ -75,7 +75,7 @@
       "tip": "text",
       "intrebare": "Desenează formele de undă pentru generatorul de ceas cu două faze (two-phase clock): un bistabil D cu D = Q̄, CLK_A = CLK · Q, CLK_B = CLK · Q̄. De ce nu se suprapun niciodată duratele de 1 logic ale celor două ieșiri?",
       "raspuns": "Pentru că Q nu poate fi și 0 și 1 în același timp",
-      "explicatie": "Bistabilul D cu D = Q̄ basculează la fiecare tranziție activă, deci Q este ceasul de intrare divizat cu 2. CLK_A este 1 doar când CLK = 1 și Q = 1; CLK_B este 1 doar când CLK = 1 și Q = 0. Cele două condiții se exclud reciproc (Q nu poate fi și 0 și 1), deci impulsurile nu se suprapun niciodată — exact cerința unui generator de ceas cu două faze."
+      "explicatie": "Bistabilul D cu D = Q̄ basculează la fiecare tranziție activă, deci Q este ceasul de intrare divizat cu 2. CLK_A este 1 doar când CLK = 1 și Q = 1; CLK_B este 1 doar când CLK = 1 și Q = 0. Cele două condiții se exclud reciproc (Q nu poate fi și 0 și 1), deci impulsurile nu se suprapun niciodată — exact cerința unui generator de ceas cu două faze. Bistabilul D trebuie să declanșeze pe frontul descrescător: pe frontul crescător, Q se schimbă cât CLK = 1 și produce glitch-uri."
     },
     {
       "id": "S6.11",

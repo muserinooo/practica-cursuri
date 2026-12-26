@@ -28,7 +28,7 @@
       "tip": "text"
     },
     {
-      "explicatie": "An unconditional transition does not depend on the inputs — the machine makes it at every clock, whatever is on the inputs. At most one unconditional transition can leave a state (otherwise the behaviour would be ambiguous); several conditional transitions can leave instead, one for each input combination.",
+      "explicatie": "An unconditional transition does not depend on the inputs — the machine makes it at every clock, whatever is on the inputs. At most one unconditional transition can leave a state (otherwise the behaviour would be ambiguous); several conditional transitions can leave instead, one for each input combination. A state with an unconditional transition has no other transition.",
       "id": "S10.4",
       "intrebare": "What is meant by an unconditional transition? How many unconditional transitions can leave a state of a Moore machine?",
       "raspuns": 1,

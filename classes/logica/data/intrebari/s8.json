@@ -53,23 +53,23 @@
       "id": "S8.7",
       "tip": "numeric",
       "intrebare": "În schema divizorului cu K = 74, ambele circuite 74LS192 sunt înlocuite cu 74LS193 (binare), restul schemei nemodificat. Care este noul factor de divizare?",
-      "raspuns": 117,
-      "explicatie": "Constanta programată rămâne 0111 0100 (BCD-ul lui 74), care citită în binar este 116₁₀. Numărătorul binar pe 2 cifre numără înapoi 116 → 0, deci 117 stări (cu corecția +1 a latch-ului: constanta realizată = 116 + 1). Factorul de divizare devine K = 117.",
+      "raspuns": 116,
+      "explicatie": "0111 0011₂ (BCD 73) = 115; +1 (latch) = 116.",
       "toleranta": 0
     },
     {
       "id": "S8.8",
       "tip": "text",
-      "intrebare": "Ca să păstrezi K = 75 cu circuite 74LS193 în schema de la S8.7, ce constantă programezi?",
-      "raspuns": "74₁₀ în binar = 0100 1010₂",
-      "explicatie": "Programezi 74₁₀ în binar = 0100 1010₂ (cu corecția de +1 a latch-ului, constanta realizată este 75). Regula: la 74LS193 constanta se scrie în binar natural, nu în BCD."
+      "intrebare": "Ca să păstrezi K = 74 cu circuite 74LS193 în schema de la S8.7, ce constantă programezi?",
+      "raspuns": "73₁₀ în binar = 0100 1001₂",
+      "explicatie": "Programezi 73₁₀ în binar = 0100 1001₂ (cu corecția de +1 a latch-ului, constanta realizată este 74). Regula: la 74LS193 constanta se scrie în binar natural, nu în BCD."
     },
     {
       "id": "S8.9",
       "tip": "calc",
       "intrebare": "O schemă cu numărător 74193 și bistabil D încarcă alternativ constantele k₁ = 7 și k₂ = 13. Care sunt factorul de divizare și factorul de umplere al semnalului de ieșire?",
-      "raspuns": 91,
-      "explicatie": "Factorul de divizare: K_out = k₁ · k₂ = 7 × 13 = 91. Factorul de umplere depinde de starea inițială a bistabilului: δ₁ = k₁/(k₁+k₂) = 7/20 = 0,35 (dacă bistabilul pleacă din 0), δ₂ = k₂/(k₁+k₂) = 13/20 = 0,65 (dacă pleacă din 1). Dacă aplicația cere un factor de umplere anume, schema trebuie completată cu o logică de start-up.",
+      "raspuns": 20,
+      "explicatie": "Factorul de divizare: K = k₁ + k₂ = 7 + 13 = 20. Factorul de umplere depinde de starea inițială a bistabilului: δ₁ = k₁/(k₁+k₂) = 7/20 = 0,35 (dacă bistabilul pleacă din 0), δ₂ = k₂/(k₁+k₂) = 13/20 = 0,65 (dacă pleacă din 1). Dacă aplicația cere un factor de umplere anume, schema trebuie completată cu o logică de start-up.",
       "toleranta": 0
     }
   ]

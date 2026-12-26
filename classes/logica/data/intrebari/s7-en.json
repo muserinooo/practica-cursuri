@@ -30,7 +30,7 @@
       "tip": "text"
     },
     {
-      "explicatie": "5 intermediate states: 111110 → 111100 → 111000 → 110000 → 100000 → 000000. The worst case is the transition 111…1 → 000…0, when all flip-flops must toggle; in general n−1 intermediate states appear in an n-bit counter.",
+      "explicatie": "5 intermediate states: 111111 → 111110 → 111100 → 111000 → 110000 → 100000 → 000000. The worst case is the transition 111…1 → 000…0, when all flip-flops must toggle; in general n−1 intermediate states appear in an n-bit counter.",
       "id": "S7.5",
       "intrebare": "How many unwanted intermediate states appear in a 6-bit asynchronous binary counter at the transition from the maximum state to 0? When does the worst case occur?",
       "raspuns": 5,

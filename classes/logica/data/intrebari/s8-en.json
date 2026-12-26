@@ -49,25 +49,25 @@
       "tip": "text"
     },
     {
-      "explicatie": "The programmed constant stays 0111 0100 (the BCD of 74), which read in binary is 116₁₀. The 2-digit binary counter counts down 116 → 0, so 117 states (with the latch's +1 correction: the realised constant = 116 + 1). The division factor becomes K = 117.",
+      "explicatie": "0111 0011₂ (BCD 73) = 115; +1 (latch) = 116.",
       "id": "S8.7",
       "intrebare": "In the divider circuit with K = 74, both 74LS192 circuits are replaced with 74LS193 (binary) ones, the rest of the circuit unchanged. What is the new division factor?",
-      "raspuns": 117,
+      "raspuns": 116,
       "tip": "numeric",
       "toleranta": 0
     },
     {
-      "explicatie": "Program 74₁₀ in binary = 0100 1010₂ (with the latch's +1 correction, the realised constant is 75). Rule: on the 74LS193 the constant is written in natural binary, not in BCD.",
+      "explicatie": "Program 73₁₀ in binary = 0100 1001₂ (with the latch's +1 correction, the realised constant is 74). Rule: on the 74LS193 the constant is written in natural binary, not in BCD.",
       "id": "S8.8",
-      "intrebare": "To keep K = 75 with 74LS193 circuits in the circuit from S8.7, what constant do you program?",
-      "raspuns": "74₁₀ in binary = 0100 1010₂",
+      "intrebare": "To keep K = 74 with 74LS193 circuits in the circuit from S8.7, what constant do you program?",
+      "raspuns": "73₁₀ in binary = 0100 1001₂",
       "tip": "text"
     },
     {
-      "explicatie": "Division factor: K_out = k₁ · k₂ = 7 × 13 = 91. The duty cycle depends on the flip-flop's initial state: δ₁ = k₁/(k₁+k₂) = 7/20 = 0.35 (if the flip-flop starts from 0), δ₂ = k₂/(k₁+k₂) = 13/20 = 0.65 (if it starts from 1). If the application requires a specific duty cycle, the circuit must be completed with start-up logic.",
+      "explicatie": "Division factor: K = k₁ + k₂ = 7 + 13 = 20. The duty cycle depends on the flip-flop's initial state: δ₁ = k₁/(k₁+k₂) = 7/20 = 0.35 (if the flip-flop starts from 0), δ₂ = k₂/(k₁+k₂) = 13/20 = 0.65 (if it starts from 1). If the application requires a specific duty cycle, the circuit must be completed with start-up logic.",
       "id": "S8.9",
       "intrebare": "A circuit with a 74193 counter and a D flip-flop alternately loads constants k₁ = 7 and k₂ = 13. What are the division factor and the duty cycle of the output signal?",
-      "raspuns": 91,
+      "raspuns": 20,
       "tip": "calc",
       "toleranta": 0
     }

@@ -56,9 +56,9 @@
       "tip": "text"
     },
     {
-      "explicatie": "Substitute T into the T flip-flop equation, Q⁺ = T·Q̄ + T̄·Q, and after algebraic simplifications (including J·Q̄·K̄·Q = 0) you get Q⁺ = J·Q̄ + K̄·Q, i.e. exactly the JK flip-flop's functional equation.",
+      "explicatie": "Q⁺ = T ⊕ Q. If Q = 0: T = J, so Q⁺ = J. If Q = 1: T = K, so Q⁺ = K̄. Together: Q⁺ = J·Q̄ + K̄·Q.",
       "id": "S6.8",
-      "intrebare": "Show that a T flip-flop with T = J·Q̄ + K̄·Q behaves like a JK flip-flop.",
+      "intrebare": "Show that a T flip-flop with T = J·Q̄ + K·Q behaves like a JK flip-flop.",
       "raspuns": "Q⁺ = J·Q̄ + K̄·Q",
       "tip": "text"
     },
@@ -70,7 +70,7 @@
       "tip": "short"
     },
     {
-      "explicatie": "The D flip-flop with D = Q̄ toggles at every active transition, so Q is the input clock divided by 2. CLK_A is 1 only when CLK = 1 and Q = 1; CLK_B is 1 only when CLK = 1 and Q = 0. The two conditions exclude each other (Q cannot be both 0 and 1), so the pulses never overlap — exactly the requirement of a two-phase clock generator.",
+      "explicatie": "The D flip-flop with D = Q̄ toggles at every active transition, so Q is the input clock divided by 2. CLK_A is 1 only when CLK = 1 and Q = 1; CLK_B is 1 only when CLK = 1 and Q = 0. The two conditions exclude each other (Q cannot be both 0 and 1), so the pulses never overlap — exactly the requirement of a two-phase clock generator. The D flip-flop must trigger on the falling edge: on the rising edge, Q changes while CLK = 1 and causes glitches.",
       "id": "S6.10",
       "intrebare": "Draw the waveforms for the two-phase clock generator: a D flip-flop with D = Q̄, CLK_A = CLK · Q, CLK_B = CLK · Q̄. Why do the logic-1 durations of the two outputs never overlap?",
       "raspuns": "Because Q cannot be both 0 and 1 at the same time",

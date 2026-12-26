@@ -33,7 +33,7 @@
       "tip": "numeric",
       "intrebare": "Ce se înțelege prin tranziție necondiționată? Câte tranziții necondiționate pot pleca dintr-o stare a unui automat Moore?",
       "raspuns": 1,
-      "explicatie": "Tranziția necondiționată nu depinde de intrări — automatul o face la fiecare tact, indiferent ce e pe intrări. Dintr-o stare poate pleca cel mult o tranziție necondiționată (altfel comportamentul ar fi ambiguu); în schimb pot pleca mai multe tranziții condiționate, câte una pentru fiecare combinație de intrări.",
+      "explicatie": "Tranziția necondiționată nu depinde de intrări — automatul o face la fiecare tact, indiferent ce e pe intrări. Dintr-o stare poate pleca cel mult o tranziție necondiționată (altfel comportamentul ar fi ambiguu); în schimb pot pleca mai multe tranziții condiționate, câte una pentru fiecare combinație de intrări. O stare cu o tranziție necondiționată nu are nicio altă tranziție.",
       "toleranta": 0
     },
     {

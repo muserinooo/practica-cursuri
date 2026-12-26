@@ -35,7 +35,7 @@
       "tip": "numeric",
       "intrebare": "Câte stări intermediare nedorite apar la un numărător binar asincron pe 6 biți la trecerea de la starea maximă la 0? Când apare situația cea mai defavorabilă?",
       "raspuns": 5,
-      "explicatie": "5 stări intermediare: 111110 → 111100 → 111000 → 110000 → 100000 → 000000. Situația cea mai defavorabilă este trecerea 111…1 → 000…0, când trebuie să basculeze toți bistabilii; în general apar n−1 stări intermediare la un numărător pe n biți.",
+      "explicatie": "5 stări intermediare: 111111 → 111110 → 111100 → 111000 → 110000 → 100000 → 000000. Situația cea mai defavorabilă este trecerea 111…1 → 000…0, când trebuie să basculeze toți bistabilii; în general apar n−1 stări intermediare la un numărător pe n biți.",
       "toleranta": 0
     },
     {
