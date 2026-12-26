@@ -179,6 +179,9 @@
       var d = digits.indexOf(parts[0][i]);
       if (d < 0) return { ok: false, err: tr('cifra "' + parts[0][i] + '" nu există în baza ' + base, 'digit "' + parts[0][i] + '" does not exist in base ' + base) };
       val = val * base + d;
+      /* Un număr cu sute de cifre depășește Number (devine Infinity); refuză-l
+         aici, ca toBase() și tabelele să nu intre într-o buclă infinită. */
+      if (!isFinite(val)) return { ok: false, err: tr('număr prea mare (depășește limita)', 'number too large (out of range)') };
     }
     var frac = 0;
     if (parts[1]) {
@@ -188,9 +191,12 @@
         frac += fd / Math.pow(base, j + 1);
       }
     }
-    return { ok: true, value: neg ? -(val + frac) : val + frac };
+    var total = val + frac;
+    if (!isFinite(total)) return { ok: false, err: tr('număr prea mare (depășește limita)', 'number too large (out of range)') };
+    return { ok: true, value: neg ? -total : total };
   };
   L.toBase = function (value, base, fracDigits) {
+    if (typeof value !== 'number' || !isFinite(value)) throw new Error(tr('valoare prea mare pentru conversie', 'value too large to convert'));
     fracDigits = fracDigits == null ? 10 : fracDigits;
     var neg = value < 0; value = Math.abs(value);
     var ip = Math.floor(value), fp = value - ip;
@@ -206,8 +212,8 @@
 
   /* ---------- Boolean AST: parse, normalize, simplify in 3 stages ----------
      Grammar: variables a..z (single letters), ' for NOT (postfix), · or * AND,
-     + OR, ^ or ⊕ XOR, parentheses. Precedence: NOT > AND > OR > XOR (XOR lowest
-     here so a^b+c parses as (a^b)+c; use parens for clarity). */
+     + OR, ^ or ⊕ XOR, parentheses. Precedence: NOT > AND > XOR > OR (XOR binds
+     tighter than OR, so a+b^c parses as a+(b⊕c); use parens for clarity). */
   function tokenize(s) {
     var toks = [], i = 0;
     s = s.normalize('NFD').replace(/\s+/g, '');
