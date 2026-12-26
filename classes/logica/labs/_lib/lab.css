@@ -127,3 +127,28 @@ footer{color:var(--muted);font:.875rem var(--sans);padding:1.25rem}
   #wires .lab-impuls{display:none}
   .wave.is-drawing path,.lab-wire.is-propagating{stroke-dasharray:none}
 }
+
+/* AUDIT2 M6: replacements for paint-property animations (after the originals) */
+table.kmap td{position:relative}
+table.kmap td.grp{animation:none}
+table.kmap td.is-grouped{animation:none;box-shadow:inset 0 0 0 3px var(--g,var(--accent))}
+table.kmap td.is-grouped::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:var(--g,var(--accent));opacity:0;animation:mark-in .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes mark-in{from{opacity:.45;transform:scale(.85)}to{opacity:0;transform:scale(1)}}
+
+#fsmCanvas .state.cur circle,#fsmCanvas [data-state=active] circle{animation:fade-in .35s ease-out}
+#fsmCanvas .is-firing{stroke-width:4;animation:fade-in .45s ease-out}
+@keyframes fade-in{from{opacity:.25}to{opacity:1}}
+
+.wave.is-drawing path{stroke-dasharray:none;animation:none}
+.wave.is-drawing{animation:wave-reveal .6s cubic-bezier(.4,0,.2,1)}
+@keyframes wave-reveal{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+
+.is-ticking{position:relative;animation:none}
+.is-ticking::after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;
+  background:var(--accent);animation:tick-fade .4s ease-out forwards}
+@keyframes tick-fade{to{opacity:0;transform:scaleY(0)}}
+@media (prefers-reduced-motion:reduce){
+  .wave.is-drawing,.is-ticking::after,table.kmap td.is-grouped::after,
+  #fsmCanvas .is-firing,#fsmCanvas circle{animation:none}
+}
