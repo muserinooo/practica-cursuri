@@ -1,6 +1,8 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><title>Mathematical Analysis — practice</title>
 <meta name="claude:search" content="Practice worksheet site for a Romanian university course in mathematical analysis (Analiză matematică), 12 seminars from sequences and series to derivatives, integrals, partial derivatives and power series. Randomized problems with the formal Romanian statement and a plain English translation, step-by-step walkthroughs, tips with video links and a glossary. Blue-ink paper look.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
 <link rel="stylesheet" href="../../css/main.css">
 <link rel="stylesheet" href="../../css/chrome.css">
 <style>
@@ -53,7 +55,7 @@ table{border-collapse:collapse;width:100%;font-size:.95rem}td{border-bottom:1px 
 <p class="k">ANALIZĂ MATEMATICĂ · seminars 1–12</p><h1>Mathematical Analysis — practice</h1>
 <p class="sub">Standard first-year Analiză matematică problem types (I haven’t seen your course PDF), new numbers every time. Formal Romanian statement on top, plain English under it.</p>
 <label class="sw"><input type="checkbox" id="en" checked> show plain English</label>
-<nav id="nav"></nav><div id="app"></div></main>
+<nav id="nav"></nav><div id="vid"></div><div id="app"></div></main>
 <script>
 const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),nz=(a,b)=>{let x;do x=R(a,b);while(!x);return x},
 f=x=>String(x).replace('-','−'),par=x=>x<0?'('+f(x)+')':f(x),V=v=>'('+v.map(f).join(', ')+')',gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a),
@@ -201,18 +203,19 @@ const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'
 const vidHtml=v=>'<figure class="vid"><div class="vid-frame"><iframe src="https://www.youtube-nocookie.com/embed/'+v[0]+'" title="'+esc(v[1])+'" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><figcaption><b>'+esc(v[1])+'</b>'+(v[2]?' — '+esc(v[2]):'')+'</figcaption></figure>';
 function nav(){$('#nav').innerHTML=[...W.map((w,i)=>i+1),'Mix','A–Z'].map((l,i)=>`<button data-w="${i}" class="${i==wi?'on':''}">${l}</button>`).join('')}
 function np(){const w=wi==W.length?R(0,W.length-1):wi,gs=W[w].g;cur={...gs[R(0,gs.length-1)](),w};tried=0;draw()}
+let vidShown=null;
+function videos(i){if(i===vidShown)return;vidShown=i;const w=i==null?null:W[i];$('#vid').innerHTML=w&&w.vid?'<details class="vids"><summary>Video ('+w.vid.length+') · Watch before the problems</summary>'+w.vid.map(vidHtml).join('')+'</details>':''}
 function draw(){const w=W[cur.w],s=sc[wi]||[0,0];
 $('#app').innerHTML=`<p class="k">${wi==W.length?'Mixed practice · from seminar '+(cur.w+1):'Seminar '+(wi+1)}</p><h2>${w.ro}</h2><p class="en2">${w.en}</p>
 <details><summary>Study notes · ${w.t}</summary><p>${w.what}</p><p class="k">Topic</p><p>${w.t}</p><p>${lnk(w)}</p><p class="k">Prerequisite math</p><p>${w.pre}</p></details>
-${w.vid?'<section class="card" aria-labelledby="h-video"><h2 id="h-video">Video</h2><p class="sub">Urmărește înainte de probleme · Watch before the problems.</p>'+w.vid.map(vidHtml).join('')+'</section>':''}
 <section class="card"><p class="ro">${cur.ro}</p><p class="en">${cur.en}</p>
 <div class="f">${cur.F.map((l,i)=>`<label>${l}<input type="text" autocomplete="off" autocapitalize="off" data-i="${i}"></label>`).join('')}</div>
 <div class="bt"><button class="b" id="ck">Check</button><button class="b o" id="tp">Tip</button><button class="b o" id="wk">Walkthrough</button><button class="b o" id="so">Solution</button><button class="b o" id="nx">New numbers</button></div><div id="out"></div></section>
-<p class="sc">${wi==W.length?'Mix':'Seminar '+(wi+1)} score: ${s[0]} / ${s[1]} first tries</p>`}
+<p class="sc">${wi==W.length?'Mix':'Seminar '+(wi+1)} score: ${s[0]} / ${s[1]} first tries</p>`;videos(wi==W.length?null:wi)}
 function tip(){$('#out').innerHTML=`<div class="tp"><b>Tip.</b> ${cur.tip}<br><br>${lnk(W[cur.w])}</div>`}
 const md=s=>s.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`(.+?)`/g,'<code>$1</code>').replace(/\{(.+?)\}/g,(m,t)=>'<span class="mx">'+t.split('|').map(r=>'<i>'+r.trim().split(/\s+/).map(c=>'<u>'+c+'</u>').join('')+'</i>').join('')+'</span>');
 function wk(){const n=cur.how.length;$('#out').innerHTML='<div class="wk"><p class="k">Walkthrough</p>'+cur.how.map((s,i)=>'<div class="st'+(i==n-1?' fin':'')+'"><span class="n">'+(i+1)+'</span><div>'+md(s)+'</div></div>').join('')+'<div class="ans">'+cur.F.map((l,i)=>'<span>'+l+' = <b>'+dv(cur.A[i])+'</b></span>').join('')+'</div><p>'+lnk(W[cur.w])+'</p></div>'}
-function gl(){$('#app').innerHTML=`<p class="k">Glossary</p><h2>Romanian → English</h2><table>${G.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table>`}
+function gl(){videos(null);$('#app').innerHTML=`<p class="k">Glossary</p><h2>Romanian → English</h2><table>${G.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table>`}
 function go(i){wi=i;nav();i==W.length+1?gl():np()}
 function check(){const ins=[...document.querySelectorAll('.f input')];let all=1;
 ins.forEach((el,i)=>{const tol=/2 dec/.test(cur.F[i])?0.011:1e-9;const ok=Math.abs(num(el.value)-cur.A[i])<tol;el.className=ok?'ok':'bad';if(!ok)all=0});
