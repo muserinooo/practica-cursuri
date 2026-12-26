@@ -39,15 +39,15 @@
       "id": "S8.5",
       "tip": "text",
       "intrebare": "Proiectează un divizor programabil de frecvență cu K = 74 folosind două numărătoare 74LS192.",
-      "raspuns": "Două 74LS192 cascadate, numără înapoi de la 74 la 0; la golire, Bw comandă reîncărcarea constantei 74",
-      "explicatie": "(1) Capacitate: numărător zecimal pe 2 decade (99 > 74). (2) Două circuite 74LS192 cascadate (unități + zeci), cu Cy/Bw și LD comune. (3) Numărătorul numără înapoi de la 74 la 0; la golire, Bw = 0 comandă LD, care reîncarcă constanta 74 (cod BCD pe intrările de date). Succesiunea stărilor: 74, 73, …, 1, 0, 74, … (4) Deficiența impulsului scurt de încărcare se elimină cu un latch care memorează comanda LD o jumătate de perioadă de ceas — dar atunci constanta realizată este cu 1 mai mare decât cea programată (se programează 73 pentru K = 74)."
+      "raspuns": "Două 74LS192 cascadate, numără înapoi de la 73 la 0; la golire, Bw comandă reîncărcarea constantei 73 (cu latch, constanta realizată este 74)",
+      "explicatie": "(1) Capacitate: numărător zecimal pe 2 decade (99 > 74). (2) Două circuite 74LS192 cascadate (unități + zeci), cu Cy/Bw și LD comune. (3) Numărătorul numără înapoi de la 73 la 0; la golire, Bw = 0 comandă LD, care reîncarcă constanta 73 (cod BCD pe intrările de date). Succesiunea stărilor: 73, 72, …, 1, 0, 73, … (4) Impulsul scurt de încărcare se elimină cu un latch care memorează comanda LD o jumătate de perioadă de ceas — de aceea constanta programată (73) este cu 1 mai mică decât cea realizată (74)."
     },
     {
       "id": "S8.6",
       "tip": "text",
       "intrebare": "În schema divizorului programabil cu K = 74 (S8.5), ce modificări faci ca să obții K = 83, păstrând circuitele 74LS192?",
-      "raspuns": "Nicio modificare de schemă: schimbi doar constanta de pe intrările de date, din 74 în 83",
-      "explicatie": "Nicio modificare de schemă — asta e ideea divizorului programabil: schimbi doar constanta de pe intrările de date, din 74 în 83 (în varianta cu latch, din 73 în 82, din cauza corecției de +1)."
+      "raspuns": "Nicio modificare de schemă: schimbi doar constanta de pe intrările de date, din 73 în 82",
+      "explicatie": "Nicio modificare de schemă — asta e ideea divizorului programabil: schimbi doar constanta de pe intrările de date, din 73 în 82 (în varianta cu latch, din cauza corecției de +1)."
     },
     {
       "id": "S8.7",
@@ -67,10 +67,17 @@
     {
       "id": "S8.9",
       "tip": "calc",
-      "intrebare": "O schemă cu numărător 74193 și bistabil D încarcă alternativ constantele k₁ = 7 și k₂ = 13. Care sunt factorul de divizare și factorul de umplere al semnalului de ieșire?",
+      "intrebare": "O schemă cu numărător 74193 și bistabil D încarcă alternativ constantele k₁ = 7 și k₂ = 13. Care este factorul de divizare al semnalului de ieșire?",
       "raspuns": 20,
-      "explicatie": "Factorul de divizare: K = k₁ + k₂ = 7 + 13 = 20. Factorul de umplere depinde de starea inițială a bistabilului: δ₁ = k₁/(k₁+k₂) = 7/20 = 0,35 (dacă bistabilul pleacă din 0), δ₂ = k₂/(k₁+k₂) = 13/20 = 0,65 (dacă pleacă din 1). Dacă aplicația cere un factor de umplere anume, schema trebuie completată cu o logică de start-up.",
+      "explicatie": "Factorul de divizare: K = k₁ + k₂ = 7 + 13 = 20.",
       "toleranta": 0
+    },
+    {
+      "id": "S8.10",
+      "tip": "text",
+      "intrebare": "În schema de la S8.9 (k₁ = 7, k₂ = 13), care este factorul de umplere al semnalului de ieșire?",
+      "raspuns": "0,35 sau 0,65, în funcție de starea inițială a bistabilului",
+      "explicatie": "Factorul de umplere depinde de starea inițială a bistabilului: δ₁ = k₁/(k₁+k₂) = 7/20 = 0,35 (dacă bistabilul pleacă din 0), δ₂ = k₂/(k₁+k₂) = 13/20 = 0,65 (dacă pleacă din 1). Dacă aplicația cere un factor de umplere anume, schema trebuie completată cu o logică de start-up."
     }
   ]
 }

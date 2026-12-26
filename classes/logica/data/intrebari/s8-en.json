@@ -35,17 +35,17 @@
       "tip": "mcq"
     },
     {
-      "explicatie": "(1) Capacity: a decimal counter on 2 decades (99 > 74). (2) Two cascaded 74LS192 circuits (units + tens), with Cy/Bw and LD common. (3) The counter counts down from 74 to 0; on emptying, Bw = 0 commands LD, which reloads the constant 74 (BCD code on the data inputs). State sequence: 74, 73, …, 1, 0, 74, … (4) The short load pulse deficiency is eliminated with a latch that holds the LD command for half a clock period — but then the realised constant is 1 greater than the programmed one (program 73 for K = 74).",
+      "explicatie": "(1) Capacity: a decimal counter on 2 decades (99 > 74). (2) Two cascaded 74LS192 circuits (units + tens), with Cy/Bw and LD common. (3) The counter counts down from 73 to 0; on emptying, Bw = 0 commands LD, which reloads the constant 73 (BCD code on the data inputs). State sequence: 73, 72, …, 1, 0, 73, … (4) The short load pulse is eliminated with a latch that holds the LD command for half a clock period — that is why the programmed constant (73) is 1 less than the realised one (74).",
       "id": "S8.5",
       "intrebare": "Design a programmable frequency divider with K = 74 using two 74LS192 counters.",
-      "raspuns": "Two cascaded 74LS192s, counting down from 74 to 0; on emptying, Bw commands reloading the constant 74",
+      "raspuns": "Two cascaded 74LS192s, counting down from 73 to 0; on emptying, Bw commands reloading the constant 73 (with the latch, the realised constant is 74)",
       "tip": "text"
     },
     {
-      "explicatie": "No circuit change — that is the idea of the programmable divider: just change the constant on the data inputs, from 74 to 83 (in the latch variant, from 73 to 82, because of the +1 correction).",
+      "explicatie": "No circuit change — that is the idea of the programmable divider: just change the constant on the data inputs, from 73 to 82 (in the latch variant, because of the +1 correction).",
       "id": "S8.6",
       "intrebare": "In the programmable divider circuit with K = 74 (S8.5), what changes do you make to get K = 83, keeping the 74LS192 circuits?",
-      "raspuns": "No circuit change: just change the constant on the data inputs, from 74 to 83",
+      "raspuns": "No circuit change: just change the constant on the data inputs, from 73 to 82",
       "tip": "text"
     },
     {
@@ -64,12 +64,19 @@
       "tip": "text"
     },
     {
-      "explicatie": "Division factor: K = k₁ + k₂ = 7 + 13 = 20. The duty cycle depends on the flip-flop's initial state: δ₁ = k₁/(k₁+k₂) = 7/20 = 0.35 (if the flip-flop starts from 0), δ₂ = k₂/(k₁+k₂) = 13/20 = 0.65 (if it starts from 1). If the application requires a specific duty cycle, the circuit must be completed with start-up logic.",
+      "explicatie": "Division factor: K = k₁ + k₂ = 7 + 13 = 20.",
       "id": "S8.9",
-      "intrebare": "A circuit with a 74193 counter and a D flip-flop alternately loads constants k₁ = 7 and k₂ = 13. What are the division factor and the duty cycle of the output signal?",
+      "intrebare": "A circuit with a 74193 counter and a D flip-flop alternately loads constants k₁ = 7 and k₂ = 13. What is the division factor of the output signal?",
       "raspuns": 20,
       "tip": "calc",
       "toleranta": 0
+    },
+    {
+      "explicatie": "The duty cycle depends on the flip-flop's initial state: δ₁ = k₁/(k₁+k₂) = 7/20 = 0.35 (if the flip-flop starts from 0), δ₂ = k₂/(k₁+k₂) = 13/20 = 0.65 (if it starts from 1). If the application requires a specific duty cycle, the circuit must be completed with start-up logic.",
+      "id": "S8.10",
+      "intrebare": "In the circuit from S8.9 (k₁ = 7, k₂ = 13), what is the duty cycle of the output signal?",
+      "raspuns": "0.35 or 0.65, depending on the flip-flop's initial state",
+      "tip": "text"
     }
   ],
   "saptamana": "S8"
