@@ -102,12 +102,13 @@
     svg.innerHTML = '';
     document.getElementById('nrStari').textContent = states.length;
     // transitions first (under states)
-    trans.forEach(function(t){
+    trans.forEach(function(t, ti){
       var a = states[t.from], b = states[t.to];
       if (!a || !b) return;
       var line = document.createElementNS(NS,'line');
       if (a === b) {
         var c = document.createElementNS(NS,'circle');
+        c.setAttribute('data-t', ti); // indexul tranziției, pentru animația is-firing
         c.setAttribute('cx', a.x); c.setAttribute('cy', a.y - 34); c.setAttribute('r', 16);
         c.setAttribute('fill','none'); c.setAttribute('stroke','#334155'); c.setAttribute('stroke-width','2');
         svg.appendChild(c);
@@ -119,6 +120,7 @@
       }
       var dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx,dy) || 1;
       var x1 = a.x + dx/len*30, y1 = a.y + dy/len*30, x2 = b.x - dx/len*34, y2 = b.y - dy/len*34;
+      line.setAttribute('data-t', ti); // indexul tranziției, pentru animația is-firing
       line.setAttribute('x1',x1); line.setAttribute('y1',y1); line.setAttribute('x2',x2); line.setAttribute('y2',y2);
       line.setAttribute('stroke','#334155'); line.setAttribute('stroke-width','2');
       line.setAttribute('marker-end','url(#arr)');
@@ -346,6 +348,7 @@
   document.getElementById('simClk').onclick = function(){
     if (cur == null) { document.getElementById('simLog').textContent = 'Adaugă mai întâi stări pe planșă.'; return; }
     var t = nextStateFor(cur, simX);
+    var firedIdx = t ? trans.indexOf(t) : -1;
     if (!t) { logLines.push('Din ' + nameOf(states[cur]) + ' cu x=' + simX + ': nicio tranziție definită.'); }
     else {
       var y = type === 'Moore' ? states[t.to].out : t.output;
@@ -355,6 +358,10 @@
     if (logLines.length > 8) logLines.shift();
     document.getElementById('simLog').innerHTML = logLines.join('<br>');
     render();
+    if (firedIdx >= 0) {
+      var edge = svg.querySelector('[data-t="' + firedIdx + '"]');
+      if (edge) edge.classList.add('is-firing');
+    }
   };
   render();
 })();
