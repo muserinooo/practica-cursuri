@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Progres — Practică interactivă</title>
-<meta name="description" content="Tabloul global de progres pentru cele trei clase: quizuri, laboratoare și serie de zile consecutive.">
+<meta name="description" content="Tabloul global de progres pentru cele patru clase: quizuri, laboratoare și serie de zile consecutive.">
 <link rel="stylesheet" href="../../css/main.css">
 <link rel="stylesheet" href="../../css/chrome.css">
 </head>
@@ -14,7 +14,7 @@
 <main class="hub-container">
   <section class="hub-hero">
     <h1>Progresul tău</h1>
-    <p class="hub-hero-descriere">Tot progresul, pentru toate cele trei clase, într-un singur loc. Datele stau doar în browserul tău.</p>
+    <p class="hub-hero-descriere">Tot progresul, pentru toate cele patru clase, într-un singur loc. Datele stau doar în browserul tău.</p>
   </section>
 
   <section aria-labelledby="titlu-serie" class="hub-widget-progres">
@@ -73,7 +73,7 @@
     var elZi = document.getElementById("progres-ultima-zi");
     if (elZi) elZi.textContent = global.streak.ultimaZi || "—";
     var quizuri = 0, laburi = 0;
-    ["logica", "algebra", "analiza"].forEach(function (id) {
+    ["logica", "algebra", "analiza", "informatica"].forEach(function (id) {
       var inreg = window.Progres.getProgress(id);
       quizuri += numarCompletate(inreg.quizuri);
       laburi += numarCompletate(inreg.laburi);
@@ -100,9 +100,20 @@
             '<span class="hub-bara-progres" role="progressbar" aria-label="Progres ' + clasa.titlu + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '">' +
             '<span class="hub-bara-progres-umplere" style="width: ' + pct + '%"></span></span>' +
             '<span class="hub-card-progres-text">' + pct + "% completat · " +
-            numarCompletate(inreg.quizuri) + " quizuri · " + numarCompletate(inreg.laburi) + " laboratoare</span>" +
-            '<span class="hub-muted">Ultima activitate: ' + (inreg.ultima || "—") + "</span>" +
-            '<span><a class="hub-buton" href="../../' + clasa.link + '">Deschide clasa →</a></span>';
+            numarCompletate(inreg.quizuri) + " quizuri · " + numarCompletate(inreg.laburi) + " laboratoare</span>";
+          /* "Ultima activitate" vine din localStorage (poate dintr-un import) —
+             se pune cu textContent, niciodată cu innerHTML. */
+          var ult = document.createElement("span");
+          ult.className = "hub-muted";
+          ult.textContent = "Ultima activitate: " + (inreg.ultima || "—");
+          card.appendChild(ult);
+          var leg = document.createElement("span");
+          var aClasa = document.createElement("a");
+          aClasa.className = "hub-buton";
+          aClasa.href = "../../" + clasa.link;
+          aClasa.textContent = "Deschide clasa →";
+          leg.appendChild(aClasa);
+          card.appendChild(leg);
           container.appendChild(card);
         });
       })

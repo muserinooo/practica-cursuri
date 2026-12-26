@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Progress — Interactive practice</title>
-<meta name="description" content="Global progress overview for the three classes: quizzes, labs and consecutive-day streak.">
+<meta name="description" content="Global progress overview for the four classes: quizzes, labs and consecutive-day streak.">
 <link rel="stylesheet" href="../../css/main.css">
 <link rel="stylesheet" href="../../css/chrome.css">
 </head>
@@ -14,7 +14,7 @@
 <main class="hub-container">
   <section class="hub-hero">
     <h1>Your progress</h1>
-    <p class="hub-hero-descriere">All progress, for all three classes, in one place. Data stays only in your browser.</p>
+    <p class="hub-hero-descriere">All progress, for all four classes, in one place. Data stays only in your browser.</p>
   </section>
 
   <section aria-labelledby="titlu-serie" class="hub-widget-progres">
@@ -73,7 +73,7 @@
     var elZi = document.getElementById("progres-ultima-zi");
     if (elZi) elZi.textContent = global.streak.ultimaZi || "—";
     var quizuri = 0, laburi = 0;
-    ["logica", "algebra", "analiza"].forEach(function (id) {
+    ["logica", "algebra", "analiza", "informatica"].forEach(function (id) {
       var inreg = window.Progres.getProgress(id);
       quizuri += numarCompletate(inreg.quizuri);
       laburi += numarCompletate(inreg.laburi);
@@ -100,9 +100,20 @@
             '<span class="hub-bara-progres" role="progressbar" aria-label="Progress ' + (clasa.titlu_en || clasa.titlu) + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '">' +
             '<span class="hub-bara-progres-umplere" style="width: ' + pct + '%"></span></span>' +
             '<span class="hub-card-progres-text">' + pct + "% complete · " +
-            numarCompletate(inreg.quizuri) + " quizzes · " + numarCompletate(inreg.laburi) + " labs</span>" +
-            '<span class="hub-muted">Last activity: ' + (inreg.ultima || "—") + "</span>" +
-            '<span><a class="hub-buton" href="../../' + clasa.link + (clasa.id === "logica" ? "index-en.html" : "") + '">Open class →</a></span>';
+            numarCompletate(inreg.quizuri) + " quizzes · " + numarCompletate(inreg.laburi) + " labs</span>";
+          /* "Last activity" comes from localStorage (possibly an import) —
+             set with textContent, never innerHTML. */
+          var ult = document.createElement("span");
+          ult.className = "hub-muted";
+          ult.textContent = "Last activity: " + (inreg.ultima || "—");
+          card.appendChild(ult);
+          var leg = document.createElement("span");
+          var aClasa = document.createElement("a");
+          aClasa.className = "hub-buton";
+          aClasa.href = "../../" + clasa.link + ((clasa.id === "logica" || clasa.id === "informatica") ? "index-en.html" : "");
+          aClasa.textContent = "Open class →";
+          leg.appendChild(aClasa);
+          card.appendChild(leg);
           container.appendChild(card);
         });
       })
