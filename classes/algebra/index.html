@@ -1,0 +1,350 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Linear Algebra &amp; Geometry — practice</title>
+<meta name="claude:search" content="Practice worksheet site for a Romanian university course in linear algebra and analytic geometry, seminars 1 to 14. Randomized problems with the formal Romanian statement and a plain English translation, tips with video links, study notes, prerequisite math and a Romanian-English glossary. Looks like ink on paper.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="../../css/main.css">
+<style>
+:root{--p:#f3eee2;--i:#1e1c18;--m:#6a645a;--r:#a3261f;--l:#cdc4ae;--c:#faf7ef;--g:#2f6b3a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--p:#14120e;--i:#e9e3d4;--m:#9d9686;--r:#e27a6e;--l:#3b372d;--c:#1b1913;--g:#7cc58a}}
+:root[data-theme="dark"]{--p:#14120e;--i:#e9e3d4;--m:#9d9686;--r:#e27a6e;--l:#3b372d;--c:#1b1913;--g:#7cc58a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--p);color:var(--i);font:17px/1.55 Charter,"Iowan Old Style",Georgia,serif}
+main{max-width:40rem;margin:auto;padding:1.4rem 1rem 4rem}
+.k{font:600 .72rem/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--r);margin:1.4rem 0 .4rem}
+h1{font-size:1.5rem;line-height:1.2;margin:.2rem 0 .5rem;font-weight:600}
+h2{font-size:1.15rem;margin:.2rem 0;font-weight:600}
+.sub,.en2{color:var(--m);margin:.2rem 0 .8rem}
+.sw{font-size:.85rem;color:var(--m)}
+nav{display:flex;gap:.35rem;overflow-x:auto;padding:.7rem 0;border-bottom:2px solid var(--i)}
+nav button{flex:none;min-width:2.5rem;height:2.5rem;border:1px solid var(--l);background:none;color:var(--i);font:inherit;border-radius:2px;padding:0 .4rem}
+nav button.on{background:var(--i);color:var(--p);border-color:var(--i)}
+details{border-bottom:1px solid var(--l);padding:.6rem 0}summary{cursor:pointer;color:var(--r)}
+a{color:var(--r)}
+.card{margin-top:1.2rem;padding:1rem 0 0;border-top:1px solid var(--l)}
+.ro{font-size:1.08rem;margin:0 0 .8rem}
+.en{border-left:3px solid var(--r);padding-left:.8rem;color:var(--m);font-size:.95rem;margin:.2rem 0 1rem}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(7rem,1fr));gap:.8rem 1rem;margin-bottom:1rem}
+label{font:.75rem ui-monospace,Menlo,monospace;color:var(--m);display:block}
+input[type=text]{width:100%;box-sizing:border-box;font:1.05rem ui-monospace,Menlo,monospace;color:var(--i);background:none;border:0;border-bottom:1.5px solid var(--i);padding:.35rem .1rem;border-radius:0}
+input.bad{border-color:var(--r)}input.ok{border-color:var(--g)}
+.bt{display:flex;flex-wrap:wrap;gap:.5rem}
+.b{font:inherit;font-size:.95rem;background:var(--i);color:var(--p);border:1px solid var(--i);padding:.5rem .85rem;border-radius:2px}
+.b.o{background:none;color:var(--i)}
+.tp{background:var(--c);border:1px solid var(--l);padding:.8rem;margin-top:1rem;font-size:.95rem}
+.good{color:var(--g)}.bd{color:var(--r)}.tp ol{margin:.5rem 0 .6rem 1.1rem;padding:0}.tp li{margin:.4rem 0}
+.wk{background:var(--c);border:1px solid var(--l);padding:.2rem 1rem .9rem;margin-top:1rem}.wk .k{margin:.9rem 0 .2rem}
+.st{display:flex;gap:.75rem;padding:.75rem 0;border-top:1px solid var(--l);font-size:.97rem}.st:first-of-type{border-top:0}
+.n{flex:none;width:1.6rem;height:1.6rem;box-sizing:border-box;border:1.5px solid var(--r);color:var(--r);border-radius:50%;display:grid;place-items:center;font:600 .8rem ui-monospace,Menlo,monospace}
+.st.fin{border-top:2px solid var(--g)}.st.fin .n{background:var(--g);border-color:var(--g);color:var(--p)}
+code{font:.9em ui-monospace,Menlo,monospace;background:var(--p);border:1px solid var(--l);padding:.05rem .3rem;border-radius:3px}
+.mx{display:inline-flex;flex-direction:column;vertical-align:middle;border-left:2px solid var(--i);border-right:2px solid var(--i);border-radius:5px;padding:.15rem .45rem;margin:.1rem .3rem;font:.95rem ui-monospace,Menlo,monospace}
+.mx i{display:flex;font-style:normal}.mx u{text-decoration:none;min-width:2.4ch;text-align:right;padding:0 .3rem}
+.ans{display:flex;flex-wrap:wrap;gap:.5rem;margin:.8rem 0 .4rem}.ans span{border:1.5px solid var(--g);color:var(--g);padding:.25rem .6rem;border-radius:2px;font:.9rem ui-monospace,Menlo,monospace}
+.sc{font:.8rem ui-monospace,Menlo,monospace;color:var(--m);margin-top:1.4rem}
+table{border-collapse:collapse;width:100%;font-size:.95rem}td{border-bottom:1px solid var(--l);padding:.4rem .3rem;vertical-align:top}td:first-child{color:var(--r);width:48%}
+.noen .en,.noen .en2{display:none}
+</style></head><body data-clasa="algebra">
+<div id="header"></div><main>
+<p class="k">ALGA · seminars 1–14</p><h1>Linear Algebra &amp; Geometry — practice</h1>
+<p class="sub">Same problem types as your seminar PDF, new numbers every time. Formal Romanian statement on top, plain English under it.</p>
+<label class="sw"><input type="checkbox" id="en" checked> show plain English</label>
+<nav id="nav"></nav><div id="app"></div></main>
+<script>
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),nz=(a,b)=>{let x;do x=R(a,b);while(!x);return x},
+f=x=>String(x).replace('-','−'),V=v=>'('+v.map(f).join(', ')+')',gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a),
+fr=(n,d=1)=>{const g=gcd(n,d)||1;n/=g;d/=g;if(d<0){n=-n;d=-d}return f(d==1?n:n+'/'+d)},
+d2=(a,b,c,d)=>a*d-b*c,
+d3=m=>m[0][0]*d2(m[1][1],m[1][2],m[2][1],m[2][2])-m[0][1]*d2(m[1][0],m[1][2],m[2][0],m[2][2])+m[0][2]*d2(m[1][0],m[1][1],m[2][0],m[2][1]),
+dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],
+rv=n=>Array.from({length:n},()=>R(-3,3)),z0=v=>v.every(x=>!x),
+L0=(c,v,k=0)=>c.map((x,i)=>x?(x<0?' − ':' + ')+(Math.abs(x)==1?'':Math.abs(x))+v[i]:'').join('')+(k?(k<0?' − ':' + ')+Math.abs(k):''),
+L=(...a)=>(L0(...a).replace(/^ \+ /,'').replace(/^ − /,'−')||'0'),
+co=k=>k==1?'':k==-1?'−':f(k),XYZ=['x','y','z'],IJK=['ī','j̄','k̄'],
+cols=(vs,w,k)=>[0,1,2].map(i=>[0,1,2].map(j=>(j==k?w:vs[j])[i]));
+
+const g1a=()=>{let vs,w,D;do{vs=[rv(3),rv(3),rv(3)];w=[R(-4,5),R(-4,5),R(-4,5)];D=d3(cols(vs,w,-1))}while(!D);
+const N=[0,1,2].map(k=>d3(cols(vs,w,k)));
+return{ro:`Fie S = {v₁ = ${V(vs[0])}, v₂ = ${V(vs[1])}, v₃ = ${V(vs[2])}}. Verificați dacă S este o bază a spațiului vectorial R³/R și, în caz afirmativ, determinați coordonatele vectorului v = ${V(w)} în baza S.`,
+en:`Do v₁, v₂, v₃ form a basis of ℝ³? (Put them as the columns of a 3×3 matrix A: a basis means det A ≠ 0.) If yes, write v = k₁v₁ + k₂v₂ + k₃v₃; the numbers k₁, k₂, k₃ are v’s coordinates in this basis. Fractions like 23/4 are fine.`,
+F:['det A','k₁','k₂','k₃'],A:[D,...N.map(n=>n/D)],
+sol:[`det A = ${f(D)} ≠ 0 ⇒ S liniar independentă; card S = 3 = dim R³ ⇒ S este bază.`,`Cramer: kᵢ = Dᵢ/det A ⇒ (k₁, k₂, k₃) = (${N.map(n=>fr(n,D)).join(', ')}).`],
+how:[`Put v₁, v₂, v₃ in as **columns**: A = {${vs.map(v=>f(v[0])).join(' ')}|${vs.map(v=>f(v[1])).join(' ')}|${vs.map(v=>f(v[2])).join(' ')}}`,`**det A = ${f(D)} ≠ 0**, so the vectors are independent. Three independent vectors in ℝ³ are a basis. (If det A were 0 you would stop here: not a basis.)`,`Coordinates: solve k₁v₁ + k₂v₂ + k₃v₃ = v, i.e. A·k = v. Cramer: swap column j of A for v and take that determinant: D₁ = ${f(N[0])}, D₂ = ${f(N[1])}, D₃ = ${f(N[2])}.`,`Divide each by det A: **(k₁, k₂, k₃) = (${N.map(n=>fr(n,D)).join(', ')})**. Check by recombining: k₁v₁ + k₂v₂ + k₃v₃ must give back v.`],tip:`Vectors as columns, 3×3 determinant: nonzero means independent, and 3 independent vectors in ℝ³ are automatically a basis. For the coordinates solve A·k = v with Cramer: replace column j by v, take the determinant, divide by det A.`}};
+
+const g1b=()=>{const a=R(-3,3),b=R(-3,3),c=nz(-3,3),X=['x','y','z','t'],t=R(0,2),F=['dim S (0 if not a subspace)'],S='Verificați dacă S = {(x, y, z, t) ∈ R⁴ | ',E=' } ⊂ R⁴ este subspațiu vectorial și, în caz afirmativ, aflați o bază și dimensiunea lui.',
+en=`A subspace is a flat piece of ℝ⁴ through the origin that stays inside itself when you add vectors or scale them. Is S one? If so, how many free parameters does it have (= its dimension)?`;
+if(!t){const d=nz(-5,5);return{ro:S+L([1,a,b,c],X)+` = ${f(d)}`+E,en,F,A:[0],sol:[`(0,0,0,0) nu verifică ecuația (0 ≠ ${f(d)}) ⇒ S nu este subspațiu vectorial.`],how:[`Test the zero vector first; it is the fastest way to rule out a subspace.`,`Plug (x, y, z, t) = (0, 0, 0, 0) into ${L([1,a,b,c],X)} = ${f(d)}: the left side is 0 but the right side is ${f(d)}.`,`0 ≠ ${f(d)}, so (0, 0, 0, 0) ∉ S. S is <b>not</b> a subspace, so the answer is 0.`],tip:`A subspace must contain the zero vector. Plug (0,0,0,0) into the equation: it gives 0 = ${f(d)}, which is false, so S is not a subspace.`}}
+if(t==1)return{ro:S+L([1,a,b,c],X)+' = 0'+E,en,F,A:[3],sol:[`Ecuația se rezolvă în x = ${L([-a,-b,-c],['y','z','t'])} ⇒ y, z, t parametri liberi ⇒ dim S = 3.`],how:[`The right side is 0, so S passes through the origin. Adding two solutions adds 0 + 0 = 0 and scaling keeps 0, so S is closed under both: it is a subspace.`,`Solve for x: x = ${L([-a,-b,-c],['y','z','t'])}.`,`y, z, t can be anything: 3 free parameters, so dim S = 3. A basis: take (y, z, t) = (1,0,0), (0,1,0), (0,0,1) and compute x each time.`],tip:`One equation in 4 unknowns, with 0 on the right: solve for x. The other three variables are free, so dimension 3. Basis: set one free variable to 1 and the others to 0, three times.`};
+const k=nz(-3,3);return{ro:S+L([1,a,b,c],X)+` = 0, z = ${co(k)}y`+E,en,F,A:[2],sol:[`z = ${co(k)}y; înlocuind în prima ecuație, x se exprimă prin y și t ⇒ y, t parametri liberi ⇒ dim S = 2.`],how:[`Both equations are linear with 0 on the right, so S is a subspace (the sum and scalar checks just reuse the same equations).`,`Use z = ${co(k)}y to eliminate z from the first equation, then solve for x. Now x depends only on y and t.`,`Free parameters: y and t, so dim S = 2. A basis: take (y, t) = (1, 0) and (0, 1), computing x and z each time.`],tip:`Two independent equations in 4 unknowns leave 4 − 2 = 2 free variables. Use z = ${co(k)}y to eliminate z, then solve for x. Free: y and t.`}};
+
+const g2=()=>{let T,B;do{T=[[R(-2,3),R(-2,3)],[R(-2,3),R(-2,3)]];B=[[R(-3,3),R(-3,3)],[R(-3,3),R(-3,3)]]}while(!d2(...T[0],...T[1])||!d2(...B[0],...B[1]));
+const C=[0,1].map(i=>[0,1].map(j=>B[i][0]*T[0][j]+B[i][1]*T[1][j])),c=(M,j)=>[M[0][j],M[1][j]],dB=d2(B[0][0],B[0][1],B[1][0],B[1][1]);
+return{ro:`În R² se dau bazele B = {b₁ = ${V(c(B,0))}, b₂ = ${V(c(B,1))}} și B′ = {b′₁ = ${V(c(C,0))}, b′₂ = ${V(c(C,1))}}. Determinați matricea de trecere T de la baza B la baza B′.`,
+en:`Write each new vector as a mix of the old ones: b′₁ = t₁₁b₁ + t₂₁b₂ and b′₂ = t₁₂b₁ + t₂₂b₂. The coefficients of b′ⱼ make column j of T. Enter the four entries.`,
+F:['t₁₁','t₁₂','t₂₁','t₂₂'],A:[T[0][0],T[0][1],T[1][0],T[1][1]],
+sol:[`Coloanele lui T sunt coordonatele vectorilor b′₁, b′₂ în baza B: T = B⁻¹·C.`,`T = [${T[0].map(f).join(', ')} ; ${T[1].map(f).join(', ')}]`],
+how:[`Each column of T says how to build one new vector from the old ones: b′₁ = t₁₁b₁ + t₂₁b₂.`,`For b′₁ = ${V(c(C,0))} write it coordinate by coordinate: ${f(B[0][0])}t₁₁ + ${f(B[0][1])}t₂₁ = ${f(C[0][0])} and ${f(B[1][0])}t₁₁ + ${f(B[1][1])}t₂₁ = ${f(C[1][0])}.`,`Solve it with Cramer’s rule. det B = ${f(dB)}. t₁₁ = ${f(d2(C[0][0],B[0][1],C[1][0],B[1][1]))}/${f(dB)} = **${f(T[0][0])}** and t₂₁ = ${f(d2(B[0][0],C[0][0],B[1][0],C[1][0]))}/${f(dB)} = **${f(T[1][0])}**. That is column 1.`,`Same system with b′₂ = ${V(c(C,1))} on the right: t₁₂ = ${f(d2(C[0][1],B[0][1],C[1][1],B[1][1]))}/${f(dB)} = **${f(T[0][1])}** and t₂₂ = ${f(d2(B[0][0],C[0][1],B[1][0],C[1][1]))}/${f(dB)} = **${f(T[1][1])}**. That is column 2.`,`Put the columns together: **T = {${T[0].map(f).join(' ')}|${T[1].map(f).join(' ')}}**.`,`Check: B·T must give back {${C[0].map(f).join(' ')}|${C[1].map(f).join(' ')}}, the matrix whose columns are b′₁ and b′₂.`],tip:`Column j of T answers: “how much b₁ and how much b₂ do I need to build b′ⱼ?” That is a 2×2 system for each column. Shortcut: T = B⁻¹C, where B and C have the basis vectors as columns.`}};
+
+const g3=()=>{const r=R(1,3);let M,a,b;
+if(r==3)do M=[rv(3),rv(3),rv(3)];while(!d3(M));
+else if(r==2){do{a=rv(3);b=rv(3)}while(z0(cr(a,b)));const p=nz(-2,2),q=nz(-2,2);M=[a,b,a.map((x,i)=>p*x+q*b[i])]}
+else{do a=rv(3);while(z0(a));const k1=nz(-2,2),k2=nz(-2,2);M=[a,a.map(x=>x*k1),a.map(x=>x*k2)]}
+return{ro:`Fie f : R³ → R³, f(x, y, z) = (${M.map(m=>L(m,XYZ)).join(', ')}). Aflați rangul și defectul lui f.`,
+en:`Rank = how many independent directions the outputs can fill (dimension of the image). Defect = dimension of the kernel (the inputs that get crushed to 0). They always add up to 3.`,
+F:['rank f','defect f'],A:[r,3-r],sol:[`Matricea lui f are rangul ${r} ⇒ dim Im f = ${r}; din teorema rang–defect: def f = 3 − ${r} = ${3-r}.`],
+how:[`Write the matrix of f, one row per output: A = {${M.map(m=>m.map(f).join(' ')).join('|')}}`,`Row-reduce it (or spot a row that is a combination of the others) and count the rows that survive: ${r}.`,`So **rank f = ${r}**. That is dim Im f.`,`Rank–nullity: rank + defect = 3, so **defect = 3 − ${r} = ${3-r}**. That is dim Ker f.`],tip:`Write the matrix with one row per output, e.g. first row = coefficients of x, y, z in the first output. Row-reduce: the number of nonzero rows is the rank. Then defect = 3 − rank.`}};
+
+const g4=()=>{const l1=R(-4,3);let l2;do l2=R(-4,4);while(l2<=l1);const a=R(-2,2),b=R(-2,2),P=[[1,a],[b,1+a*b]],Q=[[1+a*b,-a],[-b,1]],
+A=[0,1].map(i=>[0,1].map(j=>P[i][0]*l1*Q[0][j]+P[i][1]*l2*Q[1][j])),tr=l1+l2,dt=l1*l2,X=['x₁','x₂'];
+return{ro:`Să se determine valorile și vectorii proprii ai aplicației liniare f : R² → R², f(x₁, x₂) = (${L(A[0],X)}, ${L(A[1],X)}).`,
+en:`An eigenvalue λ is a stretch factor: some nonzero vector v only gets stretched, f(v) = λv. Find them by solving det(A − λI) = 0. Enter the smaller one first. Then an eigenvector for λ₁ can be scaled to (1, t); enter t.`,
+F:['λ₁ (smaller)','λ₂ (larger)','t, with (1, t) an eigenvector for λ₁'],A:[l1,l2,b],
+sol:[`P(λ) = det(A − λI₂) = ${L([1,-tr],['λ²','λ'],dt)} = (${L([1],['λ'],-l1)})(${L([1],['λ'],-l2)}) ⇒ λ₁ = ${f(l1)}, λ₂ = ${f(l2)}.`],
+how:[`Matrix of f: A = {${A[0].map(f).join(' ')}|${A[1].map(f).join(' ')}}`,`Characteristic polynomial: det(A − λI) = (${f(A[0][0])} − λ)(${f(A[1][1])} − λ) − (${f(A[0][1])})(${f(A[1][0])}) = ${L([1,-tr],['λ²','λ'],dt)}.`,`Set it to 0 and factor: (${L([1],['λ'],-l1)})(${L([1],['λ'],-l2)}) = 0.`,`**Eigenvalues: λ₁ = ${f(l1)}, λ₂ = ${f(l2)}.** Check: they add up to the trace ${f(tr)} and multiply to det A = ${f(dt)}.`,`Eigenvector for λ₁ = ${f(l1)}: solve (A − λ₁I)v = 0, i.e. {${f(A[0][0]-l1)} ${f(A[0][1])}|${f(A[1][0])} ${f(A[1][1]-l1)}}·v = 0. Take v₁ = 1 and solve for v₂ (use a row that is not all zeros): **v = (1, ${f(b)})**.`],tip:`For a 2×2 matrix det(A − λI) = λ² − (trace)λ + det A. Here trace = ${f(A[0][0])} + ${f(A[1][1])} = ${f(tr)} and det A = ${f(dt)}. Find two numbers whose sum is ${f(tr)} and product is ${f(dt)}.`}};
+
+const g5=()=>{let x,y,c;do{x=rv(3);y=cr(x,rv(3));const g=gcd(gcd(y[0],y[1]),y[2])||1;y=y.map(v=>v/g);c=cr(x,y)}while(!x[0]||z0(y)||!c[0]);
+return{ro:`În spațiul euclidian (R³, ⟨·,·⟩), cu produsul scalar uzual, se consideră vectorii x = ${V(x)} și y = ${V(y)}. Arătați că sunt ortogonali și determinați z = (1, z₂, z₃) astfel încât {x, y, z} să fie bază ortogonală.`,
+en:`Orthogonal just means perpendicular: ⟨x, y⟩ = 0. Find z (first coordinate 1) that is perpendicular to both x and y, i.e. ⟨x, z⟩ = 0 and ⟨y, z⟩ = 0.`,
+F:['z₂','z₃'],A:[c[1]/c[0],c[2]/c[0]],
+sol:[`⟨x, y⟩ = ${f(dot(x,y))} = 0 ⇒ x ⊥ y.`,`z ∥ x × y = ${V(c)} ⇒ z = (1, ${fr(c[1],c[0])}, ${fr(c[2],c[0])}).`],
+how:[`Orthogonality check: ⟨x, y⟩ = ${x.map((v,i)=>f(v)+'·'+f(y[i])).join(' + ')} = ${f(dot(x,y))}. Zero means perpendicular.`,`z must satisfy ⟨x, z⟩ = 0 and ⟨y, z⟩ = 0. With z = (1, z₂, z₃): ${f(x[0])} + ${f(x[1])}z₂ + ${f(x[2])}z₃ = 0 and ${f(y[0])} + ${f(y[1])}z₂ + ${f(y[2])}z₃ = 0.`,`Solve that 2×2 system for z₂ and z₃. (Shortcut: x × y = ${V(c)} is perpendicular to both; divide by its first coordinate.)`,`z = (1, ${fr(c[1],c[0])}, ${fr(c[2],c[0])}).`],tip:`Two equations: x₁ + x₂z₂ + x₃z₃ = 0 and the same with y (that is ⟨x,z⟩ = 0 and ⟨y,z⟩ = 0). Or take the cross product x × y, which is perpendicular to both, and divide so the first coordinate is 1.`}};
+
+const g6=()=>{let a,b;do{a=rv(3);b=rv(3)}while(z0(a)||z0(cr(a,b)));const s=dot(a,a),k=dot(b,a),N=b.map((x,i)=>x*s-k*a[i]);
+return{ro:`Folosind procedeul Gram–Schmidt, ortogonalizați sistemul {x₁ = ${V(a)}, x₂ = ${V(b)}} din R³: y₁ = x₁, y₂ = ?`,
+en:`Keep x₁ as the first vector (y₁ = x₁). For y₂, take x₂ and subtract the part of it that points along x₁ (its “shadow”). What is left is perpendicular to x₁. Enter y₂’s three coordinates; fractions are fine.`,
+F:['y₂ first','y₂ second','y₂ third'],A:N.map(n=>n/s),
+sol:[`y₂ = x₂ − (⟨x₂,y₁⟩/⟨y₁,y₁⟩)·y₁ = x₂ − (${fr(k,s)})·x₁ = (${N.map(n=>fr(n,s)).join(', ')}).`],
+how:[`y₁ = x₁ = ${V(a)}.`,`How much of x₂ lies along y₁: ⟨x₂, y₁⟩ / ⟨y₁, y₁⟩ = ${f(k)} / ${f(s)} = ${fr(k,s)}.`,`y₂ = x₂ − (${fr(k,s)})·y₁ = ${V(b)} − (${fr(k,s)})·${V(a)}.`,`Do it coordinate by coordinate: y₂ = (${N.map(n=>fr(n,s)).join(', ')}).`,`Check: ⟨y₁, y₂⟩ must be 0.`],tip:`Shadow coefficient = ⟨x₂,x₁⟩/⟨x₁,x₁⟩ = ${f(k)}/${f(s)}. Multiply it by x₁ and subtract from x₂. Self-check: ⟨y₁, y₂⟩ must come out 0.`}};
+
+const g7=()=>{const a=[R(-4,5),R(-4,5),R(-4,5)],b=[R(-4,5),R(-4,5),R(-4,5)],c=cr(a,b);
+return{ro:`Fie ā = ${L(a,IJK)} și b̄ = ${L(b,IJK)}. Calculați produsul scalar ⟨ā, b̄⟩ și produsul vectorial ā × b̄.`,
+en:`The dot product is one number (multiply matching coordinates, add). The cross product is a new vector perpendicular to both; its i, j, k components go in the last three boxes.`,
+F:['⟨ā, b̄⟩','i','j','k'],A:[dot(a,b),...c],
+sol:[`⟨ā, b̄⟩ = ${f(dot(a,b))}.`,`ā × b̄ = det[ī j̄ k̄; ā; b̄] = ${L(c,IJK)}.`],
+how:[`Dot product: multiply matching coordinates and add: ${a.map((v,i)=>'('+f(v)+')('+f(b[i])+')').join(' + ')} = ${f(dot(a,b))}.`,`Cross product, i-component: a₂b₃ − a₃b₂ = (${f(a[1])})(${f(b[2])}) − (${f(a[2])})(${f(b[1])}) = ${f(c[0])}.`,`j-component: a₃b₁ − a₁b₃ = (${f(a[2])})(${f(b[0])}) − (${f(a[0])})(${f(b[2])}) = ${f(c[1])}. k-component: a₁b₂ − a₂b₁ = (${f(a[0])})(${f(b[1])}) − (${f(a[1])})(${f(b[0])}) = ${f(c[2])}.`,`Check: ⟨ā × b̄, ā⟩ must be 0, since the cross product is perpendicular to both.`],tip:`Dot: a₁b₁ + a₂b₂ + a₃b₃. Cross: i = a₂b₃ − a₃b₂, j = a₃b₁ − a₁b₃, k = a₁b₂ − a₂b₁ (the 3×3 determinant with rows ī j̄ k̄ / a / b).`}};
+
+const g8=()=>{const n=[nz(-4,4),nz(-4,4),R(-4,4)],M=rv(3),D=-dot(n,M);let P,s;do{P=rv(3).map(x=>2*x);s=dot(n,P)+D}while(!s);
+return{ro:`Determinați ecuația planului p care conține punctul M${V(M)} și este normal direcției ${V(n)}, sub forma ${L(n,XYZ)} + D = 0 (aflați D), apoi distanța de la P${V(P)} la planul p.`,
+en:`The triple ${V(n)} is the plane’s normal (its “straight up” direction), so the plane is ${L(n,XYZ)} + D = 0. Plug in M to find D. Then give the straight-line distance from P to the plane, rounded to 2 decimals.`,
+F:['D','distance (2 dec.)'],A:[D,Math.abs(s)/Math.sqrt(dot(n,n))],
+sol:[`D = −(a·x₀ + b·y₀ + c·z₀) = −(${f(dot(n,M))}) = ${f(D)}.`,`d = |${f(s)}| / √${dot(n,n)} ≈ ${(Math.abs(s)/Math.sqrt(dot(n,n))).toFixed(2)}.`],
+how:[`The normal is n = ${V(n)}, so the plane is ${L(n,XYZ)} + D = 0.`,`Plug in M${V(M)}: ${f(dot(n,M))} + D = 0, so D = ${f(D)}.`,`Distance: d = |n·P + D| / |n|. Here n·P + D = ${f(s)}.`,`|n| = √(${n.map(v=>f(v)+'²').join(' + ')}) = √${dot(n,n)}.`,`d = ${f(Math.abs(s))} / √${dot(n,n)} ≈ ${(Math.abs(s)/Math.sqrt(dot(n,n))).toFixed(2)}.`],tip:`D = −(a·x₀ + b·y₀ + c·z₀) using the point M and the normal. Distance = |a·Pₓ + b·Pᵧ + c·P_z + D| ÷ √(a² + b² + c²).`}};
+
+const g9=()=>{let a,b,c;do{a=[nz(-3,3),R(-3,3),R(-3,3)];b=rv(3);c=cr(a,b)}while(z0(c));const e=R(-6,6),h=R(-6,6);
+return{ro:`Determinați parametrii directori (l, m, n) ai dreptei d = p₁ ∩ p₂, unde p₁ : ${L(a,XYZ,e)} = 0 și p₂ : ${L(b,XYZ,h)} = 0 (luați v̄₁ × v̄₂ nesimplificat).`,
+en:`A line in 3D is where two planes meet. Its direction must be perpendicular to both plane normals, so it is the cross product of the normals. Enter (l, m, n) without simplifying.`,
+F:['l','m','n'],A:c,sol:[`v̄₁ = ${V(a)}, v̄₂ = ${V(b)} ⇒ v̄₁ × v̄₂ = ${V(c)}.`],
+how:[`Each plane’s normal is its x, y, z coefficients: n₁ = ${V(a)}, n₂ = ${V(b)}. (The constants do not affect direction.)`,`The line lies in both planes, so its direction is perpendicular to both normals: direction = n₁ × n₂.`,`l = (${f(a[1])})(${f(b[2])}) − (${f(a[2])})(${f(b[1])}) = ${f(c[0])}; m = (${f(a[2])})(${f(b[0])}) − (${f(a[0])})(${f(b[2])}) = ${f(c[1])}; n = (${f(a[0])})(${f(b[1])}) − (${f(a[1])})(${f(b[0])}) = ${f(c[2])}.`,`(l, m, n) = ${V(c)}.`],tip:`Read each normal off the coefficients of x, y, z (ignore the constant): ${V(a)} and ${V(b)}. Then cross them, same formula as seminar 7.`}};
+
+const g10=()=>{const h=R(-4,4),k=R(-4,4),r=R(1,5);
+return{ro:`Aduceți ecuația x² + y²${L0([-2*h,-2*k],['x','y'],h*h+k*k-r*r)} = 0 la forma (x − x₀)² + (y − y₀)² = r² și determinați centrul și raza cercului.`,
+en:`This is a circle that has been slid away from the origin. Complete the square in x and in y to read off the center (x₀, y₀) and the radius r.`,
+F:['x₀','y₀','r'],A:[h,k,r],sol:[`(x ${L0([1],[''],-h).replace(/^ /,'')})² + (y ${L0([1],[''],-k).replace(/^ /,'')})² = ${r*r} ⇒ C(${f(h)}, ${f(k)}), r = ${r}.`],
+how:[`Group the x terms and the y terms, constant to the right: (x²${L0([-2*h],['x'])}) + (y²${L0([-2*k],['y'])}) = ${f(r*r-h*h-k*k)}.`,`Complete each square by adding ${h*h} (that is (${f(h)})²) to the x group and ${k*k} (that is (${f(k)})²) to the y group, on both sides.`,`The right side becomes ${f(r*r-h*h-k*k)} + ${h*h} + ${k*k} = ${r*r}.`,`(${L([1],['x'],-h)})² + (${L([1],['y'],-k)})² = ${r*r}: center (${f(h)}, ${f(k)}), radius √${r*r} = ${r}.`],tip:`x² − 2hx = (x − h)² − h². Do the same for y, move all constants to the right: r² = h² + k² − (constant). Center is (h, k).`}};
+
+const g12=()=>{const h=R(-3,3),k=R(-3,3),l=R(-3,3),r=R(1,5);
+return{ro:`Determinați centrul și raza sferei x² + y² + z²${L0([-2*h,-2*k,-2*l],XYZ,h*h+k*k+l*l-r*r)} = 0.`,
+en:`A sphere is a 3D circle: (x − x₀)² + (y − y₀)² + (z − z₀)² = R². Complete the square in all three variables to find the center and radius.`,
+F:['x₀','y₀','z₀','R'],A:[h,k,l,r],sol:[`C(${f(h)}, ${f(k)}, ${f(l)}), R = √${r*r} = ${r}.`],
+how:[`Group each variable, constant to the right: (x²${L0([-2*h],['x'])}) + (y²${L0([-2*k],['y'])}) + (z²${L0([-2*l],['z'])}) = ${f(r*r-h*h-k*k-l*l)}.`,`Complete each square by adding ${h*h}, ${k*k} and ${l*l} to both sides. The right side becomes ${r*r}.`,`(${L([1],['x'],-h)})² + (${L([1],['y'],-k)})² + (${L([1],['z'],-l)})² = ${r*r}: center (${f(h)}, ${f(k)}, ${f(l)}), radius R = √${r*r} = ${r}.`],tip:`Same trick as the circle, three times: x² − 2hx = (x − h)² − h². Then R² = h² + k² + l² − (constant).`}};
+
+const sub=(u,v)=>u.map((x,i)=>x-v[i]),mul=(A,B)=>A.map(r=>B[0].map((_,j)=>r.reduce((s,v,k)=>s+v*B[k][j],0))),
+cv=(M,j)=>M.map(r=>r[j]),rows=m=>m.map(r=>r.map(f).join(' ')).join('|'),
+uni=()=>{const T=[[1,0,0],[0,1,0],[0,0,1]];for(let i=0;i<4;i++){const r=R(0,2),s=(r+R(1,2))%3,k=nz(-2,2);T[r]=T[r].map((v,j)=>v+k*T[s][j])}return T},
+inv3=m=>{const d=d3(m);return[0,1,2].map(i=>[0,1,2].map(j=>{const r=[0,1,2].filter(x=>x!=j),c=[0,1,2].filter(x=>x!=i);return((i+j)%2?-1:1)*d2(m[r[0]][c[0]],m[r[0]][c[1]],m[r[1]][c[0]],m[r[1]][c[1]])/d}))},
+d4=m=>m[0].reduce((s,v,j)=>s+(j%2?-1:1)*v*d3(m.slice(1).map(r=>r.filter((_,k)=>k!=j))),0),
+rk=M=>{M=M.map(r=>r.slice());let r=0;for(let c=0;c<M[0].length&&r<M.length;c++){let p=-1;for(let i=r;i<M.length;i++)if(Math.abs(M[i][c])>1e-9){p=i;break}if(p<0)continue;[M[r],M[p]]=[M[p],M[r]];for(let i=r+1;i<M.length;i++){const k=M[i][c]/M[r][c];M[i]=M[i].map((v,j)=>v-k*M[r][j])}r++}return r},
+fq=x=>{for(let d=1;d<=60;d++){const n=Math.round(x*d);if(Math.abs(x-n/d)<1e-9)return fr(n,d)}return String(+x.toFixed(3))},vq=v=>'('+v.map(fq).join(', ')+')',
+nm=(p,a)=>a.map((v,j)=>p+'₁₂₃'[j]+' = '+V(v)).join(', '),
+FG=()=>{let F;do F=[rv(3),rv(3),rv(3)];while(!d3(F));const T=uni();return{F,T,G:mul(F,T)}},
+mk2=(ro,en,F,A,how,tip)=>({ro,en,F,A,how,tip,sol:['Rezultat: '+how[how.length-1].replace(/\*\*/g,'')]});
+
+const g1c=()=>{let a,b;do{a=rv(3);b=rv(3)}while(a.every((v,i)=>v==b[i]));const X=['x','y','z','t'];
+return mk2(`Fie S = {(x, y, z, t) ∈ R⁴ | ${L([1,...a],X)} = 0} ⊂ R⁴ și T = {(x, y, z, t) ∈ R⁴ | ${L([1,...b],X)} = 0} ⊂ R⁴ subspații vectoriale în R⁴/R. Arătați că S + T = R⁴, dar suma nu este directă.`,
+`S + T is every vector you can write as (something in S) + (something in T). S ∩ T (“∩” = intersection) is what S and T have in common. Enter the dimensions; the last box is 1 if R⁴ = S ⊕ T (a direct sum), otherwise 0.`,
+['dim S','dim T','dim(S ∩ T)','dim(S + T)','direct sum? (1/0)'],[3,3,2,4,0],
+[`Each equation removes one dimension from ℝ⁴: **dim S = 3** and **dim T = 3**.`,`S ∩ T = vectors satisfying both equations. The equations are not multiples of each other, so they are independent: **dim(S ∩ T) = 4 − 2 = 2**.`,`Dimension formula: dim(S + T) = dim S + dim T − dim(S ∩ T) = 3 + 3 − 2 = **4**. A 4-dimensional subspace of ℝ⁴ is all of ℝ⁴, so S + T = ℝ⁴.`,`The sum is direct only if S ∩ T = {0}. Here dim(S ∩ T) = 2 ≠ 0, so it is **not direct**.`],
+`Dimension formula: dim(S+T) = dim S + dim T − dim(S∩T). Two different hyperplanes of ℝ⁴ always meet in a 2-dimensional subspace.`)};
+const g1d=()=>{const a=R(1,4),b=a+R(1,3),c=R(0,1)?0:nz(-5,5),cs=c?f(c)+' + ':'';
+return mk2(`Verificați dacă S = {f | f(${a}) = ${cs}f(${b})} ⊂ V = {f | f : R → R} este subspațiu vectorial.`,
+`V is the vector space of all real functions. S keeps only the functions satisfying the stated condition. Does S contain the zero function, and is it closed under adding and scaling? Enter 1 for yes, 0 for no.`,['subspace? (1 yes, 0 no)'],[c?0:1],
+[`Test the zero function f = 0 in the condition: 0 = ${cs}0.`,c?`That says 0 = ${f(c)}, which is false. So the zero function is not in S.`:`That is true. Next, if f(${a}) = f(${b}) and g(${a}) = g(${b}), then (f+g)(${a}) = (f+g)(${b}) and (αf)(${a}) = (αf)(${b}): both closure rules hold.`,c?`**S is not a subspace. Answer: 0**`:`**S is a subspace** (it is infinite-dimensional, so it has no finite basis). Answer: 1`],
+`Zero test first: put f = 0 into the condition. If a nonzero constant is left over, it fails immediately.`)};
+const g2b=()=>{const{F,T,G}=FG(),fs=[0,1,2].map(j=>cv(F,j)),gs=[0,1,2].map(j=>cv(G,j));
+return mk2(`În spațiul vectorial R³ se consideră sistemele de vectori F = {${nm('f',fs)}} și G = {${nm('g',gs)}}. Arătați că F și G sunt baze și determinați matricea de trecere de la baza F la baza G.`,
+`A transition matrix T lists, column by column, how to build each new vector from the old basis: gⱼ = t₁ⱼf₁ + t₂ⱼf₂ + t₃ⱼf₃. First check both sets are bases (determinant ≠ 0), then find the nine entries.`,
+['det F','det G','t₁₁','t₁₂','t₁₃','t₂₁','t₂₂','t₂₃','t₃₁','t₃₂','t₃₃'],[d3(F),d3(G),...T.flat()],
+[`Put the vectors in as **columns**: F = {${rows(F)}} and G = {${rows(G)}}.`,`**det F = ${f(d3(F))} ≠ 0** and **det G = ${f(d3(G))} ≠ 0**, so both are bases of ℝ³.`,`Column j of T solves F·t = gⱼ (3 equations, 3 unknowns: Cramer or row reduction). Column 1 = ${V(cv(T,0))}, column 2 = ${V(cv(T,1))}, column 3 = ${V(cv(T,2))}.`,`**T = {${rows(T)}}**`,`Check: F·T = {${rows(mul(F,T))}} must equal G.`],
+`Column j of T = coordinates of gⱼ in the basis F. Solve F·t = gⱼ three times, or compute T = F⁻¹G.`)};
+const g2c=()=>{const{F,T,G}=FG(),c=[nz(-4,5),R(-4,5),R(-4,5)],v=cv(mul(F,c.map(x=>[x])),0),k=cv(mul(inv3(T),c.map(x=>[x])),0),fs=[0,1,2].map(j=>cv(F,j)),gs=[0,1,2].map(j=>cv(G,j));
+return mk2(`În R³ se consideră bazele F = {${nm('f',fs)}} și G = {${nm('g',gs)}}. Determinați coordonatele vectorului v = ${L(c,['f₁','f₂','f₃'])} în baza G.`,
+`v is given by its coordinates in F. Find its coordinates in G: the numbers k₁, k₂, k₃ with v = k₁g₁ + k₂g₂ + k₃g₃.`,['k₁','k₂','k₃'],k,
+[`First write v in the standard basis: v = ${L(c,['f₁','f₂','f₃'])} = **${V(v)}**.`,`We need k with G·k = v, where G has g₁, g₂, g₃ as columns: G = {${rows(G)}}.`,`Solve the 3×3 system (Cramer or row reduction): **k = ${V(k)}**`,`Check: ${L(k,['g₁','g₂','g₃'])} should give back ${V(v)}.`],
+`Convert v to ordinary coordinates first (v = F·c), then solve G·k = v.`)};
+const g2d=()=>{let s,pr;const e=k=>[0,1,2,3].map(c=>c==k?1:0);do{s=[0,1].map(()=>[0,1,2,3].map(()=>R(-2,2)));pr=[];for(let i=0;i<4;i++)for(let j=i+1;j<4;j++)if(d4([s[0],s[1],e(i),e(j)]))pr.push([i,j])}while(!pr.length);
+return mk2(`Fie mulțimea S = {s₁ = ${V(s[0])}, s₂ = ${V(s[1])}} liniar independentă. Să se completeze S până la o bază a lui R⁴/R, cu vectori din baza canonică.`,
+`Add two of the standard vectors e₁ = (1,0,0,0), e₂ = (0,1,0,0), e₃ = (0,0,1,0), e₄ = (0,0,0,1) so that all four vectors are independent (their 4×4 determinant is not 0). How many of the 6 possible pairs {eᵢ, eⱼ} work?`,['working pairs (0–6)'],[pr.length],
+[`Four vectors in ℝ⁴ form a basis exactly when their 4×4 determinant is ≠ 0.`,`Try each pair {eᵢ, eⱼ}: compute det[s₁, s₂, eᵢ, eⱼ] and keep the nonzero ones.`,`Working pairs: ${pr.map(q=>'{e'+'₁₂₃₄'[q[0]]+', e'+'₁₂₃₄'[q[1]]+'}').join(', ')}. So S ∪ ${'{e'+'₁₂₃₄'[pr[0][0]]+', e'+'₁₂₃₄'[pr[0][1]]+'}'} is a basis of ℝ⁴.`,`**${pr.length} pairs work.**`],
+`Test pairs of standard vectors: a pair works if the 4×4 determinant with s₁ and s₂ is nonzero. One working pair is enough for the exam.`)};
+const g3b=()=>{const M=mul(uni(),uni()),dt=d3(M),I=inv3(M),X=['x₁','x₂','x₃'];
+return mk2(`Fie f : R³ → R³, f(x₁, x₂, x₃) = (${M.map(r=>L(r,X)).join(', ')}). Verificați dacă f este inversabilă și, în caz afirmativ, determinați f⁻¹.`,
+`f is invertible when its matrix A has det A ≠ 0. The inverse map f⁻¹ has matrix A⁻¹. Enter det A and the nine entries of A⁻¹ (row by row).`,['det A','a₁₁','a₁₂','a₁₃','a₂₁','a₂₂','a₂₃','a₃₁','a₃₂','a₃₃'],[dt,...I.flat()],
+[`The matrix of f has the coefficients as rows: A = {${rows(M)}}.`,`**det A = ${f(dt)} ≠ 0**, so f is invertible.`,`Inverse by cofactors: A⁻¹ = (1/det A)·adj(A). Each entry is a signed 2×2 determinant divided by det A.`,`**A⁻¹ = {${rows(I)}}**`,`So f⁻¹(y) = A⁻¹·y. Check: A·A⁻¹ = I.`],
+`det A ≠ 0 ⇒ invertible. Then A⁻¹ = adj(A)/det A, or row-reduce [A | I] to [I | A⁻¹].`)};
+const g4b=()=>{const t=R(0,2),l=R(-3,3);let m,z;do m=R(-3,3);while(m==l);do z=R(-3,3);while(z==l||z==m);
+const d=t?[l,l,m]:[l,m,z],p=t==1?0:nz(-3,3),q=R(-3,3),s=R(-3,3),A=[[d[0],p,q],[0,d[1],s],[0,0,d[2]]],ev=d.slice().sort((x,y)=>x-y),dg=t<2?1:0;
+return mk2(`Studiați posibilitatea diagonalizării matricei A = (${A.map(r=>r.map(f).join(' ')).join('; ')}).`,
+`A is diagonalizable when it has enough independent eigenvectors: for every eigenvalue, the eigenspace dimension (3 − rank(A − λI)) must equal the number of times λ appears as a root. Enter the eigenvalues (smallest first) and 1 if A is diagonalizable, 0 if not.`,['λ (1st)','λ (2nd)','λ (3rd)','diagonalizable? (1/0)'],[...ev,dg],
+[`A is upper triangular, so its eigenvalues are the diagonal entries: **${ev.map(f).join(', ')}**.`,t?`${f(l)} is a double root. A is diagonalizable only if its eigenspace has dimension 2, i.e. rank(A − ${f(l)}I) = 1.`:`The three eigenvalues are different, so each is a simple root and each eigenspace has dimension 1.`,t?`A − ${f(l)}I = {${[[0,p,q],[0,0,s],[0,0,m-l]].map(r=>r.map(f).join(' ')).join('|')}}. Its rank is **${t==1?1:2}**, so the eigenspace has dimension 3 − ${t==1?1:2} = ${t==1?2:1}.`:`Three different eigenvalues give three independent eigenvectors in ℝ³.`,dg?`**A is diagonalizable.**`:`Eigenspace dimension 1 < multiplicity 2, so **A is not diagonalizable.**`],
+`Triangular matrix: eigenvalues = diagonal. If an eigenvalue repeats, compare rank(A − λI) with what diagonalizability needs (dimension of eigenspace = multiplicity).`)};
+const g5b=()=>{let x,y;do{x=rv(3);y=rv(3)}while(z0(x)||z0(y));const dt=dot(x,y),nx=dot(x,x),ny=dot(y,y);
+return mk2(`Determinați unghiul θ dintre vectorii x = ${V(x)} și y = ${V(y)} din R³, cu produsul scalar uzual ⟨x, y⟩ = x₁y₁ + x₂y₂ + x₃y₃.`,
+`cos θ = ⟨x, y⟩ / (‖x‖·‖y‖). To keep whole numbers, enter ⟨x, y⟩, ‖x‖², ‖y‖² and cos²θ (a fraction).`,['⟨x, y⟩','‖x‖²','‖y‖²','cos²θ'],[dt,nx,ny,dt*dt/(nx*ny)],
+[`⟨x, y⟩ = ${x.map((v,i)=>'('+f(v)+')('+f(y[i])+')').join(' + ')} = **${f(dt)}**.`,`‖x‖² = ${f(nx)} and ‖y‖² = ${f(ny)}.`,`cos θ = ${f(dt)} / √(${f(nx)}·${f(ny)}), so **cos²θ = ${fr(dt*dt,nx*ny)}**, and θ ≈ ${(Math.acos(dt/Math.sqrt(nx*ny))*180/Math.PI).toFixed(1)}°.`],
+`Dot product on top, product of lengths below. Squaring avoids the square roots.`)};
+const g5c=()=>{const a=R(2,4),b=R(0,1)?1:-1,c=R(2,4),u=rv(2);let v;do v=rv(2);while(z0(v));const G2=(p,q)=>a*p[0]*q[0]+b*(p[0]*q[1]+p[1]*q[0])+c*p[1]*q[1],sg=b<0?'−':'+';
+return mk2(`În R²/R se definește (u, v) = ${a}x₁y₁ ${sg} x₁y₂ ${sg} x₂y₁ + ${c}x₂y₂, unde u = (x₁, x₂), v = (y₁, y₂). Pentru u = ${V(u)} și v = ${V(v)} calculați ‖v‖² în raport cu acest produs scalar și cu cel uzual, și (u, v).`,
+`A different inner product changes lengths and angles. Here (u, v) is computed by the formula above, and ‖v‖² = (v, v). Enter ‖v‖² for this product, ‖v‖² for the usual dot product, and the value (u, v) for this product.`,['‖v‖² (this product)','‖v‖² (usual)','(u, v) (this product)'],[G2(v,v),dot(v,v),G2(u,v)],
+[`‖v‖² = (v, v): put u = v = ${V(v)} into the formula: ${a}·${f(v[0])}·${f(v[0])} ${sg} 2·${f(v[0])}·${f(v[1])} + ${c}·${f(v[1])}·${f(v[1])} = **${f(G2(v,v))}**.`,`Usual product: ‖v‖² = ${f(v[0])}² + ${f(v[1])}² = **${f(dot(v,v))}**.`,`(u, v) with u = ${V(u)}: ${a}·${f(u[0])}·${f(v[0])} ${sg} (${f(u[0])}·${f(v[1])} + ${f(u[1])}·${f(v[0])}) + ${c}·${f(u[1])}·${f(v[1])} = **${f(G2(u,v))}**.`],
+`Plug the coordinates into the given formula. For ‖v‖² put u = v. It is not the usual sum of squares.`)};
+const g6b=()=>{let x;do x=[0,1,2].map(()=>[0,1,2,3].map(()=>R(-1,1)));while(rk(x)<3);
+const y1=x[0],s1=dot(y1,y1),c21=dot(x[1],y1)/s1,y2=x[1].map((v,i)=>v-c21*y1[i]),s2=dot(y2,y2),c31=dot(x[2],y1)/s1,c32=dot(x[2],y2)/s2,y3=x[2].map((v,i)=>v-c31*y1[i]-c32*y2[i]);
+return mk2(`Folosind procedeul Gram–Schmidt, ortogonalizați sistemul S = {x₁ = ${V(x[0])}, x₂ = ${V(x[1])}, x₃ = ${V(x[2])}} din R⁴. Aflați y₃.`,
+`Build perpendicular vectors one at a time: y₁ = x₁; y₂ = x₂ minus its shadow on y₁; y₃ = x₃ minus its shadows on y₁ and on y₂. Enter the four coordinates of y₃ (fractions are fine).`,['y₃ first','y₃ second','y₃ third','y₃ fourth'],y3,
+[`y₁ = x₁ = ${V(y1)}.`,`y₂ = x₂ − (⟨x₂,y₁⟩/⟨y₁,y₁⟩)·y₁ = x₂ − (${fq(c21)})·y₁ = **${vq(y2)}**.`,`y₃ = x₃ − (⟨x₃,y₁⟩/⟨y₁,y₁⟩)·y₁ − (⟨x₃,y₂⟩/⟨y₂,y₂⟩)·y₂, with coefficients ${fq(c31)} and ${fq(c32)}.`,`**y₃ = ${vq(y3)}**`,`Check: ⟨y₃,y₁⟩ = 0 and ⟨y₃,y₂⟩ = 0.`],
+`Same formula as two vectors, one extra subtraction: subtract the shadow on y₁ and the shadow on y₂ from x₃.`)};
+const g7b=()=>{let a,b;do{a=[R(-4,5),R(-4,5),R(-4,5)];b=[R(-4,5),R(-4,5),R(-4,5)]}while(z0(cr(a,b)));const dt=dot(a,b),na=dot(a,a),nb=dot(b,b),c=cr(a,b),pr=b.map(v=>v*dt/nb);
+return mk2(`Se consideră vectorii ā = ${L(a,IJK)} și b̄ = ${L(b,IJK)}. Să se determine: a) unghiul dintre cei doi vectori; b) proiecția vectorului ā pe direcția lui b̄; c) înălțimea paralelogramului construit pe ā și b̄, corespunzătoare bazei ā.`,
+`a) cos θ = ⟨ā,b̄⟩/(‖ā‖‖b̄‖); enter cos²θ. b) The projection of ā onto b̄ is the vector (⟨ā,b̄⟩/‖b̄‖²)·b̄; enter its i, j, k components. c) Height = parallelogram area ÷ base = ‖ā × b̄‖/‖ā‖; enter its square.`,['cos²θ','pr i','pr j','pr k','h²'],[dt*dt/(na*nb),...pr,dot(c,c)/na],
+[`a) ⟨ā,b̄⟩ = ${f(dt)}, ‖ā‖² = ${na}, ‖b̄‖² = ${nb}. **cos²θ = ${fr(dt*dt,na*nb)}**.`,`b) pr = (⟨ā,b̄⟩/‖b̄‖²)·b̄ = (${fr(dt,nb)})·${V(b)} = **${vq(pr)}**.`,`c) ā × b̄ = ${V(c)}, so ‖ā × b̄‖² = ${dot(c,c)}. **h² = ${fr(dot(c,c),na)}**.`],
+`Angle from dot product; projection = (dot / ‖b̄‖²)·b̄; height = area ÷ base, where area = ‖ā × b̄‖.`)};
+const g7c=()=>{let P;do P=[0,1,2,3].map(()=>rv(3));while(!d3([sub(P[1],P[0]),sub(P[2],P[0]),sub(P[3],P[0])]));
+const AB=sub(P[1],P[0]),AC=sub(P[2],P[0]),AD=sub(P[3],P[0]),D=d3([AB,AC,AD]),cc=cr(AB,AD);
+return mk2(`Se dau punctele A${V(P[0])}, B${V(P[1])}, C${V(P[2])}, D${V(P[3])}. a) Arătați că vectorii AB, AC și AD sunt necoplanari; b) calculați volumul tetraedrului ABCD; c) calculați aria triunghiului ABD.`,
+`a) Three vectors are non-coplanar when their mixed product (3×3 determinant) is not 0. b) Volume of the tetrahedron = |mixed product| / 6. c) Area of triangle ABD = ½‖AB × AD‖; enter the area squared.`,['det[AB, AC, AD]','volume','area² of ABD'],[D,Math.abs(D)/6,dot(cc,cc)/4],
+[`AB = ${V(AB)}, AC = ${V(AC)}, AD = ${V(AD)}.`,`Mixed product = det of these three rows = **${f(D)}** ≠ 0, so they are not coplanar.`,`Volume = |${f(D)}| / 6 = **${fr(Math.abs(D),6)}**.`,`AB × AD = ${V(cc)}, so area² = ${dot(cc,cc)}/4 = **${fr(dot(cc,cc),4)}**.`],
+`Mixed product = determinant of AB, AC, AD. Tetrahedron volume is a sixth of its absolute value. Triangle area is half the cross product’s length.`)};
+const g7d=()=>{let a1,b2,b3,c1,e2,g3,d1,f2,h3,k2,k0;do{a1=nz(-3,3);b2=nz(-3,3);b3=nz(-3,3);c1=nz(-3,3);e2=nz(-3,3);g3=nz(-3,3);d1=R(-3,3);f2=R(-3,3);h3=R(-3,3);k2=a1*c1+b2*e2+b3*g3;k0=a1*d1+b2*f2+b3*h3}while(!k2);
+return mk2(`Se dau vectorii ā = ${f(a1)}ī + (${L([e2],['λ'],f2)})j̄ + (${L([g3],['λ'],h3)})k̄ și b̄ = (${L([c1],['λ'],d1)})ī + ${f(b2)}j̄ + ${f(b3)}k̄, λ ∈ R. Determinați valoarea lui λ astfel încât ā și b̄ să fie ortogonali.`,
+`Orthogonal means ⟨ā, b̄⟩ = 0. Multiply matching components, add, and solve the resulting equation for λ.`,['λ (fraction OK)'],[-k0/k2],
+[`Orthogonal means ⟨ā, b̄⟩ = 0.`,`⟨ā, b̄⟩ = (${f(a1)})(${L([c1],['λ'],d1)}) + (${L([e2],['λ'],f2)})(${f(b2)}) + (${L([g3],['λ'],h3)})(${f(b3)}) = **${L([k2],['λ'],k0)}**.`,`Set it to 0: **λ = ${fr(-k0,k2)}**`],
+`Dot product of the two component lists, set equal to 0. The λ² terms cancel here, leaving a linear equation.`)};
+const g8b=()=>{let P,n;do{P=[0,1,2].map(()=>rv(3));n=cr(sub(P[1],P[0]),sub(P[2],P[0]))}while(z0(n));const D=-dot(n,P[0]);
+return mk2(`Să se determine ecuația planului determinat de punctele A${V(P[0])}, B${V(P[1])}, C${V(P[2])}. Scrieți-o ca n₁x + n₂y + n₃z + D = 0, cu n = AB × AC (nesimplificat).`,
+`Three points fix a plane. AB and AC lie in the plane, so their cross product is perpendicular to it: that is the normal n. Then D comes from plugging in A.`,['n₁','n₂','n₃','D'],[...n,D],
+[`AB = ${V(sub(P[1],P[0]))}, AC = ${V(sub(P[2],P[0]))}.`,`Normal: n = AB × AC = **${V(n)}**.`,`Plane: ${L(n,XYZ)} + D = 0. Plug in A: ${f(dot(n,P[0]))} + D = 0, so **D = ${f(D)}**.`],
+`Two vectors in the plane (AB, AC), cross them for the normal, then D = −n·A.`)};
+const g8c=()=>{let A,B;do{A=rv(3);B=rv(3)}while(A.every((v,i)=>v==B[i]));const d=sub(B,A);
+return mk2(`Să se determine ecuația dreptei determinată de punctele A${V(A)} și B${V(B)}: x = x₀ + l·t, y = y₀ + m·t, z = z₀ + n·t, cu (l, m, n) = AB. Aflați (l, m, n) și valoarea lui y pentru t = 2.`,
+`A line through two points: start at A and move in the direction AB. Enter the direction (l, m, n) = B − A, and the y-coordinate of the point you reach at t = 2.`,['l','m','n','y at t = 2'],[...d,A[1]+2*d[1]],
+[`Direction: (l, m, n) = B − A = **${V(d)}**.`,`Parametric form: x = ${L([d[0]],['t'],A[0])}, y = ${L([d[1]],['t'],A[1])}, z = ${L([d[2]],['t'],A[2])}.`,`At t = 2: y = ${f(A[1])} + 2·${f(d[1])} = **${f(A[1]+2*d[1])}**`],
+`Direction = B − A (second point minus first). Parametric: A + t·(B − A).`)};
+const g9b=()=>{let n1,n2,v,B,P0;const A=rv(3),D1=R(-5,5),D2=R(-5,5);do{n1=[nz(-3,3),R(-3,3),R(-3,3)];n2=rv(3);v=rv(3);B=rv(3);P0=rv(3)}while(z0(cr(n1,n2))||z0(v)||z0(cr(sub(B,P0),v)));
+const w=sub(B,P0),cw=cr(w,v),s1=dot(n1,A)+D1;
+return mk2(`Se dau planele p₁ : ${L(n1,XYZ,D1)} = 0 și p₂ : ${L(n2,XYZ,D2)} = 0, punctul A${V(A)}, dreapta d care trece prin P₀${V(P0)} și are direcția v̄ = ${V(v)}, și punctul B${V(B)}. Determinați unghiul dintre p₁ și p₂, distanța de la A la p₁ și distanța de la B la d.`,
+`Angle between planes = angle between their normals (use the absolute value). Distance from a point to a plane: |n·A + D|/‖n‖. Distance from a point to a line: ‖(vector from P₀ to B) × v̄‖/‖v̄‖. To avoid square roots, enter cos²φ and the two distances squared.`,['cos²φ','d(A, p₁)²','d(B, d)²'],[dot(n1,n2)**2/(dot(n1,n1)*dot(n2,n2)),s1*s1/dot(n1,n1),dot(cw,cw)/dot(v,v)],
+[`Normals: n₁ = ${V(n1)}, n₂ = ${V(n2)}. ⟨n₁,n₂⟩ = ${f(dot(n1,n2))}, ‖n₁‖² = ${dot(n1,n1)}, ‖n₂‖² = ${dot(n2,n2)}: **cos²φ = ${fr(dot(n1,n2)**2,dot(n1,n1)*dot(n2,n2))}**.`,`Point–plane: n₁·A + D₁ = ${f(s1)}, so **d² = ${f(s1)}²/${dot(n1,n1)} = ${fr(s1*s1,dot(n1,n1))}**.`,`Point–line: P₀B = ${V(w)}, P₀B × v̄ = ${V(cw)}, so **d² = ${dot(cw,cw)}/${dot(v,v)} = ${fr(dot(cw,cw),dot(v,v))}**.`],
+`Plane angle: normals. Point–plane: |n·A + D| ÷ ‖n‖. Point–line: ‖P₀B × v̄‖ ÷ ‖v̄‖.`)};
+const g10b=()=>{const p=R(-3,3),q=R(-3,3),t=R(0,2),tr=`obținut prin translația reperului cu vectorul v̄ = ${L([p,q],[IJK[0],IJK[1]])}`,sx=L([1],['x′'],p),sy=L([1],['y′'],q);
+const en=`Translating the frame by (p, q) means every old point (x, y) becomes (x′, y′) with x = x′ + p and y = y′ + q. Substitute into the equation and tidy up.`;
+if(t==0){const m=nz(-3,3),k=R(-4,4);return mk2(`În reperul xOy se consideră dreapta d : y = ${L([m],['x'],k)}. Scrieți ecuația ei în reperul x′O′y′ ${tr}, sub forma y′ = m·x′ + c′.`,en,['m','c′'],[m,m*p+k-q],
+[`Substitute x = ${sx} and y = ${sy}: ${sy} = ${f(m)}(${sx}) + ${f(k)}.`,`**y′ = ${L([m],['x′'],m*p+k-q)}**`],`Replace x by x′ + p and y by y′ + q, expand, and solve for y′.`)}
+if(t==1){const s=R(1,3);return mk2(`În reperul xOy se consideră parabola P : y² = ${2*s}x. Scrieți ecuația ei în reperul x′O′y′ ${tr}, sub forma y′² + αx′ + βy′ + γ = 0.`,en,['α','β','γ'],[-2*s,2*q,q*q-2*s*p],
+[`Substitute: (${sy})² = ${2*s}(${sx}).`,`Expand: y′² ${L0([2*q],['y′'],q*q)} = ${L([2*s],['x′'],2*s*p)}.`,`**y′² ${L0([-2*s,2*q],['x′','y′'],q*q-2*s*p)} = 0**`],`Replace x, y by x′ + p, y′ + q, expand the square, move everything to the left.`)}
+const sq=[4,9,16],A=sq[R(0,2)];let B;do B=sq[R(0,2)];while(B==A);
+return mk2(`În reperul xOy se consideră elipsa δ : x²/${A} + y²/${B} = 1. Scrieți ecuația ei în reperul x′O′y′ ${tr}, înmulțind cu ${A*B}: ${B}x′² + ${A}y′² + αx′ + βy′ + γ = 0.`,en,['α','β','γ'],[2*B*p,2*A*q,B*p*p+A*q*q-A*B],
+[`Substitute and multiply by ${A*B}: ${B}(${sx})² + ${A}(${sy})² = ${A*B}.`,`Expand: ${B}x′² ${L0([2*B*p],['x′'])} + ${A}y′² ${L0([2*A*q],['y′'])} + ${B*p*p+A*q*q} = ${A*B}.`,`**${B}x′² + ${A}y′² ${L0([2*B*p,2*A*q],['x′','y′'],B*p*p+A*q*q-A*B)} = 0**`],`Replace x, y by x′ + p, y′ + q, clear the denominators, expand, collect.`)};
+const g11=()=>{const a=R(1,4),m=R(1,2),h=R(-3,3),k=R(-3,3),sg=R(0,1)?1:-1,o=sg>0?'+':'−';let b;do b=R(1,4);while(b==a);const ab=a*b*m,K=a*h*h+sg*b*k*k-ab,ca=a==1?'':a,cb=b==1?'':b;
+return mk2(`Scrieți forma canonică (x − x₀)²/A ${o} (y − y₀)²/B = 1 a conicei ${L([a,sg*b,-2*a*h,-2*sg*b*k],['x²','y²','x','y'],K)} = 0 și precizați tipul ei.`,
+`This conic is an ellipse or a hyperbola, shifted off-center. Complete the square for the x terms and the y terms, move the leftover constant to the right, and divide so the right side is 1. Enter the center (x₀, y₀) and the numbers A (under the x part) and B (under the y part).`,['x₀','y₀','A','B'],[h,k,b*m,a*m],
+[`Group: ${ca}(x²${L0([-2*h],['x'])}) ${o} ${cb}(y²${L0([-2*k],['y'])}) = ${f(ab-a*h*h-sg*b*k*k)}.`,`Complete both squares (the y bracket carries a ${sg>0?'plus':'minus'} sign, so mind it): the right side becomes ${ab}.`,`${ca}(${L([1],['x'],-h)})² ${o} ${cb}(${L([1],['y'],-k)})² = ${ab}.`,`Divide by ${ab}: **(${L([1],['x'],-h)})²/${b*m} ${o} (${L([1],['y'],-k)})²/${a*m} = 1**: ${sg>0?'an ellipse':'a hyperbola'}, center (${f(h)}, ${f(k)}).`],
+`Group x terms and y terms, complete both squares, divide by the right side. A minus between the squares means hyperbola. If an xy term existed you would rotate first.`)};
+const g11b=()=>{const s=R(1,3),h=R(-3,3),k=R(-3,3);
+return mk2(`Aduceți la forma canonică ecuația parabolei ${L([1,-2*s,-2*k],['y²','x','y'],k*k+2*s*h)} = 0, adică (y − y₀)² = 2p(x − x₀). Aflați x₀, y₀ și p.`,
+`Only y is squared, so this is a parabola opening sideways. Complete the square in y only, then read off the vertex (x₀, y₀) and the parameter p from (y − y₀)² = 2p(x − x₀).`,['x₀','y₀','p'],[h,k,s],
+[`Move the x terms and the constant right: y²${L0([-2*k],['y'])} = ${L([2*s],['x'],-(k*k+2*s*h))}.`,`Add ${k*k} to both sides to complete the square: (${L([1],['y'],-k)})² = ${2*s}(${L([1],['x'],-h)}).`,`**Vertex (${f(h)}, ${f(k)}), 2p = ${2*s}, so p = ${s}**`],
+`Only one variable is squared: complete the square in that one, and factor the other side as 2p(x − x₀).`)};
+const Y=id=>'https://www.youtube.com/watch?v='+id,S=q=>'https://www.youtube.com/results?search_query='+encodeURIComponent(q),
+PL='https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab',B3='3Blue1Brown · ';
+const W=[
+{ro:'Spații vectoriale, subspații, bază și dimensiune',en:'Vector spaces, subspaces, basis & dimension',g:[g1a,g1b,g1c,g1d],t:'Basis, subspace, dimension',what:'A vector space is a set where you can add vectors and scale them. A subspace is a smaller piece that stays closed under both (it must contain 0). A basis is the smallest set of vectors that can build everything in the space; how many it has is the dimension.',v:[Y('k7RM-ot2NWY'),B3+'Linear combinations, span and basis vectors'],pre:'Solving linear systems; 3×3 determinants; Cramer’s rule; fractions.'},
+{ro:'Bază de vectori. Matricea de trecere',en:'Change of basis & transition matrix',g:[g2,g2b,g2c,g2d],t:'Change of basis',what:'Changing basis is like switching the ruler you measure with. The transition matrix converts coordinates from one basis to another.',v:[Y('P2LTAUO1TdA'),B3+'Change of basis'],pre:'Matrix multiplication; 2×2 inverse; solving 2×2 systems.'},
+{ro:'Aplicații liniare. Nucleu și imagine',en:'Linear maps, kernel & image',g:[g3,g3b],t:'Linear maps, kernel, image, rank–nullity',what:'A linear map respects adding and scaling. The kernel is everything it crushes to 0; the image is everything it can reach. Rank + defect = dimension of the input space.',v:[Y('uQhTuRlWMxw'),B3+'Inverse matrices, column space and null space'],pre:'Matrices as maps; row reduction; rank of a matrix.'},
+{ro:'Vectori și valori proprii. Diagonalizare',en:'Eigenvalues & eigenvectors',g:[g4,g4b],t:'Eigenvalues, eigenvectors, diagonalization',what:'An eigenvector is a direction a map only stretches and never turns; the stretch factor is the eigenvalue. Diagonalizing means switching to a basis of eigenvectors, where the map is plain scaling.',v:[Y('PFDu9oVAE-g'),B3+'Eigenvectors and eigenvalues'],pre:'Determinants; factoring quadratics and cubics; homogeneous systems.'},
+{ro:'Spații euclidiene. Produs scalar. Ortogonalitate',en:'Inner product & orthogonality',g:[g5,g5b,g5c],t:'Dot product & orthogonality',what:'The dot product measures how much two vectors point the same way; 0 means perpendicular (orthogonal). A Euclidean space is a vector space equipped with a dot product.',v:[Y('LyGKycYT2v0'),B3+'Dot products and duality'],pre:'Coordinates; square roots; solving small systems.'},
+{ro:'Procedeul de ortogonalizare Gram–Schmidt',en:'Gram–Schmidt process',g:[g6,g6b],t:'Gram–Schmidt orthogonalization',what:'Gram–Schmidt turns any basis into one whose vectors are all mutually perpendicular, by subtracting from each vector its shadow on the ones already built.',v:[S('Gram-Schmidt process visual explanation'),'YouTube search: Gram-Schmidt visual explanation'],pre:'Dot products; fraction arithmetic; vector projection idea.'},
+{ro:'Vectori liberi',en:'Free vectors: dot, cross, mixed',g:[g7,g7b,g7c,g7d],t:'Dot, cross & mixed products',what:'Free vectors are arrows in 3D. Dot product gives angles, cross product gives a perpendicular vector whose length is a parallelogram’s area, mixed product gives a box’s volume.',v:[Y('eu6i7WJeinw'),B3+'Cross products'],pre:'3×3 determinants; cosine and arccos; square roots.'},
+{ro:'Dreapta și planul în spațiu I',en:'Lines & planes I: planes',g:[g8,g8b,g8c],t:'Equation of a plane, point–plane distance',what:'A plane is every point whose offset from a chosen point is perpendicular to a fixed normal vector: a(x − x₀) + b(y − y₀) + c(z − z₀) = 0.',v:[S('equation of a plane normal vector explained visually'),'YouTube search: equation of a plane, visually'],pre:'Dot product; absolute value; square roots.'},
+{ro:'Dreapta și planul în spațiu II',en:'Lines & planes II: lines',g:[g9,g9b],t:'Lines in space',what:'A line in 3D is either a point plus a direction, or the crease where two planes meet. That direction is the cross product of the two normals.',v:[S('line of intersection of two planes cross product'),'YouTube search: line of intersection of two planes'],pre:'Cross product; solving 2-equation systems; ratios.'},
+{ro:'Schimbarea reperului în plan. Conice',en:'Change of frame & conics',g:[g10,g10b],t:'Conics & translation of axes',what:'Conics (circle, ellipse, hyperbola, parabola) are the curves you get by slicing a cone. Sliding the origin (translation) removes the linear terms and exposes the shape.',v:[S('conic sections completing the square ellipse hyperbola'),'YouTube search: conics by completing the square'],pre:'Completing the square; ellipse and hyperbola basics; sin and cos.'},
+{ro:'Reducerea conicei la forma canonică',en:'Conics to canonical form',g:[g11,g11b],t:'Reducing a conic to canonical form',what:'A conic with an xy term is tilted. Rotate the axes to kill the xy term, then translate to land on the standard (canonical) equation.',v:[S('rotation of axes conic section xy term'),'YouTube search: rotating axes to remove the xy term'],pre:'Double-angle trig; completing the square; matrices of rotations.'},
+{ro:'Cuadrice',en:'Quadric surfaces',g:[g12],t:'Quadric surfaces',what:'Quadrics are the 3D versions of conics: sphere, ellipsoid, hyperboloids, paraboloids. The signs in the canonical equation tell you which surface it is.',v:[S('quadric surfaces ellipsoid hyperboloid paraboloid visual'),'YouTube search: quadric surfaces, visually'],pre:'Completing the square in 3 variables; conics.'},
+{ro:'Recapitulare algebră liniară',en:'Linear algebra review',g:[g1a,g1b,g1c,g1d,g2,g2b,g3,g3b,g4,g4b,g5,g5b,g6,g6b],t:'Linear algebra review (seminars 1–6)',what:'Bases, subspaces, linear maps, eigenvalues, orthogonality: the whole first half in one mixed set.',v:[PL,B3+'Essence of linear algebra (full playlist)'],pre:'Everything from seminars 1–6.'},
+{ro:'Recapitulare geometrie analitică',en:'Analytic geometry review',g:[g7,g7b,g7c,g7d,g8,g8b,g9,g9b,g10,g10b,g11,g11b,g12],t:'Analytic geometry review (seminars 7–12)',what:'Vectors, planes, lines, conics and quadrics in one mixed set.',v:[S('analytic geometry 3D vectors planes lines conics review'),'YouTube search: analytic geometry review'],pre:'Everything from seminars 7–12.'}];
+const G=`spațiu vectorial|vector space
+subspațiu|subspace
+bază|basis
+dimensiune|dimension
+liniar independent|linearly independent
+sistem de generatori|spanning set
+matricea de trecere|change-of-basis matrix
+aplicație liniară|linear map
+nucleu (Ker)|kernel / null space
+imagine (Im)|image / range
+rang · defect|rank · nullity
+valoare proprie|eigenvalue
+vector propriu|eigenvector
+polinom caracteristic|characteristic polynomial
+produs scalar|dot (inner) product
+ortogonal|perpendicular (orthogonal)
+vector liber|free (geometric) vector
+produs vectorial|cross product
+produs mixt|scalar triple product
+dreaptă · plan|line · plane
+parametri directori|direction numbers
+vector normal|normal vector
+conică · cuadrică|conic · quadric
+elipsă · hiperbolă · parabolă|ellipse · hyperbola · parabola
+formă canonică|canonical (standard) form
+translație · rotație|translation · rotation
+reper|coordinate frame
+Să se determine / Aflați|Find
+Verificați dacă|Check whether
+Arătați că|Show that
+în caz afirmativ|if so (if yes)`.split('\n').map(s=>s.split('|'));
+
+//UI
+if(typeof document!=='undefined'){
+const $=s=>document.querySelector(s);let wi=0,cur,tried=0,sc={};
+try{sc=JSON.parse(localStorage.ala||'{}')}catch(e){}
+const save=()=>{try{localStorage.ala=JSON.stringify(sc)}catch(e){}};
+const num=s=>{s=s.trim().replace('−','-').replace(',','.');if(!s)return NaN;if(s.includes('/')){const[p,q]=s.split('/');return +p/+q}return +s};
+const dv=x=>{if(Number.isInteger(x))return f(x);for(let d=2;d<=12;d++)if(Math.abs(x*d-Math.round(x*d))<1e-9)return fr(Math.round(x*d),d);return f(+x.toFixed(3))};
+const SV=[[S('linear algebra check if vectors form a basis of R3 find coordinates worked example'),'basis and coordinates'],[S('transition matrix change of basis worked example'),'transition matrix'],[S('kernel and image of a linear map rank nullity worked example'),'kernel, image, rank'],[S('Khan Academy example solving for the eigenvalues of a 2x2 matrix'),'eigenvalues of a 2×2'],[S('find a vector orthogonal to two vectors worked example'),'orthogonal vectors'],['https://www.youtube.com/watch?v=tu1GPtfsQ7M','Khan Academy: Gram-Schmidt process example'],[S('dot product and cross product worked examples 3D vectors'),'dot and cross products'],[S('equation of a plane through a point with normal vector and distance to a point worked example'),'planes and distance'],[S('line of intersection of two planes direction vector cross product worked example'),'line from two planes'],[S('circle general form to standard form complete the square worked example'),'circle by completing the square'],[S('ellipse general form to standard form complete the square worked example'),'ellipse to canonical form'],[S('sphere equation complete the square find center and radius worked example'),'sphere center and radius'],[S('linear algebra review worked examples basis eigenvalues Gram-Schmidt'),'linear algebra review'],[S('analytic geometry review worked examples planes lines conics quadrics'),'geometry review']];
+const lnk=w=>{const s=SV[W.indexOf(w)],a=(u,t)=>`<a href="${u}" target="_blank" rel="noopener">▶ ${t}</a>`;return a(s[0],(s[0].includes('results')?'Worked examples (YouTube search): ':'Worked example: ')+s[1])+'<br>'+a(w.v[0],'Intuition: '+w.v[1])};
+function nav(){$('#nav').innerHTML=[...W.map((w,i)=>i+1),'Mix','A–Z'].map((l,i)=>`<button data-w="${i}" class="${i==wi?'on':''}">${l}</button>`).join('')}
+function np(){const w=wi==14?R(0,11):wi,gs=W[w].g;cur={...gs[R(0,gs.length-1)](),w};tried=0;draw()}
+function draw(){const w=W[cur.w],s=sc[wi]||[0,0];
+$('#app').innerHTML=`<p class="k">${wi==14?'Mixed practice · from seminar '+(cur.w+1):'Seminar '+(wi+1)}</p><h2>${w.ro}</h2><p class="en2">${w.en}</p>
+<details><summary>Study notes · ${w.t}</summary><p>${w.what}</p><p class="k">Topic</p><p>${w.t}</p><p>${lnk(w)}</p><p class="k">Prerequisite math</p><p>${w.pre}</p></details>
+<section class="card"><p class="ro">${cur.ro}</p><p class="en">${cur.en}</p>
+<div class="f">${cur.F.map((l,i)=>`<label>${l}<input type="text" autocomplete="off" autocapitalize="off" data-i="${i}"></label>`).join('')}</div>
+<div class="bt"><button class="b" id="ck">Check</button><button class="b o" id="tp">Tip</button><button class="b o" id="wk">Walkthrough</button><button class="b o" id="so">Solution</button><button class="b o" id="nx">New numbers</button></div><div id="out"></div></section>
+<p class="sc">${wi==14?'Mix':'Seminar '+(wi+1)} score: ${s[0]} / ${s[1]} first tries</p>`}
+function tip(){$('#out').innerHTML=`<div class="tp"><b>Tip.</b> ${cur.tip}<br><br>${lnk(W[cur.w])}</div>`}
+const md=s=>s.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`(.+?)`/g,'<code>$1</code>').replace(/\{(.+?)\}/g,(m,t)=>'<span class="mx">'+t.split('|').map(r=>'<i>'+r.trim().split(/\s+/).map(c=>'<u>'+c+'</u>').join('')+'</i>').join('')+'</span>');
+function wk(){const n=cur.how.length;$('#out').innerHTML='<div class="wk"><p class="k">Walkthrough</p>'+cur.how.map((s,i)=>'<div class="st'+(i==n-1?' fin':'')+'"><span class="n">'+(i+1)+'</span><div>'+md(s)+'</div></div>').join('')+'<div class="ans">'+cur.F.map((l,i)=>'<span>'+l+' = <b>'+dv(cur.A[i])+'</b></span>').join('')+'</div><p>'+lnk(W[cur.w])+'</p></div>'}
+function gl(){$('#app').innerHTML=`<p class="k">Glossary</p><h2>Romanian → English</h2><table>${G.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table>`}
+function go(i){wi=i;nav();i==15?gl():np()}
+function check(){const ins=[...document.querySelectorAll('.f input')];let all=1;
+ins.forEach((el,i)=>{const ok=Math.abs(num(el.value)-cur.A[i])<0.011;el.className=ok?'ok':'bad';if(!ok)all=0});
+if(!tried){tried=1;const s=sc[wi]=sc[wi]||[0,0];s[1]++;if(all)s[0]++;save();$('.sc').textContent=`${wi==14?'Mix':'Seminar '+(wi+1)} score: ${s[0]} / ${s[1]} first tries`}
+if(all)$('#out').innerHTML='<p class="good"><b>Corect.</b> Hit “New numbers” for another one.</p>';
+else{tip();$('#out').insertAdjacentHTML('afterbegin','<p class="bd">Not quite. Red boxes are off. Stuck? Hit Walkthrough.</p>')}}
+document.addEventListener('click',e=>{const t=e.target;
+if(t.dataset.w!==undefined&&t.closest('nav'))go(+t.dataset.w);
+else if(t.id=='ck')check();else if(t.id=='tp')tip();else if(t.id=='wk')wk();else if(t.id=='nx')np();
+else if(t.id=='so')$('#out').innerHTML=`<div class="tp"><b>Rezolvare.</b><br>${cur.sol.join('<br>')}<br><br><b>Answers:</b> ${cur.A.map(dv).join(' · ')}</div>`});
+$('#en').addEventListener('change',e=>document.body.classList.toggle('noen',!e.target.checked));
+go(0)}
+</script><div id="footer"></div>
+<script src="../../js/core/chrome.js" defer></script>
+</body></html>
