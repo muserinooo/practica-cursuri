@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calc Lab — Applied Informatics</title>
+<link rel="stylesheet" href="../../../../css/main.css">
+<link rel="stylesheet" href="../../../../css/chrome.css">
+<link rel="stylesheet" href="../_lib/lab.css">
+</head>
+<body data-clasa="informatica">
+<div id="header"></div>
+<main>
+<p><a href="../../">← Applied Informatics</a></p>
+<h1>Calc Lab</h1>
+<p class="muted">Hands-on exam preparation: spreadsheets in LibreOffice Calc — formulas and references, functions, sorting and filtering, charts, pivot tables. The skills marked ★ are the ones most often tested at the exam: formulas with $ references and sorting/filtering. Work in order: formulas are the basis for everything else.</p>
+
+<div class="card">
+  <h2>Practice file</h2>
+  <p>Download the starter file and work directly in it. Every exercise below uses this spreadsheet.</p>
+  <p><a class="btn" href="fisiere/practica-calc.ods">Download practica-calc.ods</a></p>
+</div>
+
+<div class="card">
+  <h2>★ 1. Formulas + absolute and relative references ($)</h2>
+  <p>The most tested idea in Calc: a formula written once, copied down a column, with <span class="mono">$</span> where the reference must not move.</p>
+  <ol>
+    <li>Open <span class="mono">practica-calc.ods</span>. In column C write the formula <span class="mono">=A2*B2</span> (quantity x price).</li>
+    <li>Copy the formula down the whole column (drag the cell corner). Check that each row uses its own values.</li>
+    <li>In a separate cell (for example <span class="mono">E1</span>) write the VAT rate, 0.19. In column D compute the price with VAT: <span class="mono">=C2*(1+$E$1)</span>.</li>
+    <li>Copy the VAT formula down. Notice that <span class="mono">$E$1</span> stays fixed, while <span class="mono">C2</span> becomes <span class="mono">C3</span>, <span class="mono">C4</span>…</li>
+    <li>Also try a mixed reference: <span class="mono">=$A2</span> (column fixed, row moves) and <span class="mono">=A$2</span> (row fixed, column moves). Copy each across and down and watch what changes.</li>
+  </ol>
+  <p><b>Expected result:</b> column C with correct totals per row; column D with VAT taken from the same fixed cell; you understand the difference between <span class="mono">A1</span>, <span class="mono">$A$1</span>, <span class="mono">$A1</span> and <span class="mono">A$1</span>.</p>
+  <h3>Check yourself</h3>
+  <label><input type="checkbox" class="chk"> The formula copied down uses each row's own values.</label>
+  <label><input type="checkbox" class="chk"> VAT is taken from the fixed cell $E$1 when copying.</label>
+  <label><input type="checkbox" class="chk"> I can explain the difference between relative, absolute and mixed references.</label>
+  <h3>Common mistakes</h3>
+  <p>A relative reference to the VAT rate — copying down makes the formula read empty cells. The <span class="mono">$</span> on the wrong reference, for example <span class="mono">$C2</span> instead of <span class="mono">$E$1</span>. Formulas retyped by hand on every row instead of copied.</p>
+  <p class="muted">Video — watch only <b>18:52–27:33</b>: <a href="https://www.youtube.com/watch?v=YaxDFKoUk_I">LibreOffice FULL COURSE: The FREE Professional Office Suite [2026]</a> — Function Wizard and basic formulas (18:52), then the crucial $ absolute vs. relative concept (23:10).</p>
+</div>
+
+<div class="card">
+  <h2>2. Functions: SUM, AVERAGE, IF, VLOOKUP</h2>
+  <p class="warn">There is no verified video that covers functions in depth — the video in section 1 only touches basic functions (TODAY and similar). Learn them here, with worked examples, directly in the practice sheet.</p>
+  <ol>
+    <li>Below the sales table, compute the total: <span class="mono">=SUM(C2:C10)</span>. Check the sum by adding two or three values by hand.</li>
+    <li>Compute the average: <span class="mono">=AVERAGE(C2:C10)</span> and round to 2 decimals: <span class="mono">=ROUND(AVERAGE(C2:C10);2)</span>.</li>
+    <li>In a new column, mark each sale as "Large" or "Small": <span class="mono">=IF(C2&gt;100;"Large";"Small")</span> and copy down. Also try a nested IF: <span class="mono">=IF(C2&gt;200;"Very large";IF(C2&gt;100;"Large";"Small"))</span>.</li>
+    <li>Prepare a small reference table (product → category) in columns F:G. Then look up the category of a product with <span class="mono">=VLOOKUP(A2;$F$2:$G$20;2;0)</span>. Note the <span class="mono">;0</span> at the end — exact match — and the <span class="mono">$</span> that locks the table when copying.</li>
+    <li>Test what happens with VLOOKUP when the product is not in the table: you get <span class="mono">#N/A</span>. Catch the error with <span class="mono">=IFNA(VLOOKUP(A2;$F$2:$G$20;2;0);"unknown")</span>.</li>
+  </ol>
+  <p><b>Expected result:</b> correct total and average below the table; a column with "Large"/"Small" computed by IF; the category of each product brought in by VLOOKUP, with no visible errors.</p>
+  <h3>Check yourself</h3>
+  <label><input type="checkbox" class="chk"> SUM and AVERAGE give the correct results (checked by hand).</label>
+  <label><input type="checkbox" class="chk"> IF classifies each row correctly, including the nested IF.</label>
+  <label><input type="checkbox" class="chk"> VLOOKUP brings the right category and the table is locked with $ when copying.</label>
+  <h3>Common mistakes</h3>
+  <p>Ranges typed wrong (for example <span class="mono">C2:C9</span> instead of <span class="mono">C2:C10</span>) — the last row is missing from the total. VLOOKUP without <span class="mono">;0</span> — approximate match, wrong results. The VLOOKUP table not locked with <span class="mono">$</span> — when copying, the range "slides" down.</p>
+  <p class="muted">Video: none — no verified recording covers SUM / AVERAGE / IF / VLOOKUP in depth. The worked examples above are the learning material.</p>
+</div>
+
+<div class="card">
+  <h2>★ 3. Sorting, filtering + conditional formatting</h2>
+  <ol>
+    <li>Select the table and sort by the Total column, descending: <b>Data → Sort</b>. Check that whole rows moved together.</li>
+    <li>Sort by two criteria: first by Category (A→Z), then by Total (descending). Use <b>Data → Sort</b> with two keys.</li>
+    <li>Turn on AutoFilter: <b>Data → AutoFilter</b> and filter the table to show only the "Office supplies" category.</li>
+    <li>From the filter, combine two conditions: category "Office supplies" and total over 100.</li>
+    <li>Select the Total column and apply conditional formatting: <b>Format → Conditional → Condition</b> — cells over 200 with a green background, cells under 50 with a red background.</li>
+    <li>Change a value in the table and notice that the conditional formatting updates by itself.</li>
+  </ol>
+  <p><b>Expected result:</b> the table sorted correctly on one and on two criteria; the filter shows only the rows asked for; large cells are green and small ones red — and they update when you change the data.</p>
+  <h3>Check yourself</h3>
+  <label><input type="checkbox" class="chk"> The two-criteria sort keeps whole rows together.</label>
+  <label><input type="checkbox" class="chk"> The filter shows only the rows asked for.</label>
+  <label><input type="checkbox" class="chk"> The conditional formatting updates when I change a value.</label>
+  <h3>Common mistakes</h3>
+  <p>Sorting a single selected column — rows get scrambled and the data no longer matches. A filter left on — the table looks like it "lost" rows. Conditional formatting applied to the wrong range (the whole sheet).</p>
+  <p class="muted">Video: <a href="https://www.youtube.com/watch?v=l8l1C5E4CHc">Conditional Formatting | Data Sorting | Auto Filter | Libre Office Calc | (Tutorial 2)</a> — conditional formatting (0:30), single- and multi-column sorting (3:15), AutoFilter (6:00), then real-world examples.</p>
+</div>
+
+<div class="card">
+  <h2>4. Charts</h2>
+  <ol>
+    <li>From the sales table, select the product column and the totals column (use <span class="mono">Ctrl</span> to select non-adjacent ranges).</li>
+    <li><b>Insert → Chart</b> and pick the <b>Bar</b> (column) type in the Chart Wizard.</li>
+    <li>In the wizard steps, tick <b>First row as label</b> / <b>First column as label</b> as needed, so the axes get correct labels.</li>
+    <li>Add the chart title and the axis titles (for example "Sales by product").</li>
+    <li>Move the chart next to the table, resize it and change the series colors.</li>
+    <li>Change a value in the table and check that the chart updates.</li>
+  </ol>
+  <p><b>Expected result:</b> a bar chart, with a title and labeled axes, placed next to the table, updating when you change the data.</p>
+  <h3>Check yourself</h3>
+  <label><input type="checkbox" class="chk"> The chart shows the products and the correct totals.</label>
+  <label><input type="checkbox" class="chk"> The title and axis labels are set.</label>
+  <label><input type="checkbox" class="chk"> The chart updates when I change a value.</label>
+  <h3>Common mistakes</h3>
+  <p>The wrong range selected — the chart shows the quantity column instead of the totals. Missing labels because the first row / first column were not marked as labels. A chart pasted as an image — it never updates again.</p>
+  <p class="muted">Video: <a href="https://www.youtube.com/watch?v=sFfuA1uLUis">LibreOffice Calc: Create Professional Charts in Minutes</a> — real expense data typed in, totaled, range selected, Chart Wizard (bar chart), titles/labels/colors.</p>
+</div>
+
+<div class="card">
+  <h2>5. Pivot tables</h2>
+  <ol>
+    <li>Select the sales table (with the Product, Category, Quantity, Total columns).</li>
+    <li><b>Data → Pivot Table → Create</b> and confirm the selected range.</li>
+    <li>In the pivot dialog, drag <b>Category</b> to <b>Row Fields</b>, <b>Product</b> also to rows (under category), and <b>Total</b> to <b>Data Fields</b> (Sum function).</li>
+    <li>Also add <b>Quantity</b> to Data Fields and check that the totals per category are correct.</li>
+    <li>Use the pivot filter to see a single category.</li>
+    <li>Change a value in the source table, then right-click the pivot → <b>Refresh</b> and check the update.</li>
+  </ol>
+  <p><b>Expected result:</b> a pivot table with totals per category (and per product inside each category), refreshing on Refresh after the source data changes.</p>
+  <h3>Check yourself</h3>
+  <label><input type="checkbox" class="chk"> The pivot groups correctly by category and product.</label>
+  <label><input type="checkbox" class="chk"> The pivot totals match the sums in the table.</label>
+  <label><input type="checkbox" class="chk"> Refresh updates the pivot after a data change.</label>
+  <h3>Common mistakes</h3>
+  <p>The value field put in rows instead of Data Fields — the pivot lists values instead of adding them. A source range without a header — the pivot takes the first data row as the header. The pivot does not update by itself — it needs Refresh.</p>
+  <p class="muted">Video: <a href="https://www.youtube.com/watch?v=mhhOcogcva4">Can You Master Pivot Tables in LibreOffice Calc in Just Minutes?</a> — building the pivot, row/column/value fields, filtering/sorting, Refresh after data changes.</p>
+</div>
+
+<div class="card">
+  <h2>Lab done?</h2>
+  <p id="stare-lab" class="muted">Tick all the check boxes above to mark the lab as done.</p>
+</div>
+
+<div class="card">
+  <h2>Check your file</h2>
+  <p>Upload your finished spreadsheet and the check runs here, in your browser — the file is never sent to any server. You get a score for each exam criterion.</p>
+  <div class="note" id="zona-calc" style="border:2px dashed var(--control);padding:1rem;text-align:center;">
+    Drop your .ods file here or choose it from your computer:
+    <input type="file" id="fisier-calc" accept=".ods" style="display:block;margin:.75rem auto 0;">
+  </div>
+  <div id="rezultat-calc"></div>
+</div>
+
+<div class="card">
+  <h2>Quiz</h2>
+  <div data-intrebari="../../data/intrebari/calc-en.json" data-clasa="informatica" data-saptamana="calc"></div>
+  <div id="quiz-box"></div>
+</div>
+</main>
+<div id="footer"></div>
+<script src="../../../../js/core/chrome.js"></script>
+<script src="../../../../js/core/progress.js"></script>
+<script src="../../../../js/core/answer-checker.js"></script>
+<script src="../../../../js/core/quiz.js"></script>
+<script src="../_lib/grader.js"></script>
+<script>
+(function(){
+  var casute = Array.prototype.slice.call(document.querySelectorAll('input.chk'));
+  var stare = document.getElementById('stare-lab');
+  var marcat = false;
+  function verifica(){
+    if (!casute.length) return;
+    var toate = casute.every(function(c){ return c.checked; });
+    if (toate && !marcat) {
+      marcat = true;
+      if (window.Progress && typeof Progress.setProgress === 'function') { try { Progress.setProgress('informatica', 'lab:calc', 1); } catch(e){} }
+      stare.textContent = 'Lab done — marked as finished.';
+      stare.className = 'good';
+    }
+  }
+  casute.forEach(function(c){ c.addEventListener('change', verifica); });
+})();
+</script>
+<script>
+(function(){
+  var input = document.getElementById('fisier-calc');
+  var zona = document.getElementById('zona-calc');
+  var iesire = document.getElementById('rezultat-calc');
+  if (!input || !zona || !iesire || !window.Grader) return;
+  function showError(msg){
+    iesire.innerHTML = '';
+    var p = document.createElement('p');
+    p.className = 'warn';
+    p.textContent = msg;
+    iesire.appendChild(p);
+  }
+  function check(file){
+    if (!file) return;
+    if (!/\.ods$/i.test(file.name || '')) {
+      showError('Expected an .ods file — you chose "' + file.name + '".');
+      return;
+    }
+    iesire.innerHTML = '';
+    var wait = document.createElement('p');
+    wait.className = 'muted';
+    wait.textContent = 'Checking…';
+    iesire.appendChild(wait);
+    window.Grader.grade(file, 'calc', 'en').then(function (res) {
+      window.Grader.renderResults(iesire, res, 'en');
+    }).catch(function (err) {
+      window.Grader.renderResults(iesire, { score: 0, max: 100, checks: [], error: String((err && err.message) || err) }, 'en');
+    });
+  }
+  input.addEventListener('change', function () {
+    var f = input.files && input.files[0];
+    input.value = '';
+    check(f);
+  });
+  zona.addEventListener('dragover', function (e) { e.preventDefault(); });
+  zona.addEventListener('drop', function (e) {
+    e.preventDefault();
+    var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    check(f);
+  });
+})();
+</script>
+</body>
+</html>

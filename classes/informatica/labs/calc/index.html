@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laborator Calc — Informatică Aplicată</title>
+<link rel="stylesheet" href="../../../../css/main.css">
+<link rel="stylesheet" href="../../../../css/chrome.css">
+<link rel="stylesheet" href="../_lib/lab.css">
+</head>
+<body data-clasa="informatica">
+<div id="header"></div>
+<main>
+<p><a href="../../">← Informatică Aplicată</a></p>
+<h1>Laborator Calc</h1>
+<p class="muted">Pregătire practică pentru colocviu: foi de calcul în LibreOffice Calc — formule și referințe, funcții, sortare și filtrare, diagrame, tabele pivot. Competențele marcate ★ sunt cele mai des testate la colocviu: formulele cu referințe $ și sortarea/filtrarea. Lucrează în ordine: formulele sunt baza pentru tot restul.</p>
+
+<div class="card">
+  <h2>Fișierul de practică</h2>
+  <p>Descarcă fișierul de start și lucrează direct în el. Toate exercițiile de mai jos folosesc această foaie de calcul.</p>
+  <p><a class="btn" href="fisiere/practica-calc.ods">Descarcă practica-calc.ods</a></p>
+</div>
+
+<div class="card">
+  <h2>★ 1. Formule + referințe absolute și relative ($)</h2>
+  <p>Cea mai testată idee din Calc: o formulă scrisă o dată, copiată pe coloană, cu <span class="mono">$</span> acolo unde referința nu trebuie să se mute.</p>
+  <ol>
+    <li>Deschide <span class="mono">practica-calc.ods</span>. În coloana C scrie formula <span class="mono">=A2*B2</span> (cantitate × preț).</li>
+    <li>Copiază formula în jos pe toată coloana (trage de colțul celulei). Verifică că fiecare rând își folosește propriile valori.</li>
+    <li>Într-o celulă separată (de exemplu <span class="mono">E1</span>) scrie cota TVA, 0.19. În coloana D calculează prețul cu TVA: <span class="mono">=C2*(1+$E$1)</span>.</li>
+    <li>Copiază formula cu TVA în jos. Observă că <span class="mono">$E$1</span> rămâne fix, în timp ce <span class="mono">C2</span> devine <span class="mono">C3</span>, <span class="mono">C4</span>…</li>
+    <li>Încearcă și referința mixtă: <span class="mono">=$A2</span> (coloana fixă, rândul se mișcă) și <span class="mono">=A$2</span> (rândul fix, coloana se mișcă). Copiază fiecare pe orizontală și pe verticală și urmărește ce se schimbă.</li>
+  </ol>
+  <p><b>Rezultat așteptat:</b> coloana C cu totaluri corecte pe fiecare rând; coloana D cu TVA aplicat din aceeași celulă fixă; înțelegi diferența dintre <span class="mono">A1</span>, <span class="mono">$A$1</span>, <span class="mono">$A1</span> și <span class="mono">A$1</span>.</p>
+  <h3>Verifică-te singur</h3>
+  <label><input type="checkbox" class="chk"> Formula copiată în jos folosește valorile proprii fiecărui rând.</label>
+  <label><input type="checkbox" class="chk"> TVA-ul se ia din celula fixă $E$1 la copiere.</label>
+  <label><input type="checkbox" class="chk"> Pot explica diferența dintre referința relativă, absolută și mixtă.</label>
+  <h3>Greșeli frecvente</h3>
+  <p>Referință relativă spre cota TVA — la copiere în jos, formula ajunge să citească celule goale. <span class="mono">$</span> pus pe referința greșită, de exemplu <span class="mono">$C2</span> în loc de <span class="mono">$E$1</span>. Formule rescrise manual pe fiecare rând în loc de copiere.</p>
+  <p class="muted">Video — urmărește doar <b>18:52–27:33</b>: <a href="https://www.youtube.com/watch?v=YaxDFKoUk_I">LibreOffice FULL COURSE: The FREE Professional Office Suite [2026]</a> — Function Wizard și formule de bază (18:52), apoi conceptul crucial $ absolut vs. relativ (23:10).</p>
+</div>
+
+<div class="card">
+  <h2>2. Funcții: SUM, AVERAGE, IF, VLOOKUP</h2>
+  <p class="warn">Pentru funcții nu există un video verificat care să le acopere în profunzime — videoclipul de la secțiunea 1 atinge doar funcții simple (TODAY și similare). Învață-le aici, cu exemple lucrate, direct în foaia de practică.</p>
+  <ol>
+    <li>Sub tabelul cu vânzări, calculează totalul: <span class="mono">=SUM(C2:C10)</span>. Verifică suma adunând două-trei valori de mână.</li>
+    <li>Calculează media: <span class="mono">=AVERAGE(C2:C10)</span> și rotunjește la 2 zecimale: <span class="mono">=ROUND(AVERAGE(C2:C10);2)</span>.</li>
+    <li>Într-o coloană nouă, marchează fiecare vânzare ca „Mare” sau „Mică”: <span class="mono">=IF(C2&gt;100;"Mare";"Mică")</span> și copiază în jos. Încearcă și IF imbricat: <span class="mono">=IF(C2&gt;200;"Foarte mare";IF(C2&gt;100;"Mare";"Mică"))</span>.</li>
+    <li>Pregătește un mic tabel de prețuri de referință (produs → categorie) în coloanele F:G. Apoi caută categoria unui produs cu <span class="mono">=VLOOKUP(A2;$F$2:$G$20;2;0)</span>. Observă <span class="mono">;0</span> de la final — potrivire exactă — și <span class="mono">$</span> care fixează tabelul la copiere.</li>
+    <li>Testează ce se întâmplă cu VLOOKUP când produsul nu există în tabel: apare <span class="mono">#N/A</span>. Prinde eroarea cu <span class="mono">=IFNA(VLOOKUP(A2;$F$2:$G$20;2;0);"necunoscut")</span>.</li>
+  </ol>
+  <p><b>Rezultat așteptat:</b> total și medie corecte sub tabel; o coloană cu „Mare”/„Mică” calculată prin IF; categoria fiecărui produs adusă prin VLOOKUP, fără erori vizibile.</p>
+  <h3>Verifică-te singur</h3>
+  <label><input type="checkbox" class="chk"> SUM și AVERAGE dau rezultatele corecte (verificate de mână).</label>
+  <label><input type="checkbox" class="chk"> IF clasifică corect fiecare rând, inclusiv cu IF imbricat.</label>
+  <label><input type="checkbox" class="chk"> VLOOKUP aduce categoria corectă și tabelul e fixat cu $ la copiere.</label>
+  <h3>Greșeli frecvente</h3>
+  <p>Domenii scrise greșit (de exemplu <span class="mono">C2:C9</span> în loc de <span class="mono">C2:C10</span>) — ultimul rând lipsește din total. VLOOKUP fără <span class="mono">;0</span> — potrivire aproximativă, rezultate greșite. Tabelul VLOOKUP nefixat cu <span class="mono">$</span> — la copiere, domeniul „alunecă” în jos.</p>
+  <p class="muted">Video: niciunul — nicio înregistrare verificată nu acoperă SUM / AVERAGE / IF / VLOOKUP în profunzime. Exemplele lucrate de mai sus sunt materialul de învățare.</p>
+</div>
+
+<div class="card">
+  <h2>★ 3. Sortare, filtrare + formatare condiționată</h2>
+  <ol>
+    <li>Selectează tabelul și sortează după coloana Total, descrescător: <b>Data → Sort</b>. Verifică că rândurile întregi s-au mutat împreună.</li>
+    <li>Sortează pe două criterii: mai întâi după Categorie (A→Z), apoi după Total (descrescător). Folosește <b>Data → Sort</b> cu două chei.</li>
+    <li>Activează AutoFilter: <b>Data → AutoFilter</b> și filtrează tabelul ca să vezi doar categoria „Birotică”.</li>
+    <li>Din filtru, combină două condiții: categorie „Birotică” și total peste 100.</li>
+    <li>Selectează coloana Total și aplică formatare condiționată: <b>Format → Conditional → Condition</b> — celulele peste 200 cu fundal verde, cele sub 50 cu fundal roșu.</li>
+    <li>Schimbă o valoare din tabel și observă că formatarea condiționată se actualizează singură.</li>
+  </ol>
+  <p><b>Rezultat așteptat:</b> tabel sortat corect pe unul și pe două criterii; filtrul arată doar rândurile cerute; celulele mari sunt verzi și cele mici roșii — și se actualizează când schimbi datele.</p>
+  <h3>Verifică-te singur</h3>
+  <label><input type="checkbox" class="chk"> Sortarea pe două criterii păstrează rândurile întregi.</label>
+  <label><input type="checkbox" class="chk"> Filtrul arată doar rândurile cerute.</label>
+  <label><input type="checkbox" class="chk"> Formatarea condiționată se actualizează când schimb o valoare.</label>
+  <h3>Greșeli frecvente</h3>
+  <p>Sortarea unei singure coloane selectate — rândurile se amestecă și datele nu mai corespund. Filtru uitat activat — tabelul pare că „a pierdut” rânduri. Formatare condiționată aplicată pe un domeniu greșit (toată foaia).</p>
+  <p class="muted">Video: <a href="https://www.youtube.com/watch?v=l8l1C5E4CHc">Conditional Formatting | Data Sorting | Auto Filter | Libre Office Calc | (Tutorial 2)</a> — formatare condiționată (0:30), sortare pe una și mai multe coloane (3:15), AutoFilter (6:00), apoi exemple reale.</p>
+</div>
+
+<div class="card">
+  <h2>4. Diagrame (charts)</h2>
+  <ol>
+    <li>Din tabelul de vânzări, selectează coloana cu produsele și coloana cu totalurile (selectare cu <span class="mono">Ctrl</span> pentru domenii nealăturate).</li>
+    <li><b>Insert → Chart</b> și alege tipul <b>Bar</b> (coloane) în Chart Wizard.</li>
+    <li>În pașii asistentului, bifează <b>First row as label</b> / <b>First column as label</b> după caz, ca axele să aibă etichete corecte.</li>
+    <li>Adaugă titlul diagramei și titlurile axelor (de exemplu „Vânzări pe produs”).</li>
+    <li>Mută diagrama lângă tabel, redimensioneaz-o și schimbă culorile seriilor.</li>
+    <li>Schimbă o valoare din tabel și verifică că diagrama se actualizează.</li>
+  </ol>
+  <p><b>Rezultat așteptat:</b> o diagramă cu bare, cu titlu și axe etichetate, așezată lângă tabel, care se actualizează când schimbi datele.</p>
+  <h3>Verifică-te singur</h3>
+  <label><input type="checkbox" class="chk"> Diagrama arată produsele și totalurile corecte.</label>
+  <label><input type="checkbox" class="chk"> Titlul și etichetele axelor sunt puse.</label>
+  <label><input type="checkbox" class="chk"> Diagrama se actualizează când schimb o valoare.</label>
+  <h3>Greșeli frecvente</h3>
+  <p>Domeniu selectat greșit — diagrama arată coloana cu cantități în loc de totaluri. Etichete lipsă pentru că primul rând / prima coloană n-au fost marcate ca etichete. Diagramă lipită ca imagine — nu se mai actualizează niciodată.</p>
+  <p class="muted">Video: <a href="https://www.youtube.com/watch?v=sFfuA1uLUis">LibreOffice Calc: Create Professional Charts in Minutes</a> — date reale tastate, totalizare, selectarea domeniului, Chart Wizard (diagramă cu bare), titluri/etichete/culori.</p>
+</div>
+
+<div class="card">
+  <h2>5. Tabele pivot</h2>
+  <ol>
+    <li>Selectează tabelul de vânzări (cu coloanele Produs, Categorie, Cantitate, Total).</li>
+    <li><b>Data → Pivot Table → Create</b> și confirmă domeniul selectat.</li>
+    <li>În dialogul de pivot, trage <b>Categorie</b> la <b>Row Fields</b>, <b>Produs</b> tot la rânduri (sub categorie), și <b>Total</b> la <b>Data Fields</b> (funcția Sum).</li>
+    <li>Adaugă și <b>Cantitate</b> la Data Fields și verifică că totalurile pe categorie sunt corecte.</li>
+    <li>Folosește filtrul din pivot ca să vezi o singură categorie.</li>
+    <li>Schimbă o valoare în tabelul sursă, apoi clic dreapta pe pivot → <b>Refresh</b> și verifică actualizarea.</li>
+  </ol>
+  <p><b>Rezultat așteptat:</b> un tabel pivot cu totaluri pe categorie (și pe produs în interiorul categoriei), care se reîmprospătează la Refresh după modificarea datelor sursă.</p>
+  <h3>Verifică-te singur</h3>
+  <label><input type="checkbox" class="chk"> Pivotul grupează corect pe categorie și produs.</label>
+  <label><input type="checkbox" class="chk"> Totalurile din pivot corespund cu sumele din tabel.</label>
+  <label><input type="checkbox" class="chk"> Refresh actualizează pivotul după o modificare a datelor.</label>
+  <h3>Greșeli frecvente</h3>
+  <p>Câmpul de valori pus la rânduri în loc de Data Fields — pivotul listează valori în loc să le adune. Domeniu sursă fără antet — pivotul ia primul rând de date drept antet. Pivotul nu se actualizează singur — trebuie Refresh.</p>
+  <p class="muted">Video: <a href="https://www.youtube.com/watch?v=mhhOcogcva4">Can You Master Pivot Tables in LibreOffice Calc in Just Minutes?</a> — construirea pivotului, câmpuri de rând/coloană/valoare, filtrare/sortare, Refresh după modificarea datelor.</p>
+</div>
+
+<div class="card">
+  <h2>Laborator terminat?</h2>
+  <p id="stare-lab" class="muted">Bifează toate casetele de verificare de mai sus ca să marchezi laboratorul ca terminat.</p>
+</div>
+
+<div class="card">
+  <h2>Verifică-ți fișierul</h2>
+  <p>Încarcă foaia de calcul terminată și verificarea se face aici, în browser — fișierul nu este trimis pe niciun server. Primești un punctaj pentru fiecare criteriu din colocviu.</p>
+  <div class="note" id="zona-calc" style="border:2px dashed var(--control);padding:1rem;text-align:center;">
+    Trage aici fișierul .ods sau alege-l de pe calculator:
+    <input type="file" id="fisier-calc" accept=".ods" style="display:block;margin:.75rem auto 0;">
+  </div>
+  <div id="rezultat-calc"></div>
+</div>
+
+<div class="card">
+  <h2>Quiz</h2>
+  <div data-intrebari="../../data/intrebari/calc.json" data-clasa="informatica" data-saptamana="calc"></div>
+  <div id="quiz-box"></div>
+</div>
+</main>
+<div id="footer"></div>
+<script src="../../../../js/core/i18n.js"></script>
+<script src="../../../../js/core/chrome.js"></script>
+<script src="../../../../js/core/progress.js"></script>
+<script src="../../../../js/core/answer-checker.js"></script>
+<script src="../../../../js/core/quiz.js"></script>
+<script src="../_lib/grader.js"></script>
+<script>
+(function(){
+  var casute = Array.prototype.slice.call(document.querySelectorAll('input.chk'));
+  var stare = document.getElementById('stare-lab');
+  var marcat = false;
+  function verifica(){
+    if (!casute.length) return;
+    var toate = casute.every(function(c){ return c.checked; });
+    if (toate && !marcat) {
+      marcat = true;
+      if (window.Progress && typeof Progress.setProgress === 'function') { try { Progress.setProgress('informatica', 'lab:calc', 1); } catch(e){} }
+      stare.textContent = 'Laborator terminat ✓ — marcat ca finalizat.';
+      stare.className = 'good';
+    }
+  }
+  casute.forEach(function(c){ c.addEventListener('change', verifica); });
+})();
+</script>
+<script>
+(function(){
+  var input = document.getElementById('fisier-calc');
+  var zona = document.getElementById('zona-calc');
+  var iesire = document.getElementById('rezultat-calc');
+  if (!input || !zona || !iesire || !window.Grader) return;
+  function arataEroare(mesaj){
+    iesire.innerHTML = '';
+    var p = document.createElement('p');
+    p.className = 'warn';
+    p.textContent = mesaj;
+    iesire.appendChild(p);
+  }
+  function verifica(fisier){
+    if (!fisier) return;
+    if (!/\.ods$/i.test(fisier.name || '')) {
+      arataEroare('Se așteaptă un fișier .ods — ai ales „' + fisier.name + '”.');
+      return;
+    }
+    iesire.innerHTML = '';
+    var asteapta = document.createElement('p');
+    asteapta.className = 'muted';
+    asteapta.textContent = 'Se verifică…';
+    iesire.appendChild(asteapta);
+    window.Grader.grade(fisier, 'calc', 'ro').then(function (rez) {
+      window.Grader.renderResults(iesire, rez, 'ro');
+    }).catch(function (err) {
+      window.Grader.renderResults(iesire, { score: 0, max: 100, checks: [], error: String((err && err.message) || err) }, 'ro');
+    });
+  }
+  input.addEventListener('change', function () {
+    var f = input.files && input.files[0];
+    input.value = '';
+    verifica(f);
+  });
+  zona.addEventListener('dragover', function (e) { e.preventDefault(); });
+  zona.addEventListener('drop', function (e) {
+    e.preventDefault();
+    var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    verifica(f);
+  });
+})();
+</script>
+</body>
+</html>
