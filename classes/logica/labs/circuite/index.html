@@ -196,7 +196,10 @@
       var c = comps.filter(function(x){ return x.id===ev.id; })[0];
       if (!c) continue;
       var nv = evalComp(c);
-      if (nv !== c.value) {
+      /* Intrările nu se resetează niciodată, deci nv === c.value mereu pentru ele;
+         fără ramura de mai jos, dependenții lor nu erau puși niciodată în coadă
+         și toate porțile rămâneau X. */
+      if (nv !== c.value || c.type==='IN') {
         c.value = nv;
         dependents(c.id).forEach(function(d){ queue.push({t: ev.t+1, id: d}); });
         queue.sort(function(a,b){ return a.t-b.t; });
