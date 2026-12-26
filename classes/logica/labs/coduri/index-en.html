@@ -83,6 +83,7 @@
   }
   function verifica(){
     if (!cur) return;
+    if (cur.done) return; cur.done = true;
     total++;
     var dat = rasp.value.replace(/\s+/g,' ').trim();
     var want = cur.enc.replace(/\s+/g,' ').trim();
@@ -95,7 +96,7 @@
       rasp.classList.add('err');
     }
     scorEl.textContent = ok + ' correct / ' + total + ' attempts';
-    if (window.Progress && typeof Progress.setProgress === 'function') { try { Progress.setProgress('logica', 'lab:coduri', Math.min(1, ok/5)); } catch(e){} }
+    if (window.Progress && typeof Progress.setProgress === 'function') { try { var saved = 0; try { saved = (Progress.getProgress('logica').laburi||{}).coduri || 0; } catch(e2){} Progress.setProgress('logica', 'lab:coduri', Math.max(saved, Math.min(1, ok/5))); } catch(e){} }
   }
   document.getElementById('nou').onclick = nou;
   document.getElementById('verifica').onclick = verifica;
