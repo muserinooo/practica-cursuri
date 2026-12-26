@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code Explorer — Logic Design</title>
+<link rel="stylesheet" href="../../../../css/main.css">
+<link rel="stylesheet" href="../../../../css/chrome.css">
+<link rel="stylesheet" href="../_lib/lab.css">
+</head>
+<body data-clasa="logica">
+<div id="header"></div>
+<main>
+<h1>Code Explorer</h1>
+<p class="muted">S0 — BCD, 8421, excess-3 and Gray code. The same bit string means different things depending on the code — the code must be known before interpreting it.</p>
+
+<div class="card">
+  <h2>Trainer</h2>
+  <p>Choose the code, then write the requested code for the given number. Checking is instant.</p>
+  <div class="row">
+    <label for="cod">Code:</label>
+    <select id="cod">
+      <option value="bcd">BCD (8421)</option>
+      <option value="gray">Gray (4 bits)</option>
+      <option value="exces3">Excess-3</option>
+      <option value="bcd2">BCD — 2 decimal digits</option>
+    </select>
+    <button id="nou" type="button" class="primary">New number</button>
+  </div>
+  <p class="big" id="intrebare">—</p>
+  <div class="row">
+    <input id="rasp" class="mono" inputmode="text" placeholder="write the code here" autocomplete="off" style="flex:1;min-width:180px">
+    <button id="verifica" type="button">Check</button>
+  </div>
+  <p id="feedback"></p>
+  <p class="muted">Score: <span id="scor">0 correct / 0 attempts</span></p>
+</div>
+
+<div class="card">
+  <h2>The Gray code circle (0–15)</h2>
+  <p class="muted">Between two neighbouring values — including between 15 and 0 — only one bit changes. This reduces hazards when moving from one value to another.</p>
+  <svg id="cerc" viewBox="0 0 400 400" role="img" aria-label="Gray code circle 0-15"></svg>
+  <p id="cercInfo" class="muted">Click a node to see its neighbours.</p>
+</div>
+
+<div class="card">
+  <h2>What does each code mean?</h2>
+  <p><b>BCD / 8421:</b> each decimal digit is written on 4 bits, digit by digit (47 → 0100 0111). It keeps the decimal structure, but uses more bits than natural binary.</p>
+  <p><b>Excess-3:</b> like BCD, but each digit is increased by 3 before encoding (47 → 0111 1010). The 9’s complement of a digit is obtained by negating the bits — useful for subtraction.</p>
+  <p><b>Gray:</b> a mirror-reflected code: between two consecutive values only one bit changes. It is obtained from binary: the most significant bit is copied, each following bit is the XOR of neighbouring bits in binary.</p>
+</div>
+</main>
+<div id="footer"></div>
+<script src="../_lib/logic.js"></script>
+<script src="../../../../js/core/chrome.js"></script>
+<script src="../../../../js/core/progress.js"></script>
+<script>
+(function(){
+  var L = window.LabLogic;
+  var cod = document.getElementById('cod'), intrebare = document.getElementById('intrebare'),
+      rasp = document.getElementById('rasp'), fb = document.getElementById('feedback'),
+      scorEl = document.getElementById('scor');
+  var cur = null, ok = 0, total = 0;
+
+  function encode(code, n){
+    if (code === 'bcd') return String(n).split('').map(function(d){ return (+d).toString(2).padStart(4,'0'); }).join(' ');
+    if (code === 'bcd2') return String(n).padStart(2,'0').split('').map(function(d){ return (+d).toString(2).padStart(4,'0'); }).join(' ');
+    if (code === 'gray') return L.binToGray(n).toString(2).padStart(4,'0');
+    if (code === 'exces3') return String(n).split('').map(function(d){ return (+d+3).toString(2).padStart(4,'0'); }).join(' ');
+    return '';
+  }
+  function explain(code, n, enc){
+    if (code === 'gray') return 'Binary ' + n.toString(2).padStart(4,'0') + ' → Gray: the most significant bit is copied, then XOR between neighbouring bits.';
+    if (code === 'exces3') return 'Each decimal digit + 3, then on 4 bits: ' + String(n).split('').map(function(d){ return d + '+3=' + (+d+3); }).join(', ') + '.';
+    return 'Each decimal digit on 4 bits: ' + String(n).split('').map(function(d){ return d + ' → ' + (+d).toString(2).padStart(4,'0'); }).join(', ') + '.';
+  }
+  function nou(){
+    var code = cod.value;
+    var n = code === 'bcd2' ? Math.floor(Math.random()*100) : Math.floor(Math.random()*16);
+    cur = { n: n, enc: encode(code, n), code: code };
+    intrebare.textContent = 'Write ' + (code==='gray' ? 'the 4-bit Gray code' : code==='exces3' ? 'the excess-3 code' : 'the BCD code') + ' for the decimal number ' + n + '.';
+    rasp.value = ''; fb.textContent = ''; rasp.classList.remove('err'); rasp.focus();
+  }
+  function verifica(){
+    if (!cur) return;
+    total++;
+    var dat = rasp.value.replace(/\s+/g,' ').trim();
+    var want = cur.enc.replace(/\s+/g,' ').trim();
+    var datNoSp = dat.replace(/\s/g,''), wantNoSp = want.replace(/\s/g,'');
+    if (datNoSp === wantNoSp) {
+      ok++;
+      fb.innerHTML = '<span class="good">Correct!</span> ' + explain(cur.code, cur.n, cur.enc) + ' Answer: <span class="mono">' + cur.enc + '</span>';
+    } else {
+      fb.innerHTML = '<span class="bad">Not correct.</span> The correct answer is <span class="mono">' + cur.enc + '</span>. ' + explain(cur.code, cur.n, cur.enc);
+      rasp.classList.add('err');
+    }
+    scorEl.textContent = ok + ' correct / ' + total + ' attempts';
+    if (window.Progress && typeof Progress.setProgress === 'function') { try { Progress.setProgress('logica', 'lab:coduri', Math.min(1, ok/5)); } catch(e){} }
+  }
+  document.getElementById('nou').onclick = nou;
+  document.getElementById('verifica').onclick = verifica;
+  cod.onchange = nou;
+  rasp.addEventListener('keydown', function(e){ if (e.key === 'Enter') verifica(); });
+
+  /* --- SVG Gray circle --- */
+  var svg = document.getElementById('cerc'), info = document.getElementById('cercInfo');
+  var NS = 'http://www.w3.org/2000/svg';
+  var cx = 200, cy = 200, R = 150;
+  var pos = [];
+  for (var i = 0; i < 16; i++) {
+    var a = -Math.PI/2 + i * (Math.PI*2/16);
+    pos.push([cx + R*Math.cos(a), cy + R*Math.sin(a)]);
+  }
+  // edges between neighbours (i, i+1 mod 16)
+  for (var e = 0; e < 16; e++) {
+    var line = document.createElementNS(NS, 'line');
+    line.setAttribute('x1', pos[e][0]); line.setAttribute('y1', pos[e][1]);
+    line.setAttribute('x2', pos[(e+1)%16][0]); line.setAttribute('y2', pos[(e+1)%16][1]);
+    line.setAttribute('stroke', '#94a3b8'); line.setAttribute('stroke-width', '2');
+    line.setAttribute('id', 'muchie-' + e);
+    svg.appendChild(line);
+  }
+  for (var n = 0; n < 16; n++) {
+    (function(n){
+      var g = document.createElementNS(NS, 'g');
+      g.style.cursor = 'pointer';
+      var c = document.createElementNS(NS, 'circle');
+      c.setAttribute('cx', pos[n][0]); c.setAttribute('cy', pos[n][1]); c.setAttribute('r', '24');
+      c.setAttribute('fill', '#fff'); c.setAttribute('stroke', '#2563eb'); c.setAttribute('stroke-width', '2');
+      c.setAttribute('id', 'nod-' + n);
+      var t1 = document.createElementNS(NS, 'text');
+      t1.setAttribute('x', pos[n][0]); t1.setAttribute('y', pos[n][1]-2); t1.setAttribute('text-anchor', 'middle');
+      t1.setAttribute('font-size', '13'); t1.setAttribute('font-weight', 'bold'); t1.textContent = n;
+      var t2 = document.createElementNS(NS, 'text');
+      t2.setAttribute('x', pos[n][0]); t2.setAttribute('y', pos[n][1]+13); t2.setAttribute('text-anchor', 'middle');
+      t2.setAttribute('font-size', '11'); t2.setAttribute('font-family', 'monospace');
+      t2.textContent = L.binToGray(n).toString(2).padStart(4,'0');
+      g.appendChild(c); g.appendChild(t1); g.appendChild(t2);
+      g.addEventListener('click', function(){
+        for (var k = 0; k < 16; k++) {
+          document.getElementById('nod-'+k).setAttribute('fill', '#fff');
+          document.getElementById('muchie-'+k).setAttribute('stroke', '#94a3b8');
+        }
+        var prev = (n+15)%16, next = (n+1)%16;
+        document.getElementById('nod-'+n).setAttribute('fill', '#bfdbfe');
+        document.getElementById('nod-'+prev).setAttribute('fill', '#dcfce7');
+        document.getElementById('nod-'+next).setAttribute('fill', '#dcfce7');
+        document.getElementById('muchie-'+prev).setAttribute('stroke', '#15803d');
+        document.getElementById('muchie-'+n).setAttribute('stroke', '#15803d');
+        var gPrev = L.binToGray(prev).toString(2).padStart(4,'0'), gN = L.binToGray(n).toString(2).padStart(4,'0'), gNext = L.binToGray(next).toString(2).padStart(4,'0');
+        info.textContent = 'Value ' + n + ' (Gray ' + gN + ') has neighbours ' + prev + ' (Gray ' + gPrev + ') and ' + next + ' (Gray ' + gNext + ') — each differs from it by a single bit.';
+      });
+      svg.appendChild(g);
+    })(n);
+  }
+  nou();
+})();
+</script>
+</body>
+</html>
