@@ -8,47 +8,79 @@
 <link rel="stylesheet" href="../../../../css/chrome.css">
 <link rel="stylesheet" href="../_lib/lab.css">
 <style>
-#stage{position:relative;height:440px;border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden;touch-action:manipulation}
-.comp{position:absolute;min-width:84px;text-align:center;border:2px solid #334155;border-radius:10px;background:#f8fafc;padding:6px 4px;cursor:pointer;user-select:none}
-.comp.sel{outline:3px solid var(--accent)}
-.comp .val{font-weight:700;font-size:1.2rem}
-.comp.out1{border-color:var(--ok);background:#f0fdf4}
-.comp.out0{border-color:var(--bad);background:#fef2f2}
-.comp.outX{border-color:var(--warn);background:#fffbeb}
-.port{position:absolute;width:28px;height:28px;border-radius:50%;border:2px solid #334155;background:#fff;font-size:.7rem;line-height:1;padding:0;min-height:28px;min-width:28px}
-.port.in{left:-14px}.port.out{right:-14px;background:#dbeafe}
-.port.src{background:var(--accent);color:#fff}
-.port.filled{background:#bbf7d0}
+#stage{position:relative;height:min(70vh,640px);min-height:420px;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;background-image:none}
+#plans{width:100%;height:100%;max-width:none;display:block;touch-action:none;cursor:default}
+#grid circle{fill:var(--rule)}
+.comp{cursor:grab}
+.comp:active{cursor:grabbing}
+.sch-body{fill:var(--surface);stroke:var(--ink);stroke-width:1.5}
+.sch-extra{fill:none}
+.sch-bubble{fill:var(--surface);stroke:var(--ink);stroke-width:1.5}
+.sch-label{font:700 12px var(--mono);fill:var(--ink);text-anchor:middle}
+.sch-value{font:700 13px var(--mono);fill:var(--ink);text-anchor:middle}
+.sch-sel{fill:none;stroke:var(--accent);stroke-width:2;stroke-dasharray:5 3}
+.comp.v1 .sch-body,.comp.v1 .sch-pin{stroke:var(--ok);stroke-width:2.5}
+.comp.v0 .sch-body,.comp.v0 .sch-pin{stroke:var(--bad);stroke-width:2.5}
+.comp.vX .sch-body,.comp.vX .sch-pin{stroke:var(--warn);stroke-width:2.5}
+.sch-pin{fill:var(--surface);stroke:var(--ink);stroke-width:1.5}
+.sch-pin-label{font:700 11px var(--mono);fill:var(--ink);text-anchor:middle}
+.sch-pin-val{font:700 14px var(--mono);fill:var(--ink);text-anchor:middle}
+.sch-wave{fill:none;stroke:var(--ink);stroke-width:1.5}
+.sch-tri{fill:var(--ink)}
+.port{fill:var(--surface);stroke:var(--ink);stroke-width:2;cursor:pointer}
+.port.filled{fill:#bbf7d0}
+.port.src{fill:var(--accent);stroke:var(--accent)}
+.port-hit{fill:transparent;pointer-events:all;cursor:pointer}
+.sch-port-t{font:600 10px var(--mono);fill:var(--muted)}
+.sch-port-t.l{text-anchor:end}
+.lab-junc{fill:var(--ink)}
+#wires .lab-wire.w1{stroke:var(--ok);stroke-width:2.5}
+#wires .lab-wire.w0{stroke:var(--muted);stroke-width:2.5}
+#wires .lab-wire.wX{stroke:var(--warn);stroke-width:2.5;stroke-dasharray:6 4}
+#wires .lab-wire.sel{stroke:var(--accent);stroke-width:4}
+#wires .wire-hit{fill:none;stroke:rgba(0,0,0,0);stroke-width:14;pointer-events:stroke;cursor:pointer}
+#tempWire{stroke:var(--accent);stroke-width:3;fill:none;stroke-dasharray:6 4}
+.led{stroke:var(--ink);stroke-width:1.5}
+.led1{fill:#37b24d}
+.led0{fill:var(--muted)}
+.ledX{fill:var(--warn)}
+.seg{fill:var(--inset);stroke:var(--rule);stroke-width:1}
+.seg.on{fill:#c92a2a;stroke:#a61e1e}
 .palette{display:flex;flex-wrap:wrap;gap:8px}
+#zoomLabel{min-width:3.5rem;text-align:center}
+#toolbar,#clockbar{margin-bottom:.5rem}
 </style>
 </head>
 <body data-clasa="logica">
 <div id="header"></div>
 <main>
 <h1>Constructor de circuite</h1>
-<p class="muted">S1, S3 — Atinge o componentă din paletă, apoi atinge planșa ca s-o așezi. Atinge o ieșire (portul din dreapta), apoi o intrare (portul din stânga) ca să le legi. Atinge o intrare ca să-i schimbi valoarea. Fără drag-and-drop — totul e tap-to-select.</p>
+<p class="muted">S1, S3 — Planșă infinită, ca în Logisim: trage componente din paletă, leagă-le cu fire, iar simularea e live. Trage de spațiul gol ca să muți vederea, folosește rotița sau butoanele +/− ca să mărești. Atinge o intrare ca s-o comuți. Firele sunt colorate după valoare: verde = 1, gri = 0, punctat = necunoscut (X).</p>
 
 <div class="card">
   <h2>Paletă</h2>
   <div class="palette" id="palette"></div>
   <p class="muted">Selectat acum: <b id="selNow">nimic</b> — <span id="hint">alege o componentă, apoi atinge planșa.</span></p>
-  <div class="row">
-    <button id="sterge" type="button">Șterge componenta selectată</button>
-    <button id="curata" type="button">Golește planșa</button>
-    <button id="exemplu" type="button">Exemplu: XOR din NAND</button>
-  </div>
 </div>
 
 <div class="card">
   <h2>Planșă</h2>
-  <div id="stage"><svg id="wires" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></svg></div>
-  <p id="simInfo" class="muted"></p>
+  <div id="toolbar" class="row"></div>
+  <div id="clockbar" class="row"></div>
+  <div id="stage"><svg id="plans" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1"/></pattern></defs><g id="viewport"><rect x="-10000" y="-10000" width="20000" height="20000" fill="url(#grid)"/><g id="wires"></g><g id="comps"></g><g id="ghost"></g><path id="tempWire" class="lab-wire" style="display:none"/></g></svg></div>
+  <div class="row"><p id="simInfo" class="muted"></p><p id="saveState" class="muted"></p></div>
   <p id="loopWarn" class="bad"></p>
 </div>
 
 <div class="card">
+  <h2>Exemple</h2>
+  <div class="row" id="presets"></div>
+  <p class="muted">Bistabilul JK basculează pe front descrescător (ca 74LS73), bistabilul D pe front crescător. Numărătorul pornește singur ceasul la 1 Hz.</p>
+</div>
+
+<div class="card">
   <h2>Tabel de adevăr live</h2>
-  <p class="muted">Se generează din simulare, pentru intrările de pe planșă (cel mult 4 intrări).</p>
+  <p class="muted">Se generează din simulare, pentru intrările de pe planșă (cel mult 4 intrări). Nu merge cu ceas sau bistabili — tabelul e pentru circuite combinaționale.</p>
   <button id="tt" type="button" class="primary">Generează tabelul de adevăr</button>
   <div id="ttOut"></div>
 </div>
@@ -62,237 +94,10 @@
 </main>
 <div id="footer"></div>
 <script src="../_lib/logic.js"></script>
+<script src="../../../../js/core/schematics.js"></script>
+<script src="../../../../js/core/i18n.js"></script>
 <script src="../../../../js/core/chrome.js"></script>
 <script src="../../../../js/core/progress.js"></script>
-<script>
-(function(){
-  var L = window.LabLogic;
-  var stage = document.getElementById('stage'), wiresSvg = document.getElementById('wires');
-  var TYPES = ['IN','OUT','AND','OR','NOT','NAND','NOR','XOR','XNOR'];
-  var comps = [], nextId = 1, selectedType = null, selectedComp = null, pendingSrc = null;
-  var selNow = document.getElementById('selNow'), hint = document.getElementById('hint');
-  var simInfo = document.getElementById('simInfo'), loopWarn = document.getElementById('loopWarn');
-  var MAX_EVENTS = 1000;
-
-  function nInputs(t){ return t==='IN'?0 : t==='OUT'||t==='NOT'?1 : 2; }
-  function buildPalette(){
-    var pal = document.getElementById('palette');
-    TYPES.forEach(function(t){
-      var b = document.createElement('button');
-      b.type='button'; b.textContent = t === 'IN' ? 'Intrare' : t === 'OUT' ? 'Ieșire' : 'Poartă ' + t;
-      b.dataset.t = t;
-      b.onclick = function(){
-        selectedType = t; pendingSrc = null;
-        Array.prototype.forEach.call(pal.children, function(x){ x.classList.remove('sel'); });
-        b.classList.add('sel');
-        selNow.textContent = b.textContent;
-        hint.textContent = 'atinge planșa ca să așezi componenta.';
-      };
-      pal.appendChild(b);
-    });
-  }
-  function addComp(type, x, y){
-    var c = { id: nextId++, type: type, x: x, y: y, value: type==='IN' ? 0 : 'X', ins: [] };
-    for (var i=0;i<nInputs(type);i++) c.ins.push(null);
-    comps.push(c);
-    render(); simulate();
-    return c;
-  }
-  function compEl(c){
-    var d = document.createElement('div');
-    d.className = 'comp' + (selectedComp===c.id ? ' sel' : '') + (c.type==='OUT' ? (c.value===1?' out1':c.value===0?' out0':' outX') : '');
-    d.style.left = c.x+'px'; d.style.top = c.y+'px';
-    d.dataset.id = c.id;
-    var label = c.type==='IN' ? 'IN'+c.id : c.type==='OUT' ? 'OUT'+c.id : c.type;
-    d.innerHTML = '<div><b>'+label+'</b></div><div class="val">'+(c.value==='X'?'X':c.value)+'</div>';
-    d.addEventListener('click', function(ev){
-      ev.stopPropagation();
-      if (c.type==='IN'){ c.value = c.value===1?0:1; simulate(); render(); return; }
-      selectedComp = c.id; render();
-    });
-    // input ports (left)
-    c.ins.forEach(function(src, i){
-      var p = document.createElement('button');
-      p.type='button'; p.className='port in'+(src?' filled':'');
-      p.style.top = (18 + i*34)+'px'; p.textContent = 'I'+(i+1);
-      p.title = src ? 'Legată de la comp. '+src : 'Intrare liberă';
-      p.addEventListener('click', function(ev){
-        ev.stopPropagation();
-        if (pendingSrc) {
-          if (pendingSrc.comp === c.id) { pendingSrc=null; render(); return; }
-          c.ins[i] = pendingSrc.comp; pendingSrc = null;
-          simulate(); render();
-        } else if (src) {
-          c.ins[i] = null; simulate(); render(); // atinge din nou o intrare legată ca s-o eliberezi
-        }
-      });
-      d.appendChild(p);
-    });
-    // output port (right) — every comp except OUT has one
-    if (c.type !== 'OUT') {
-      var po = document.createElement('button');
-      po.type='button'; po.className='port out'+(pendingSrc && pendingSrc.comp===c.id ? ' src':'');
-      po.style.top = '18px'; po.textContent = 'Y';
-      po.addEventListener('click', function(ev){
-        ev.stopPropagation();
-        pendingSrc = { comp: c.id };
-        hint.textContent = 'acum atinge o intrare (portul din stânga) ca să legi firul.';
-        render();
-      });
-      d.appendChild(po);
-    }
-    return d;
-  }
-  function portPos(compId, isOut, idx){
-    var c = comps.filter(function(x){ return x.id===compId; })[0];
-    if (!c) return null;
-    var x = isOut ? c.x + 92 : c.x - 2;
-    var y = c.y + 32 + (isOut ? 0 : idx*34);
-    return [x, y];
-  }
-  function render(){
-    Array.prototype.slice.call(stage.querySelectorAll('.comp')).forEach(function(n){ n.remove(); });
-    wiresSvg.innerHTML = '';
-    comps.forEach(function(c){
-      c.ins.forEach(function(src, i){
-        if (!src) return;
-        var a = portPos(src, true, 0), b = portPos(c.id, false, i);
-        if (!a || !b) return;
-        var line = document.createElementNS('http://www.w3.org/2000/svg','line');
-        line.setAttribute('class','lab-wire');
-        line.setAttribute('x1',a[0]); line.setAttribute('y1',a[1]);
-        line.setAttribute('x2',b[0]); line.setAttribute('y2',b[1]);
-        line.setAttribute('stroke','#2563eb'); line.setAttribute('stroke-width','2');
-        wiresSvg.appendChild(line);
-      });
-    });
-    comps.forEach(function(c){ stage.appendChild(compEl(c)); });
-  }
-  function dependents(id){
-    var out = [];
-    comps.forEach(function(c){ c.ins.forEach(function(s){ if (s===id) out.push(c.id); }); });
-    return out;
-  }
-  function evalComp(c){
-    if (c.type==='IN') return c.value;
-    var vals = c.ins.map(function(s){
-      if (!s) return 'X';
-      var src = comps.filter(function(x){ return x.id===s; })[0];
-      return src ? src.value : 'X';
-    });
-    if (c.type==='OUT') return vals[0];
-    return L.evalGate(c.type, vals);
-  }
-  /* Event-driven simulation: timestamp queue, Kleene 3-valued logic, iteration guard. */
-  function simulate(){
-    var queue = [], events = 0, looped = false;
-    comps.forEach(function(c){ if (c.type!=='IN') c.value='X'; });
-    comps.forEach(function(c){ if (c.type==='IN') queue.push({t:0, id:c.id}); });
-    queue.sort(function(a,b){ return a.t-b.t; });
-    while (queue.length) {
-      var ev = queue.shift();
-      events++;
-      if (events > MAX_EVENTS) { looped = true; break; }
-      var c = comps.filter(function(x){ return x.id===ev.id; })[0];
-      if (!c) continue;
-      var nv = evalComp(c);
-      /* Intrările nu se resetează niciodată, deci nv === c.value mereu pentru ele;
-         fără ramura de mai jos, dependenții lor nu erau puși niciodată în coadă
-         și toate porțile rămâneau X. */
-      if (nv !== c.value || c.type==='IN') {
-        c.value = nv;
-        dependents(c.id).forEach(function(d){ queue.push({t: ev.t+1, id: d}); });
-        queue.sort(function(a,b){ return a.t-b.t; });
-      }
-    }
-    loopWarn.textContent = looped ? 'Buclă de reacție detectată: simularea s-a oprit după ' + MAX_EVENTS + ' evenimente (gardă de iterații). Ieșirile rămase necunoscute (X) arată că schema are feedback fără stabilizare.' : '';
-    var outs = comps.filter(function(c){ return c.type==='OUT'; });
-    simInfo.textContent = outs.length ? 'Ieșiri: ' + outs.map(function(o){ return 'OUT'+o.id+' = '+o.value; }).join(', ') + ' · ' + events + ' evenimente simulate.' : 'Adaugă o ieșire (OUT) ca să vezi rezultatul.';
-    if (window.Progress && typeof Progress.setProgress === 'function') { try { if (comps.length >= 3) Progress.setProgress('logica','lab:circuite',1); } catch(e){} }
-  }
-  stage.addEventListener('click', function(ev){
-    if (!selectedType) return;
-    var r = stage.getBoundingClientRect();
-    var x = Math.max(8, Math.min(r.width-100, ev.clientX - r.left - 46));
-    var y = Math.max(8, Math.min(r.height-70, ev.clientY - r.top - 30));
-    addComp(selectedType, Math.round(x), Math.round(y));
-  });
-  document.getElementById('sterge').onclick = function(){
-    if (!selectedComp) { hint.textContent = 'atinge mai întâi o componentă ca s-o selectezi.'; return; }
-    comps = comps.filter(function(c){ return c.id!==selectedComp; });
-    comps.forEach(function(c){ c.ins = c.ins.map(function(s){ return s===selectedComp?null:s; }); });
-    selectedComp = null; simulate(); render();
-  };
-  document.getElementById('curata').onclick = function(){ comps=[]; selectedComp=null; pendingSrc=null; simulate(); render(); };
-  document.getElementById('exemplu').onclick = function(){
-    comps=[]; nextId=1;
-    var a = addComp('IN', 20, 40), b = addComp('IN', 20, 160);
-    var n1 = addComp('NAND', 150, 100);
-    var n2 = addComp('NAND', 300, 40), n3 = addComp('NAND', 300, 180);
-    var n4 = addComp('NAND', 450, 100);
-    var o = addComp('OUT', 600, 100);
-    n1.ins = [a.id, b.id]; n2.ins = [a.id, n1.id]; n3.ins = [b.id, n1.id];
-    n4.ins = [n2.id, n3.id]; o.ins = [n4.id];
-    simulate(); render();
-    hint.textContent = 'XOR din 4 porți NAND — schema „ingenioasă": poarta din mijloc (n1) e refolosită de ambele ramuri.';
-  };
-  /* Truth table: run the same event simulation for every input combination. */
-  document.getElementById('tt').onclick = function(){
-    var ins = comps.filter(function(c){ return c.type==='IN'; });
-    var outs = comps.filter(function(c){ return c.type==='OUT'; });
-    var out = document.getElementById('ttOut');
-    if (!ins.length || !outs.length) { out.innerHTML = '<p class="bad">Ai nevoie de cel puțin o intrare și o ieșire.</p>'; return; }
-    if (ins.length > 4) { out.innerHTML = '<p class="bad">Prea multe intrări ('+ins.length+') — tabelul se face pentru cel mult 4.</p>'; return; }
-    var saved = ins.map(function(c){ return c.value; });
-    var html = '<table><tr>' + ins.map(function(c){ return '<th>IN'+c.id+'</th>'; }).join('') + outs.map(function(c){ return '<th>OUT'+c.id+'</th>'; }).join('') + '</tr>';
-    for (var m=0; m < (1<<ins.length); m++) {
-      ins.forEach(function(c,i){ c.value = (m >> (ins.length-1-i)) & 1; });
-      simulate();
-      html += '<tr>' + ins.map(function(c){ return '<td>'+c.value+'</td>'; }).join('') + outs.map(function(c){ return '<td><b>'+c.value+'</b></td>'; }).join('') + '</tr>';
-    }
-    html += '</table>';
-    out.innerHTML = html;
-    ins.forEach(function(c,i){ c.value = saved[i]; });
-    simulate(); render();
-  };
-  /* NAND-only / NOR-only conversion counts. */
-  var NAND_COST = {AND:2, OR:3, NAND:1, NOR:4, XOR:4, XNOR:5, NOT:1};
-  var NOR_COST  = {AND:3, OR:2, NAND:4, NOR:1, XOR:4, XNOR:5, NOT:1};
-  document.getElementById('conv').onclick = function(){
-    var gates = comps.filter(function(c){ return NAND_COST[c.type]; });
-    var out = document.getElementById('convOut');
-    if (!gates.length) { out.innerHTML = '<p class="muted">Nu ai porți pe planșă încă.</p>'; return; }
-    function conv(cost, name){
-      var total = gates.reduce(function(s,g){ return s + cost[g.type]; }, 0);
-      var det = gates.map(function(g){ return g.type + ' → ' + cost[g.type]; }).join(', ');
-      var caps = Math.ceil(total/4);
-      return '<p><b>' + name + ':</b> ' + total + ' porți în ' + caps + ' capsule (4 porți/capsulă).<br><span class="muted">' + det + '</span></p>';
-    }
-    out.innerHTML = '<p>Porți în schemă: ' + gates.length + ' (' + gates.map(function(g){ return g.type; }).join(', ') + ').</p>'
-      + conv(NAND_COST, 'Varianta NAND-only') + conv(NOR_COST, 'Varianta NOR-only')
-      + '<p class="muted">Regula: o poartă AND din 2 porți NAND (poarta + inversorul), OR din 3, XOR din 4 (schema ingenioasă refolosește poarta din mijloc). Negarea unei variabile se face legând intrările unei porți împreună.</p>';
-  };
-  /* Animație semnal: la fiecare atingere pe planșă, un impuls parcurge
-     firele (clona .lab-impuls se șterge singură la finalul animației),
-     iar firele primesc fluxul .is-propagating. Ascunsă la reduced motion (CSS). */
-  stage.addEventListener('click', function(){
-    requestAnimationFrame(function(){
-      Array.prototype.forEach.call(wiresSvg.querySelectorAll('line'), function(wire){
-        var pulse = wire.cloneNode();
-        pulse.setAttribute('class', 'lab-impuls');
-        pulse.setAttribute('pathLength', '100');
-        pulse.addEventListener('animationend', function(){ pulse.remove(); });
-        wire.after(pulse);
-        wire.classList.add('is-propagating');
-        wire.addEventListener('animationend', function h(){
-          wire.classList.remove('is-propagating');
-          wire.removeEventListener('animationend', h);
-        });
-      });
-    });
-  }, true);
-  buildPalette(); render(); simulate();
-})();
-</script>
+<script src="circuit.js"></script>
 </body>
 </html>

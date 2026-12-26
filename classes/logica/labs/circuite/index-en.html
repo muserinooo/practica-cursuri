@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Circuit Builder — Digital Logic Design</title>
+<link rel="stylesheet" href="../../../../css/main.css">
+<link rel="stylesheet" href="../../../../css/chrome.css">
+<link rel="stylesheet" href="../_lib/lab.css">
+<style>
+#stage{position:relative;height:min(70vh,640px);min-height:420px;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;background-image:none}
+#plans{width:100%;height:100%;max-width:none;display:block;touch-action:none;cursor:default}
+#grid circle{fill:var(--rule)}
+.comp{cursor:grab}
+.comp:active{cursor:grabbing}
+.sch-body{fill:var(--surface);stroke:var(--ink);stroke-width:1.5}
+.sch-extra{fill:none}
+.sch-bubble{fill:var(--surface);stroke:var(--ink);stroke-width:1.5}
+.sch-label{font:700 12px var(--mono);fill:var(--ink);text-anchor:middle}
+.sch-value{font:700 13px var(--mono);fill:var(--ink);text-anchor:middle}
+.sch-sel{fill:none;stroke:var(--accent);stroke-width:2;stroke-dasharray:5 3}
+.comp.v1 .sch-body,.comp.v1 .sch-pin{stroke:var(--ok);stroke-width:2.5}
+.comp.v0 .sch-body,.comp.v0 .sch-pin{stroke:var(--bad);stroke-width:2.5}
+.comp.vX .sch-body,.comp.vX .sch-pin{stroke:var(--warn);stroke-width:2.5}
+.sch-pin{fill:var(--surface);stroke:var(--ink);stroke-width:1.5}
+.sch-pin-label{font:700 11px var(--mono);fill:var(--ink);text-anchor:middle}
+.sch-pin-val{font:700 14px var(--mono);fill:var(--ink);text-anchor:middle}
+.sch-wave{fill:none;stroke:var(--ink);stroke-width:1.5}
+.sch-tri{fill:var(--ink)}
+.port{fill:var(--surface);stroke:var(--ink);stroke-width:2;cursor:pointer}
+.port.filled{fill:#bbf7d0}
+.port.src{fill:var(--accent);stroke:var(--accent)}
+.port-hit{fill:transparent;pointer-events:all;cursor:pointer}
+.sch-port-t{font:600 10px var(--mono);fill:var(--muted)}
+.sch-port-t.l{text-anchor:end}
+.lab-junc{fill:var(--ink)}
+#wires .lab-wire.w1{stroke:var(--ok);stroke-width:2.5}
+#wires .lab-wire.w0{stroke:var(--muted);stroke-width:2.5}
+#wires .lab-wire.wX{stroke:var(--warn);stroke-width:2.5;stroke-dasharray:6 4}
+#wires .lab-wire.sel{stroke:var(--accent);stroke-width:4}
+#wires .wire-hit{fill:none;stroke:rgba(0,0,0,0);stroke-width:14;pointer-events:stroke;cursor:pointer}
+#tempWire{stroke:var(--accent);stroke-width:3;fill:none;stroke-dasharray:6 4}
+.led{stroke:var(--ink);stroke-width:1.5}
+.led1{fill:#37b24d}
+.led0{fill:var(--muted)}
+.ledX{fill:var(--warn)}
+.seg{fill:var(--inset);stroke:var(--rule);stroke-width:1}
+.seg.on{fill:#c92a2a;stroke:#a61e1e}
+.palette{display:flex;flex-wrap:wrap;gap:8px}
+#zoomLabel{min-width:3.5rem;text-align:center}
+#toolbar,#clockbar{margin-bottom:.5rem}
+</style>
+</head>
+<body data-clasa="logica">
+<div id="header"></div>
+<main>
+<h1>Circuit Builder</h1>
+<p class="muted">S1, S3 — An endless board, Logisim-style: drag components from the palette, wire them up, and the simulation is live. Drag empty space to pan, use the wheel or the +/− buttons to zoom. Tap an input to toggle it. Wires are coloured by value: green = 1, grey = 0, dashed = unknown (X).</p>
+
+<div class="card">
+  <h2>Palette</h2>
+  <div class="palette" id="palette"></div>
+  <p class="muted">Selected now: <b id="selNow">nothing</b> — <span id="hint">pick a component, then tap the board.</span></p>
+</div>
+
+<div class="card">
+  <h2>Board</h2>
+  <div id="toolbar" class="row"></div>
+  <div id="clockbar" class="row"></div>
+  <div id="stage"><svg id="plans" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1"/></pattern></defs><g id="viewport"><rect x="-10000" y="-10000" width="20000" height="20000" fill="url(#grid)"/><g id="wires"></g><g id="comps"></g><g id="ghost"></g><path id="tempWire" class="lab-wire" style="display:none"/></g></svg></div>
+  <div class="row"><p id="simInfo" class="muted"></p><p id="saveState" class="muted"></p></div>
+  <p id="loopWarn" class="bad"></p>
+</div>
+
+<div class="card">
+  <h2>Examples</h2>
+  <div class="row" id="presets"></div>
+  <p class="muted">The JK flip-flop toggles on the falling edge (like the 74LS73), the D flip-flop on the rising edge. The counter starts its clock at 1 Hz by itself.</p>
+</div>
+
+<div class="card">
+  <h2>Live truth table</h2>
+  <p class="muted">Generated from simulation, for the inputs on the board (at most 4 inputs). It does not work with a clock or flip-flops — the table is for combinational circuits.</p>
+  <button id="tt" type="button" class="primary">Generate truth table</button>
+  <div id="ttOut"></div>
+</div>
+
+<div class="card">
+  <h2>Single-type logic conversion (S3)</h2>
+  <p class="muted">The same function, rebuilt with a single gate type. The number of chips is computed with 4 gates per chip.</p>
+  <button id="conv" type="button">Calculate conversion</button>
+  <div id="convOut"></div>
+</div>
+</main>
+<div id="footer"></div>
+<script src="../_lib/logic.js"></script>
+<script src="../../../../js/core/schematics.js"></script>
+<script src="../../../../js/core/i18n.js"></script>
+<script src="../../../../js/core/chrome.js"></script>
+<script src="../../../../js/core/progress.js"></script>
+<script src="circuit.js"></script>
+</body>
+</html>
