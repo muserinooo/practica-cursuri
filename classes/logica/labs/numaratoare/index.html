@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Numărătoare — Proiectare Logică</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
 <link rel="stylesheet" href="../../../../css/main.css">
 <link rel="stylesheet" href="../../../../css/chrome.css">
 <link rel="stylesheet" href="../_lib/lab.css">
@@ -91,12 +93,17 @@
   var aState = 0, aHist = [], rippleTimer = null;
   var aBitsEl = document.getElementById('asyncBits');
   function renderBits(el, state, mid){
-    el.innerHTML = '';
-    for (var i = 3; i >= 0; i--) {
-      var b = document.createElement('span');
-      b.className = 'bitbox' + (((state>>i)&1) ? ' b1' : '') + (mid && mid.indexOf(i) >= 0 ? ' mid' : '');
-      b.textContent = 'Q' + i + '=' + ((state>>i)&1);
-      el.appendChild(b);
+    while (el.children.length < 4){
+      var n = document.createElement('div'); n.className = 'bitbox'; el.appendChild(n);
+    }
+    for (var i = 0; i < 4; i++){
+      var bit = 3 - i, box = el.children[i], val = (state >> bit) & 1;
+      box.textContent = 'Q' + bit + '=' + val;
+      box.classList.toggle('b1', val === 1);
+      box.classList.remove('is-flipping');
+      if (mid && mid.indexOf(bit) >= 0 && box.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+        box.animate([{transform:'perspective(300px) rotateX(-80deg)'},{transform:'none'}],
+          {duration:220, easing:'cubic-bezier(.2,.8,.2,1)'});
     }
   }
   function drawWave(svg, hist, label){
@@ -144,7 +151,7 @@
         aRender(null); btn.disabled = false; return;
       }
       cur ^= (1 << flipping[step]);
-      aRender(flipping.slice(0, step+1));
+      aRender([flipping[step]]);
       step++;
       rippleTimer = setTimeout(tick, 260);
     }
