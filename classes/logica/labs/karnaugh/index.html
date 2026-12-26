@@ -60,6 +60,7 @@
 </main>
 <div id="footer"></div>
 <script src="../_lib/logic.js"></script>
+<script src="../../../../js/core/i18n.js"></script>
 <script src="../../../../js/core/chrome.js"></script>
 <script src="../../../../js/core/progress.js"></script>
 <script>
@@ -140,7 +141,7 @@
   document.getElementById('nvar').onchange = function(){ n = +this.value; setMap([],[]); };
   document.getElementById('goleste').onclick = function(){ setMap([],[]); document.getElementById('rez').innerHTML=''; document.getElementById('grupFb').textContent=''; document.getElementById('grupuri').innerHTML=''; };
   document.getElementById('preset1').onclick = function(){ n=3; document.getElementById('nvar').value='3'; setMap([0,2,4,6],[]); };
-  document.getElementById('preset2').onclick = function(){ n=3; document.getElementById('nvar').value='3'; setMap([1,3,7],[0,2,5]); };
+  document.getElementById('preset2').onclick = function(){ n=4; document.getElementById('nvar').value='4'; setMap([1,3,7],[0,2,5]); };
   document.getElementById('preset3').onclick = function(){ n=4; document.getElementById('nvar').value='4'; setMap([0,3,6,9,12,15],[]); };
 
   var modBtn = document.getElementById('modGrup');

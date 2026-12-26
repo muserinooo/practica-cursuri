@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Karnaugh Map Trainer — Logic Design</title>
+<link rel="stylesheet" href="../../../../css/main.css">
+<link rel="stylesheet" href="../../../../css/chrome.css">
+<link rel="stylesheet" href="../_lib/lab.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<style>
+.kmap td{width:64px;height:56px;font-size:1.2rem}
+.kmap td.sel{outline:3px solid var(--accent)}
+.kmap td.grp{background:#bfdbfe}
+</style>
+</head>
+<body data-clasa="logica">
+<div id="header"></div>
+<main>
+<h1>Karnaugh Map Trainer</h1>
+<p class="muted">S2 — Click a cell to change its value: 1 → 0 → don't care (∗) → 1. Rows and columns are in Gray order — opposite edges are neighbours, like on a sphere.</p>
+
+<div class="card">
+  <div class="row">
+    <label for="nvar">Variables:</label>
+    <select id="nvar"><option value="2">2 (a, b)</option><option value="3" selected>3 (a, b, c)</option><option value="4">4 (a, b, c, d)</option></select>
+    <button id="preset1" type="button">Example: Σm(0,2,4,6)</button>
+    <button id="preset2" type="button">Example: Σm(1,3,7) + d(0,2,5)</button>
+    <button id="preset3" type="button">Example: divisible by 3</button>
+    <button id="goleste" type="button">Clear</button>
+  </div>
+  <div id="harta"></div>
+  <p class="muted">1 cells: <span id="nr1">0</span> · don't care: <span id="nrdc">0</span></p>
+</div>
+
+<div class="card">
+  <h2>My grouping</h2>
+  <p class="muted">Turn on "Select group", then touch the cells of the group. A valid group is a rectangle of 1, 2, 4 or 8 cells (with wraparound at the edges), containing only 1s and ∗.</p>
+  <div class="row">
+    <button id="modGrup" type="button">Select group: OFF</button>
+    <button id="verGrup" type="button">Check group</button>
+    <button id="stergeGrup" type="button">Clear selection</button>
+  </div>
+  <p id="grupFb"></p>
+  <div id="grupuri"></div>
+</div>
+
+<div class="card">
+  <h2>Minimal form</h2>
+  <button id="calc" type="button" class="primary">Calculate minimal form</button>
+  <div id="rez"></div>
+</div>
+
+<div class="card">
+  <h2>Rules to remember</h2>
+  <p>Two terms are adjacent if they differ by a single variable. Each 1 must be covered by at least one group; groups must be as large and as few as possible. Don't care values may join any group if they enlarge it — but they do not have to be covered.</p>
+  <p>Note: Karnaugh simplification does not always give the globally minimal expression — sometimes it can be further reduced by a common factor. That is why checking is done twice, independently: (1) every 1 is covered, (2) the truth table of the resulting form matches the map.</p>
+</div>
+</main>
+<div id="footer"></div>
+<script src="../_lib/logic.js"></script>
+<script src="../../../../js/core/chrome.js"></script>
+<script src="../../../../js/core/progress.js"></script>
+<script>
+(function(){
+  var L = window.LabLogic;
+  var VARS = ['a','b','c','d'];
+  var n = 3, cells = {}, groupSel = [], groupMode = false, savedGroups = [];
+  var hartaEl = document.getElementById('harta');
+
+  function dims(){
+    if (n === 2) return { rowVars: ['a'], colVars: ['b'] };
+    if (n === 3) return { rowVars: ['a'], colVars: ['b','c'] };
+    return { rowVars: ['a','b'], colVars: ['c','d'] };
+  }
+  function idxOf(rowGray, colGray){
+    var d = dims();
+    var bits = {};
+    d.rowVars.forEach(function(v,i){ bits[v] = (rowGray >> (d.rowVars.length-1-i)) & 1; });
+    d.colVars.forEach(function(v,i){ bits[v] = (colGray >> (d.colVars.length-1-i)) & 1; });
+    var m = 0;
+    VARS.slice(0,n).forEach(function(v){ m = (m<<1) | bits[v]; });
+    return m;
+  }
+  function render(){
+    var d = dims();
+    var rows = L.grayOrder(d.rowVars.length), cols = L.grayOrder(d.colVars.length);
+    var html = '<table class="kmap"><tr><th></th>' + cols.map(function(c){
+      return '<th>' + d.colVars.map(function(v,i){ return v + '=' + ((c >> (d.colVars.length-1-i))&1); }).join(' ') + '</th>';
+    }).join('') + '</tr>';
+    rows.forEach(function(r){
+      html += '<tr><th>' + d.rowVars.map(function(v,i){ return v + '=' + ((r >> (d.rowVars.length-1-i))&1); }).join(' ') + '</th>';
+      cols.forEach(function(c){
+        var m = idxOf(r, c);
+        var v = cells[m] == null ? 0 : cells[m];
+        var cls = v === 1 ? 'on' : v === '*' ? 'dc' : 'off';
+        if (groupSel.indexOf(m) >= 0) cls += ' grp sel'; /* sel = accent outline; without it, the selection is invisible (grp is almost the same shade as the 1 cells) */
+        var gIdx = -1;
+        savedGroups.forEach(function(g, gi){ if (gIdx < 0 && g.indexOf(m) >= 0) gIdx = gi; });
+        var saved = gIdx >= 0;
+        html += '<td class="cell ' + cls + (saved ? ' is-grouped' : '') + '" data-m="' + m + '"'
+          + (saved ? ' data-group="' + ((gIdx % 4) + 1) + '"' : '') + '>'
+          + (v === '*' ? '∗' : v) + '</td>';
+      });
+      html += '</tr>';
+    });
+    html += '</table>';
+    hartaEl.innerHTML = html;
+    var ones = 0, dcs = 0;
+    for (var m = 0; m < (1<<n); m++) { if (cells[m] === 1) ones++; if (cells[m] === '*') dcs++; }
+    document.getElementById('nr1').textContent = ones;
+    document.getElementById('nrdc').textContent = dcs;
+    Array.prototype.forEach.call(hartaEl.querySelectorAll('td.cell'), function(td){
+      td.addEventListener('click', function(){
+        var m = +td.dataset.m;
+        if (groupMode) {
+          var i = groupSel.indexOf(m);
+          if (i >= 0) groupSel.splice(i,1); else groupSel.push(m);
+          render(); return;
+        }
+        var cur = cells[m] == null ? 0 : cells[m];
+        cells[m] = cur === 1 ? 0 : cur === 0 ? '*' : 1;
+        render();
+      });
+    });
+  }
+  function setMap(ones, dcs){
+    cells = {}; groupSel = []; savedGroups = [];
+    for (var m = 0; m < (1<<n); m++) cells[m] = 0;
+    ones.forEach(function(m){ cells[m] = 1; });
+    (dcs||[]).forEach(function(m){ cells[m] = '*'; });
+    render();
+  }
+  function currentSets(){
+    var ones = [], dcs = [];
+    for (var m = 0; m < (1<<n); m++) { if (cells[m]===1) ones.push(m); if (cells[m]==='*') dcs.push(m); }
+    return { ones: ones, dcs: dcs };
+  }
+  document.getElementById('nvar').onchange = function(){ n = +this.value; setMap([],[]); };
+  document.getElementById('goleste').onclick = function(){ setMap([],[]); document.getElementById('rez').innerHTML=''; document.getElementById('grupFb').textContent=''; document.getElementById('grupuri').innerHTML=''; };
+  document.getElementById('preset1').onclick = function(){ n=3; document.getElementById('nvar').value='3'; setMap([0,2,4,6],[]); };
+  document.getElementById('preset2').onclick = function(){ n=4; document.getElementById('nvar').value='4'; setMap([1,3,7],[0,2,5]); };
+  document.getElementById('preset3').onclick = function(){ n=4; document.getElementById('nvar').value='4'; setMap([0,3,6,9,12,15],[]); };
+
+  var modBtn = document.getElementById('modGrup');
+  modBtn.onclick = function(){
+    groupMode = !groupMode;
+    modBtn.textContent = 'Select group: ' + (groupMode ? 'ON' : 'OFF');
+    modBtn.classList.toggle('sel', groupMode);
+  };
+  document.getElementById('stergeGrup').onclick = function(){ groupSel=[]; render(); document.getElementById('grupFb').textContent=''; };
+  document.getElementById('verGrup').onclick = function(){
+    var fb = document.getElementById('grupFb');
+    var s = currentSets();
+    if (!groupSel.length) { fb.textContent = 'Select cells first (with "Select group: ON").'; return; }
+    var size = groupSel.length;
+    if (size !== 1 && size !== 2 && size !== 4 && size !== 8) { fb.innerHTML = '<span class="bad">Invalid group:</span> a group has 1, 2, 4 or 8 cells, not ' + size + '.'; return; }
+    if (groupSel.some(function(m){ return cells[m] === 0; })) { fb.innerHTML = '<span class="bad">Invalid group:</span> the group contains a 0 cell. A group may contain only 1s and ∗.'; return; }
+    // cube check: the selected cells must be exactly one cube (all cells of some cube)
+    var res = L.cubes(n, s.ones, s.dcs);
+    var found = res.primes.concat([]); // any cube, not just prime: check via enumeration below
+    var isCube = false, cubeStr = '';
+    // brute-force all cubes: a set is a cube iff it equals the minterm set of some cube
+    var allCubes = [];
+    (function gen(pos, cur){ if (pos===n){ allCubes.push(cur); return; } gen(pos+1,cur+'0'); gen(pos+1,cur+'1'); gen(pos+1,cur+'-'); })(0,'');
+    for (var i=0;i<allCubes.length;i++){
+      var ms = res.cubeMinterms(allCubes[i]).slice().sort(function(a,b){return a-b;});
+      var sel = groupSel.slice().sort(function(a,b){return a-b;});
+      if (ms.length===sel.length && ms.every(function(v,j){ return v===sel[j]; })) { isCube = true; cubeStr = allCubes[i]; break; }
+    }
+    if (!isCube) { fb.innerHTML = '<span class="bad">Invalid group:</span> the cells do not form a rectangle (cube) — check adjacency, including on the "joined" edges of the map.'; return; }
+    var term = L.cubeToTermStr(cubeStr, VARS.slice(0,n));
+    savedGroups.push(groupSel.slice());
+    fb.innerHTML = '<span class="good">Valid group!</span> Its term is <span class="mono">' + term + '</span> (cube ' + cubeStr + '). It has been saved (green outline).';
+    groupSel = []; render();
+    var gl = document.getElementById('grupuri');
+    gl.innerHTML = '<p>Saved groups: ' + savedGroups.map(function(g){ return '[' + g.join(', ') + ']'; }).join(' · ') + '</p>';
+  };
+  document.getElementById('calc').onclick = function(){
+    var s = currentSets();
+    var rez = document.getElementById('rez');
+    if (!s.ones.length) { rez.innerHTML = '<p>The function is 0 everywhere — there are no terms.</p>'; return; }
+    var cover = L.minCover(n, s.ones, s.dcs);
+    var sop = L.sopString(cover.terms, VARS.slice(0,n));
+    var pos = L.posString(n, s.ones, s.dcs, VARS.slice(0,n));
+    var check = L.checkCover(n, s.ones, s.dcs, cover.terms);
+    var checkUser = null;
+    if (savedGroups.length) {
+      // user groups -> their cubes: recompute cube strings from saved selections
+      checkUser = savedGroups.length + ' group(s) saved by you.';
+    }
+    rez.innerHTML =
+      '<p><b>Minimal form (sum of products):</b> <span class="mono big">' + sop + '</span></p>' +
+      '<p><b>Minimal form (product of sums):</b> <span class="mono">' + pos + '</span></p>' +
+      '<p><b>Prime implicants:</b> ' + cover.primes.map(function(p){ return L.cubeToTermStr(p, VARS.slice(0,n)); }).join(', ') + '</p>' +
+      '<p><b>Check 1 — coverage:</b> ' + (check.everyOneCovered ? '<span class="good">all 1s are covered</span>' : '<span class="bad">there are uncovered 1s</span>') + '</p>' +
+      '<p><b>Check 2 — truth table:</b> ' + (check.truthTableMatches ? '<span class="good">the resulting form gives exactly the map</span>' : '<span class="bad">the resulting form does NOT give the map — something is wrong</span>') + '</p>' +
+      (checkUser ? '<p class="muted">' + checkUser + ' Compare your terms with those above.</p>' : '<p class="muted">Tip: group it yourself first with "Select group", then compare with the minimal form here.</p>');
+    if (window.Progress && typeof Progress.setProgress === 'function') { try { Progress.setProgress('logica','lab:karnaugh',1); } catch(e){} }
+  };
+  setMap([],[]);
+})();
+</script>
+</body>
+</html>
