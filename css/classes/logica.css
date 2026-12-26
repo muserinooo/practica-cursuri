@@ -110,3 +110,60 @@ table.tt tr.sel{background:var(--tint);box-shadow:inset 3px 0 0 var(--accent);fo
   .weekcard{grid-template-columns:2.25rem minmax(0,1fr)}
   .weekcard::before{font-size:1.75rem}
 }
+
+/* --- figuri animate din teorie (.fig-anim, js/core/theory-figs.js) --- */
+.fig-anim{margin:var(--s5) 0;padding:var(--s3) var(--s2);border:1px solid var(--rule);background:var(--surface)}
+.fig-anim .fig-svg{display:block;width:100%;max-width:34rem;height:auto;margin:0 auto}
+.fig-anim figcaption{font:.875rem/1.45 var(--sans);color:var(--muted);text-align:center;margin-top:var(--s2)}
+.fig-ctl{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin-top:var(--s2)}
+.fig-txt{font:600 13px var(--mono);fill:var(--ink);text-anchor:middle}
+.fig-h{font:600 12px var(--sans);fill:var(--muted)}
+.fig-w{font:11px var(--mono);fill:var(--muted);text-anchor:middle}
+.fig-wire{fill:none;stroke:var(--ink-2);stroke-width:1.5}
+.fig-wire.on{stroke:var(--accent);stroke-width:2.5}
+.fig-gate{fill:var(--surface);stroke:var(--ink);stroke-width:1.5}
+.fig-gate-t{font:700 13px var(--mono);fill:var(--ink);text-anchor:middle}
+.fig-block{fill:var(--surface);stroke:var(--ink);stroke-width:1.5}
+.fig-block.on{fill:var(--tint);stroke:var(--accent);stroke-width:2.5}
+.fig-bubble{fill:var(--surface);stroke:var(--ink);stroke-width:1.5}
+.fig-junc{fill:var(--ink)}
+.fig-bit{fill:var(--surface);stroke:var(--ink);stroke-width:1.5}
+.fig-bit-t{font:700 12px var(--mono);fill:var(--ink);text-anchor:middle}
+.fig-bitbtn{cursor:pointer}
+.fig-bitbtn.on .fig-bit{fill:var(--accent);stroke:var(--accent)}
+.fig-bitbtn.on .fig-bit-t{fill:var(--on-accent)}
+.fig-pulse{fill:var(--accent)}
+.fig-cell{fill:var(--surface);stroke:var(--control);stroke-width:1}
+.fig-cell.one{fill:var(--tint)}
+.fig-cell.on{fill:var(--accent)}
+.fig-cell.on+.fig-txt{fill:var(--on-accent)}
+.fig-group{fill:none;stroke:var(--accent);stroke-width:3;opacity:0;transition:opacity .4s}
+.fig-group.on{opacity:1}
+.fig-term{opacity:0;transition:opacity .4s}
+.fig-term.on{opacity:1}
+.fig-chip{fill:var(--tint);stroke:var(--control)}
+.fig-chip-t{fill:var(--ink)}
+.fig-slot{fill:var(--surface);stroke:var(--control)}
+.fig-step{opacity:0;transition:opacity .4s}
+.fig-step.on{opacity:1}
+.fig-row{font:13px var(--mono);fill:var(--muted)}
+.fig-row.on{fill:var(--accent);font-weight:700}
+.fig-node{fill:var(--surface);stroke:var(--ink);stroke-width:1.5}
+.fig-node.on{fill:var(--accent);stroke:var(--accent)}
+.fig-node.on+.fig-txt{fill:var(--on-accent);font-weight:700}
+.fig-edge{fill:none;stroke:var(--control);stroke-width:1.5}
+.fig-edge.bwd{stroke-dasharray:5 4}
+.fig-edge.on{stroke:var(--accent);stroke-width:3}
+.fig-wave{fill:none;stroke:var(--ink);stroke-width:1.5}
+.fig-qseg{opacity:0;transition:opacity .3s}
+.fig-qseg.on{opacity:1}
+.fig-bitv{font-size:18px}
+.fig-bitv.on{fill:var(--accent);font-weight:700}
+[data-y].on{fill:var(--accent);font-weight:700}
+.is-propagating .fig-pulse{animation:fig-pulse 2.2s linear infinite}
+@keyframes fig-pulse{0%{opacity:1}70%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion: reduce){
+  .fig-anim *{animation:none!important;transition:none!important}
+  .fig-pulse{display:none}
+  .fig-step,.fig-group,.fig-term,.fig-qseg{opacity:1}
+}
