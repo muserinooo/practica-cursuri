@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Constructor FSM — Proiectare Logică</title>
+<link rel="stylesheet" href="../_lib/lab.css">
+<style>
+#fsmCanvas{width:100%;height:340px;border:1px solid var(--line);border-radius:12px;background:#fff;touch-action:manipulation}
+.state{cursor:pointer}
+.state circle{fill:#fff;stroke:#2563eb;stroke-width:2}
+.state.sel circle{fill:#bfdbfe}
+.state.cur circle{fill:#dcfce7;stroke:#15803d;stroke-width:3}
+</style>
+</head>
+<body data-clasa="logica">
+<div id="header"></div>
+<main>
+<h1>Constructor de automate FSM</h1>
+<p class="muted">S10–S11 — Atinge planșa ca să adaugi o stare. Atinge o stare, apoi alta, ca să trasezi o tranziție între ele (completezi eticheta mai jos). La Moore ieșirea stă în cerc, lângă stare; la Mealy ieșirea stă pe arc, după „/".</p>
+
+<div class="card">
+  <div class="row">
+    <label for="tipFsm">Tipul:</label>
+    <select id="tipFsm"><option value="Moore">Moore (ieșirea depinde doar de stare)</option><option value="Mealy">Mealy (ieșirea depinde și de intrare)</option></select>
+    <label for="exc">Bistabili pentru sinteză:</label>
+    <select id="exc"><option value="D">D</option><option value="JK">JK</option></select>
+    <button id="preset106" type="button">Preset: numărător Gray (ex. analiză)</button>
+    <button id="preset114" type="button">Preset: automat Moore cu 4 stări (ex. sinteză)</button>
+    <button id="goleste" type="button">Golește</button>
+  </div>
+  <svg id="fsmCanvas" viewBox="0 0 600 340" role="img" aria-label="Graful de stări"></svg>
+  <p class="muted">Stări: <span id="nrStari">0</span> · cel mult 4 stări (2 bistabili), o singură intrare x (0/1).</p>
+  <div id="trForm" class="card" style="margin:10px 0">
+    <h3>Tranziție nouă</h3>
+    <p>De la: <b id="trFrom">—</b> · către: <b id="trTo">—</b> (atinge două stări pe planșă)</p>
+    <div class="row">
+      <label for="trIn">Intrare x:</label>
+      <select id="trIn"><option value="0">0</option><option value="1">1</option><option value="-">oricare (−)</option></select>
+      <label for="trOut">Ieșire (Mealy):</label>
+      <input id="trOut" value="0" style="width:70px" class="mono">
+      <button id="trAdd" type="button" class="primary">Adaugă tranziția</button>
+    </div>
+    <p class="muted" id="trHint">La Moore, ieșirea se setează pe stare (atinge o stare de două ori ca s-o editezi mai jos).</p>
+  </div>
+  <div id="editState" class="card" style="margin:10px 0">
+    <h3>Starea selectată</h3>
+    <p>Stare: <b id="edName">—</b> · cod: <span id="edCode" class="mono">—</span></p>
+    <div class="row">
+      <label for="edOut">Ieșire (Moore):</label>
+      <input id="edOut" value="0" style="width:70px" class="mono">
+      <button id="edSave" type="button">Salvează ieșirea</button>
+      <button id="edDel" type="button">Șterge starea</button>
+    </div>
+  </div>
+  <div id="listaTr"></div>
+</div>
+
+<div class="card">
+  <h2>Tabel de tranziție + ecuații de excitație</h2>
+  <button id="genBtn" type="button" class="primary">Generează tabelul și ecuațiile</button>
+  <div id="genOut"></div>
+</div>
+
+<div class="card">
+  <h2>Verificator de reducere a stărilor</h2>
+  <p class="muted">Două stări sunt echivalente dacă dau aceleași ieșiri și, pentru fiecare intrare, duc în aceeași stare următoare (sau în stări la rândul lor echivalente).</p>
+  <button id="redBtn" type="button">Verifică stările echivalente</button>
+  <div id="redOut"></div>
+</div>
+
+<div class="card">
+  <h2>Simulator (tact cu tact)</h2>
+  <p>Starea curentă: <b id="curState">—</b> · intrare x: <b id="curIn">0</b></p>
+  <div class="row">
+    <button id="simIn0" type="button">x = 0</button>
+    <button id="simIn1" type="button">x = 1</button>
+    <button id="simClk" type="button" class="primary">Tact de ceas</button>
+    <button id="simReset" type="button">Reset (prima stare)</button>
+  </div>
+  <p id="simLog" class="muted"></p>
+</div>
+</main>
+<div id="footer"></div>
+<script src="../_lib/logic.js"></script>
+<script src="../../../../js/core/chrome.js"></script>
+<script src="../../../../js/core/progress.js"></script>
+<script>
+(function(){
+  var L = window.LabLogic;
+  var states = [], trans = [], nextId = 1;
+  var selA = null, selB = null, cur = null, simX = 0, logLines = [];
+  var svg = document.getElementById('fsmCanvas');
+  var NS = 'http://www.w3.org/2000/svg';
+  var type = 'Moore';
+
+  function codeOf(s){ return (states.indexOf(s)).toString(2).padStart(2,'0'); }
+  function nameOf(s){ return 'S' + states.indexOf(s); }
+  function render(){
+    svg.innerHTML = '';
+    document.getElementById('nrStari').textContent = states.length;
+    // transitions first (under states)
+    trans.forEach(function(t){
+      var a = states[t.from], b = states[t.to];
+      if (!a || !b) return;
+      var line = document.createElementNS(NS,'line');
+      if (a === b) {
+        var c = document.createElementNS(NS,'circle');
+        c.setAttribute('cx', a.x); c.setAttribute('cy', a.y - 34); c.setAttribute('r', 16);
+        c.setAttribute('fill','none'); c.setAttribute('stroke','#334155'); c.setAttribute('stroke-width','2');
+        svg.appendChild(c);
+        var lt = document.createElementNS(NS,'text');
+        lt.setAttribute('x', a.x); lt.setAttribute('y', a.y - 58); lt.setAttribute('text-anchor','middle'); lt.setAttribute('font-size','12');
+        lt.textContent = t.input + (type==='Mealy' ? '/' + t.output : '');
+        svg.appendChild(lt);
+        return;
+      }
+      var dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx,dy) || 1;
+      var x1 = a.x + dx/len*30, y1 = a.y + dy/len*30, x2 = b.x - dx/len*34, y2 = b.y - dy/len*34;
+      line.setAttribute('x1',x1); line.setAttribute('y1',y1); line.setAttribute('x2',x2); line.setAttribute('y2',y2);
+      line.setAttribute('stroke','#334155'); line.setAttribute('stroke-width','2');
+      line.setAttribute('marker-end','url(#arr)');
+      svg.appendChild(line);
+      var mx = (x1+x2)/2, my = (y1+y2)/2 - 6;
+      var lt2 = document.createElementNS(NS,'text');
+      lt2.setAttribute('x',mx); lt2.setAttribute('y',my); lt2.setAttribute('text-anchor','middle'); lt2.setAttribute('font-size','13'); lt2.setAttribute('font-weight','bold');
+      lt2.textContent = t.input + (type==='Mealy' ? '/' + t.output : '');
+      svg.appendChild(lt2);
+    });
+    var defs = document.createElementNS(NS,'defs');
+    defs.innerHTML = '<marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 z" fill="#334155"/></marker>';
+    svg.insertBefore(defs, svg.firstChild);
+    states.forEach(function(s, i){
+      var g = document.createElementNS(NS,'g');
+      g.setAttribute('class','state' + (selA===i?' sel':'') + (cur===i?' cur':''));
+      var c = document.createElementNS(NS,'circle');
+      c.setAttribute('cx',s.x); c.setAttribute('cy',s.y); c.setAttribute('r','28');
+      var t = document.createElementNS(NS,'text');
+      t.setAttribute('x',s.x); t.setAttribute('y',s.y-2); t.setAttribute('text-anchor','middle'); t.setAttribute('font-size','14'); t.setAttribute('font-weight','bold');
+      t.textContent = nameOf(s);
+      var t2 = document.createElementNS(NS,'text');
+      t2.setAttribute('x',s.x); t2.setAttribute('y',s.y+14); t2.setAttribute('text-anchor','middle'); t2.setAttribute('font-size','11');
+      t2.textContent = type==='Moore' ? codeOf(s) + ' / Y=' + s.out : codeOf(s);
+      g.appendChild(c); g.appendChild(t); g.appendChild(t2);
+      g.addEventListener('click', function(ev){
+        ev.stopPropagation();
+        onStateTap(i);
+      });
+      svg.appendChild(g);
+    });
+    document.getElementById('trFrom').textContent = selA != null ? nameOf(states[selA]) : '—';
+    document.getElementById('trTo').textContent = selB != null ? nameOf(states[selB]) : '—';
+    var ed = document.getElementById('edName');
+    if (selA != null) {
+      ed.textContent = nameOf(states[selA]);
+      document.getElementById('edCode').textContent = codeOf(states[selA]);
+    } else ed.textContent = '—';
+    var lt = document.getElementById('listaTr');
+    lt.innerHTML = trans.length ? '<p><b>Tranziții:</b> ' + trans.map(function(t){
+      return nameOf(states[t.from]) + ' —' + t.input + (type==='Mealy' ? '/' + t.output : '') + '→ ' + nameOf(states[t.to]);
+    }).join(' · ') + '</p>' : '<p class="muted">Nicio tranziție încă.</p>';
+    document.getElementById('curState').textContent = cur != null ? nameOf(states[cur]) + ' (' + codeOf(states[cur]) + ')' : '—';
+    document.getElementById('curIn').textContent = simX;
+  }
+  function onStateTap(i){
+    if (selA == null) { selA = i; selB = null; }
+    else if (selA === i) { selA = null; selB = null; } // second tap deselects
+    else if (selB == null) { selB = i; }
+    else { selA = i; selB = null; }
+    render();
+  }
+  svg.addEventListener('click', function(ev){
+    if (states.length >= 4) { alert('Cel mult 4 stări (2 bistabili) în acest constructor.'); return; }
+    var pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY;
+    var p = pt.matrixTransform(svg.getScreenCTM().inverse());
+    states.push({ x: Math.round(p.x), y: Math.round(p.y), out: '0' });
+    if (cur == null) cur = 0;
+    selA = null; selB = null;
+    render();
+  });
+  document.getElementById('trAdd').onclick = function(){
+    if (selA == null || selB == null) { document.getElementById('trHint').textContent = 'Atinge mai întâi două stări: „de la" și „către".'; return; }
+    var inp = document.getElementById('trIn').value;
+    var out = document.getElementById('trOut').value.trim() || '0';
+    // replace existing transition with same from+input
+    trans = trans.filter(function(t){ return !(t.from === selA && t.input === inp); });
+    trans.push({ from: selA, to: selB, input: inp, output: out });
+    selA = null; selB = null;
+    render();
+  };
+  document.getElementById('edSave').onclick = function(){
+    if (selA == null) return;
+    states[selA].out = document.getElementById('edOut').value.trim() || '0';
+    render();
+  };
+  document.getElementById('edDel').onclick = function(){
+    if (selA == null) return;
+    var i = selA;
+    trans = trans.filter(function(t){ return t.from !== i && t.to !== i; });
+    trans.forEach(function(t){ if (t.from > i) t.from--; if (t.to > i) t.to--; });
+    states.splice(i, 1);
+    if (cur === i) cur = states.length ? 0 : null;
+    else if (cur > i) cur--;
+    selA = null; selB = null;
+    render();
+  };
+  document.getElementById('tipFsm').onchange = function(){ type = this.value; render(); };
+  document.getElementById('goleste').onclick = function(){ states=[]; trans=[]; nextId=1; selA=selB=null; cur=null; logLines=[]; document.getElementById('simLog').textContent=''; render(); };
+
+  function nextStateFor(stateIdx, x){
+    var hit = trans.filter(function(t){ return t.from === stateIdx && (t.input === String(x) || t.input === '-'); });
+    if (!hit.length) return null;
+    return hit[0];
+  }
+  function buildPreset(kind){
+    states = []; trans = []; selA = selB = null; logLines = [];
+    var pos = [[120,90],[300,90],[120,240],[300,240]];
+    var outs106 = ['10','00','01','00']; // Z1Z0 per state 00,01,10,11
+    var outs114 = ['0','0','0','1'];
+    var table = kind === '106'
+      ? [[1,0],[3,0],[2,3],[2,1]]   // [x=0 ->, x=1 ->] state indices
+      : [[1,3],[2,0],[3,1],[0,2]];
+    for (var i = 0; i < 4; i++) states.push({ x: pos[i][0], y: pos[i][1], out: kind === '106' ? outs106[i] : outs114[i] });
+    for (var s = 0; s < 4; s++) {
+      trans.push({ from: s, to: table[s][0], input: '0', output: '0' });
+      trans.push({ from: s, to: table[s][1], input: '1', output: '0' });
+    }
+    type = 'Moore'; document.getElementById('tipFsm').value = 'Moore';
+    cur = 0;
+    render();
+    document.getElementById('genOut').innerHTML = '<p class="muted">Preset încărcat: ' + (kind === '106'
+      ? 'numărător în cod Gray pe 2 biți — numără înainte pentru x = 0 și înapoi pentru x = 1, și se oprește la cap de scală. Z₁ semnalizează starea minimă, Z₀ pe cea maximă.'
+      : 'automat Moore cu 4 stări, Y = 1 doar în starea 11. Ecuațiile lui (cu bistabili D): D₁ = Q₁ ⊕ Q₀ ⊕ x, D₀ = Q̄₀, Y = Q₁·Q₀.') + ' Apasă „Generează tabelul și ecuațiile".</p>';
+  }
+  document.getElementById('preset106').onclick = function(){ buildPreset('106'); };
+  document.getElementById('preset114').onclick = function(){ buildPreset('114'); };
+
+  /* Generation: transition table + excitation equations via cube minimization. */
+  document.getElementById('genBtn').onclick = function(){
+    var out = document.getElementById('genOut');
+    if (states.length < 2) { out.innerHTML = '<p class="bad">Adaugă cel puțin 2 stări și tranziții între ele.</p>'; return; }
+    var exc = document.getElementById('exc').value;
+    // truth tables over (Q1,Q0,x) -> next Q1,Q0 and output
+    var vars = ['Q1','Q0','x'];
+    var next1 = [], next0 = [], outVals = [], missing = [];
+    for (var q = 0; q < 4; q++) {
+      for (var x = 0; x < 2; x++) {
+        var idx = q*2 + x;
+        var t = nextStateFor(q, x);
+        if (!t) { missing.push('S'+q+' cu x='+x); next1.push(0); next0.push(0); outVals.push(0); continue; }
+        var nc = t.to;
+        next1.push((nc>>1)&1); next0.push(nc&1);
+        outVals.push(type==='Moore' ? (states[q].out === '10' ? 1 : (+states[q].out || 0)) : (+t.output || 0));
+      }
+    }
+    function onesOf(arr){ var r=[]; arr.forEach(function(v,i){ if(v) r.push(i); }); return r; }
+    function minStr(arr){
+      var cov = L.minCover(3, onesOf(arr), []);
+      return L.sopString(cov.terms, ['Q1','Q0','x']).replace(/Q1/g,'Q₁').replace(/Q0/g,'Q₀');
+    }
+    var html = '<h3>Tabel de tranziție</h3><table><tr><th>Q₁Q₀</th><th>x=0 → Q₁⁺Q₀⁺</th><th>x=1 → Q₁⁺Q₀⁺</th><th>' + (type==='Moore' ? 'Ieșire Y' : 'Ieșire (x=0 / x=1)') + '</th></tr>';
+    for (var s = 0; s < states.length; s++) {
+      var t0 = nextStateFor(s, 0), t1 = nextStateFor(s, 1);
+      html += '<tr><td>' + codeOf(states[s]) + '</td><td>' + (t0 ? codeOf(states[t0.to]) : '?') + '</td><td>' + (t1 ? codeOf(states[t1.to]) : '?') + '</td><td>' + (type==='Moore' ? states[s].out : (t0?t0.output:'?') + ' / ' + (t1?t1.output:'?')) + '</td></tr>';
+    }
+    html += '</table>';
+    if (missing.length) html += '<p class="warn">Lipsesc tranziții pentru: ' + missing.join(', ') + ' — s-au tratat ca 0 la generarea ecuațiilor. Completează graful.</p>';
+    html += '<h3>Ecuații de excitație (' + (exc === 'D' ? 'bistabili D' : 'bistabili JK') + ')</h3>';
+    if (exc === 'D') {
+      html += '<p class="mono">D₁ = ' + minStr(next1) + '<br>D₀ = ' + minStr(next0) + '</p>';
+    } else {
+      // J1: next1=1 when Q1=0 (dc when Q1=1); K1: next1=0 when Q1=1 (dc when Q1=0)
+      function jk(idx, bit){
+        var onesJ = [], dcJ = [], onesK = [], dcK = [];
+        for (var q = 0; q < 4; q++) for (var x = 0; x < 2; x++) {
+          var m = q*2 + x, curBit = (q>> (1-bit)) & 1, nxt = bit === 1 ? next1[m] : next0[m];
+          if (curBit === 0) { if (nxt === 1) onesJ.push(m); else dcJ.push(m); }
+          else { if (nxt === 0) onesK.push(m); else dcK.push(m); }
+        }
+        var j = L.minCover(3, onesJ, dcJ), k = L.minCover(3, onesK, dcK);
+        return { J: L.sopString(j.terms, ['Q1','Q0','x']), K: L.sopString(k.terms, ['Q1','Q0','x']) };
+      }
+      var j1 = jk(0,1), j0 = jk(0,0);
+      html += '<p class="mono">J₁ = ' + j1.J + ' &nbsp; K₁ = ' + j1.K + '<br>J₀ = ' + j0.J + ' &nbsp; K₀ = ' + j0.K + '</p>';
+    }
+    html += '<h3>Ecuația de ieșire</h3><p class="mono">' + (type==='Moore'
+      ? 'Y = ' + minStr(outVals) + ' (depinde numai de stare)'
+      : 'Y = f(x, Q₁, Q₀) — la Mealy ieșirea se citește de pe arce, nu din tabelul stărilor.') + '</p>';
+    html += '<h3>Indicii de schemă</h3><p class="muted">Registrul de stare: 2 bistabili ' + exc + ' cu ceas comun. Rețeaua combinațională calculează semnalele de excitație din Q₁, Q₀ și x (ecuațiile de mai sus) și ieșirea. ' + (exc === 'JK' ? 'JK dă de obicei scheme mai simple decât D, pentru că are două intrări pasive.' : 'Cu D, fiecare semnal de excitație e chiar starea viitoare a bitului respectiv.') + ' Stările nefolosite (dacă sunt mai puțin de 4) se tratează cu don\'t care.</p>';
+    out.innerHTML = html;
+    if (window.Progress && typeof Progress.setProgress === 'function') { try { Progress.setProgress('logica','lab:fsm',1); } catch(e){} }
+  };
+
+  /* State reduction: partition refinement. */
+  document.getElementById('redBtn').onclick = function(){
+    var out = document.getElementById('redOut');
+    if (states.length < 2) { out.innerHTML = '<p class="muted">Ai nevoie de cel puțin 2 stări.</p>'; return; }
+    function outKey(s, x){
+      if (type === 'Moore') return states[s].out;
+      var t = nextStateFor(s, x);
+      return t ? t.output : '?';
+    }
+    // initial partition by outputs (Moore: state output; Mealy: output per input)
+    var part = [[]];
+    var groups = {};
+    states.forEach(function(s, i){
+      var key = type === 'Moore' ? s.out : outKey(i,0) + ',' + outKey(i,1);
+      if (!groups[key]) groups[key] = [];
+      groups[key].push(i);
+    });
+    var blocks = Object.keys(groups).map(function(k){ return groups[k]; });
+    var changed = true;
+    while (changed) {
+      changed = false;
+      var blockOf = {};
+      blocks.forEach(function(b, bi){ b.forEach(function(s){ blockOf[s] = bi; }); });
+      var newBlocks = [];
+      blocks.forEach(function(b){
+        var sub = {};
+        b.forEach(function(s){
+          var sig = [0,1].map(function(x){
+            var t = nextStateFor(s, x);
+            return t ? blockOf[t.to] : -1;
+          }).join(',');
+          if (!sub[sig]) sub[sig] = [];
+          sub[sig].push(s);
+        });
+        var subs = Object.keys(sub).map(function(k){ return sub[k]; });
+        if (subs.length > 1) changed = true;
+        subs.forEach(function(sb){ newBlocks.push(sb); });
+      });
+      blocks = newBlocks;
+    }
+    var eq = blocks.filter(function(b){ return b.length > 1; });
+    out.innerHTML = eq.length
+      ? '<p><b>Stări echivalente (pot fi comasate):</b> ' + eq.map(function(b){ return b.map(function(s){ return nameOf(states[s]); }).join(' = '); }).join(' · ') + '</p><p class="muted">Comasarea lor reduce numărul de stări — dar atenție: un număr mai mic de stări nu înseamnă mereu o schemă mai simplă.</p>'
+      : '<p><span class="good">Nicio pereche de stări echivalente</span> — automatul e deja minimal (după acest criteriu).</p>';
+  };
+
+  /* Simulator */
+  document.getElementById('simIn0').onclick = function(){ simX = 0; render(); };
+  document.getElementById('simIn1').onclick = function(){ simX = 1; render(); };
+  document.getElementById('simReset').onclick = function(){ cur = states.length ? 0 : null; logLines = []; document.getElementById('simLog').textContent=''; render(); };
+  document.getElementById('simClk').onclick = function(){
+    if (cur == null) { document.getElementById('simLog').textContent = 'Adaugă mai întâi stări pe planșă.'; return; }
+    var t = nextStateFor(cur, simX);
+    if (!t) { logLines.push('Din ' + nameOf(states[cur]) + ' cu x=' + simX + ': nicio tranziție definită.'); }
+    else {
+      var y = type === 'Moore' ? states[t.to].out : t.output;
+      logLines.push('Tact: ' + nameOf(states[cur]) + ' —x=' + simX + (type==='Mealy' ? '/Y=' + t.output : '') + '→ ' + nameOf(states[t.to]) + ' · Y = ' + y);
+      cur = t.to;
+    }
+    if (logLines.length > 8) logLines.shift();
+    document.getElementById('simLog').innerHTML = logLines.join('<br>');
+    render();
+  };
+  render();
+})();
+</script>
+</body>
+</html>
