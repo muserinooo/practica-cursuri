@@ -87,7 +87,7 @@
     el.classList.add(cls);
   }
   /* ---- Async counter with animated ripple ---- */
-  var aState = 0, aHist = [];
+  var aState = 0, aHist = [], rippleTimer = null;
   var aBitsEl = document.getElementById('asyncBits');
   function renderBits(el, state, mid){
     el.innerHTML = '';
@@ -138,17 +138,18 @@
     var cur = from, step = 0;
     function tick(){
       if (step >= flipping.length) {
+        rippleTimer = null;
         aState = to; aHist.push(aState); if (aHist.length > 24) aHist.shift();
         aRender(null); btn.disabled = false; return;
       }
       cur ^= (1 << flipping[step]);
       aRender(flipping.slice(0, step+1));
       step++;
-      setTimeout(tick, 260);
+      rippleTimer = setTimeout(tick, 260);
     }
     tick();
   };
-  document.getElementById('aReset').onclick = function(){ aState = 0; aHist = [0]; aRender(null); };
+  document.getElementById('aReset').onclick = function(){ if (rippleTimer) { clearTimeout(rippleTimer); rippleTimer = null; } aState = 0; aHist = [0]; aRender(null); document.getElementById('aClk').disabled = false; };
 
   /* ---- Sync counter ---- */
   var sState = 0, CE = 1, up = true;
@@ -184,15 +185,21 @@
     var out = document.getElementById('kOut');
     if (isNaN(K) || K < 2 || K > 256) { out.innerHTML = '<p class="bad">K must be between 2 and 256.</p>'; return; }
     var N = Math.ceil(Math.log2(K));
-    var forb = K.toString(2).padStart(N, '0');
+    var duty = (K - (1 << (N-1))) / K;          // share of states with the top bit = 1
+    if (window.Progress && typeof Progress.setProgress === 'function') { try { Progress.setProgress('logica','lab:numaratoare',1); } catch(e){} }
+    if (K === (1 << N)) {
+      out.innerHTML = '<p><b>' + N + '-bit counter</b>: ' + K + ' = 2^' + N
+        + ', no reset needed. Output is Q' + (N-1) + ', δ = 0.5.</p>';
+      return;
+    }
+    var forb = K.toString(2);                    // now exactly N bits
     var ones = [];
     for (var i = 0; i < N; i++) if (forb[i] === '1') ones.push('Q' + (N-1-i));
     var resetEq = ones.length === 1 ? 'R = ¬' + ones[0] : 'R = ¬(' + ones.join('·') + ')';
     out.innerHTML = '<p><b>Counter with ' + N + ' bits</b> (2^' + N + ' = ' + (1<<N) + ' ≥ ' + K + '). Allowed states: 0–' + (K-1) + '.</p>'
       + '<p><b>First forbidden state:</b> ' + K + ' = ' + forb + '₂.</p>'
       + '<p><b>Reset:</b> ' + resetEq + ' — ' + (ones.length === 1 ? 'a single NOT gate on that output.' : 'a NAND gate with ' + ones.length + ' inputs on outputs ' + ones.join(', ') + '.') + ' State ' + K + ' is "touched tangentially" (a few nanoseconds) and the counter returns to 0.</p>'
-      + '<p class="muted">Duty factor at the divider output: δ = 1/' + K + ' ≈ ' + (1/K).toFixed(3) + ' (short reset pulse), not 0.5 as at the outputs of the binary counter.</p>';
-    if (window.Progress && typeof Progress.setProgress === 'function') { try { Progress.setProgress('logica','lab:numaratoare',1); } catch(e){} }
+      + '<p class="muted">Duty factor at Q' + (N-1) + ': δ = ' + duty.toFixed(3) + ' (share of states with the top bit = 1).</p>';
   };
   document.getElementById('kdCalc').onclick = function(){
     var k1 = +document.getElementById('k1').value, k2 = +document.getElementById('k2').value;

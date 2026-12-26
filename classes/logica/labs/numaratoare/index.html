@@ -88,7 +88,7 @@
     el.classList.add(cls);
   }
   /* ---- Async counter with animated ripple ---- */
-  var aState = 0, aHist = [];
+  var aState = 0, aHist = [], rippleTimer = null;
   var aBitsEl = document.getElementById('asyncBits');
   function renderBits(el, state, mid){
     el.innerHTML = '';
@@ -139,17 +139,18 @@
     var cur = from, step = 0;
     function tick(){
       if (step >= flipping.length) {
+        rippleTimer = null;
         aState = to; aHist.push(aState); if (aHist.length > 24) aHist.shift();
         aRender(null); btn.disabled = false; return;
       }
       cur ^= (1 << flipping[step]);
       aRender(flipping.slice(0, step+1));
       step++;
-      setTimeout(tick, 260);
+      rippleTimer = setTimeout(tick, 260);
     }
     tick();
   };
-  document.getElementById('aReset').onclick = function(){ aState = 0; aHist = [0]; aRender(null); };
+  document.getElementById('aReset').onclick = function(){ if (rippleTimer) { clearTimeout(rippleTimer); rippleTimer = null; } aState = 0; aHist = [0]; aRender(null); document.getElementById('aClk').disabled = false; };
 
   /* ---- Sync counter ---- */
   var sState = 0, CE = 1, up = true;
@@ -185,15 +186,21 @@
     var out = document.getElementById('kOut');
     if (isNaN(K) || K < 2 || K > 256) { out.innerHTML = '<p class="bad">K trebuie să fie între 2 și 256.</p>'; return; }
     var N = Math.ceil(Math.log2(K));
-    var forb = K.toString(2).padStart(N, '0');
+    var duty = (K - (1 << (N-1))) / K;          // share of states with the top bit = 1
+    if (window.Progress && typeof Progress.setProgress === 'function') { try { Progress.setProgress('logica','lab:numaratoare',1); } catch(e){} }
+    if (K === (1 << N)) {
+      out.innerHTML = '<p><b>Numărător pe ' + N + ' biți</b>: ' + K + ' = 2^' + N
+        + ', nu trebuie reset. Ieșirea este Q' + (N-1) + ', cu δ = 0,5.</p>';
+      return;
+    }
+    var forb = K.toString(2);                    // now exactly N bits
     var ones = [];
     for (var i = 0; i < N; i++) if (forb[i] === '1') ones.push('Q' + (N-1-i));
     var resetEq = ones.length === 1 ? 'R = ¬' + ones[0] : 'R = ¬(' + ones.join('·') + ')';
     out.innerHTML = '<p><b>Numărător pe ' + N + ' biți</b> (2^' + N + ' = ' + (1<<N) + ' ≥ ' + K + '). Stări permise: 0–' + (K-1) + '.</p>'
       + '<p><b>Prima stare nepermisă:</b> ' + K + ' = ' + forb + '₂.</p>'
       + '<p><b>Resetul:</b> ' + resetEq + ' — ' + (ones.length === 1 ? 'o singură poartă NOT pe ieșirea respectivă.' : 'o poartă NAND cu ' + ones.length + ' intrări pe ieșirile ' + ones.join(', ') + '.') + ' Starea ' + K + ' e „atinsă tangențial" (câteva nanosecunde) și numărătorul revine la 0.</p>'
-      + '<p class="muted">Factorul de umplere la ieșirea divizorului: δ = 1/' + K + ' ≈ ' + (1/K).toFixed(3) + ' (impuls scurt de reset), nu 0,5 ca la ieșirile numărătorului binar.</p>';
-    if (window.Progress && typeof Progress.setProgress === 'function') { try { Progress.setProgress('logica','lab:numaratoare',1); } catch(e){} }
+      + '<p class="muted">Factorul de umplere la Q' + (N-1) + ': δ = ' + duty.toFixed(3) + ' (proporția stărilor cu bitul cel mai semnificativ = 1).</p>';
   };
   document.getElementById('kdCalc').onclick = function(){
     var k1 = +document.getElementById('k1').value, k2 = +document.getElementById('k2').value;
