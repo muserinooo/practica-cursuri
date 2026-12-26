@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Convertor de numere — Proiectare Logică</title>
+<link rel="stylesheet" href="../_lib/lab.css">
+</head>
+<body data-clasa="logica">
+<div id="header"></div>
+<main>
+<h1>Convertor de numere</h1>
+<p class="muted">S0 — Sisteme de numerație. Scrie într-un câmp și celelalte trei se actualizează singure. Funcționează și cu parte fracționară (după punct).</p>
+
+<div class="card">
+  <div class="grid g2">
+    <div><label for="bin">Binar (baza 2)</label><input id="bin" class="mono" inputmode="text" placeholder="1011.01" autocomplete="off"></div>
+    <div><label for="oct">Octal (baza 8)</label><input id="oct" class="mono" inputmode="text" placeholder="13.2" autocomplete="off"></div>
+    <div><label for="dec">Zecimal (baza 10)</label><input id="dec" class="mono" inputmode="text" placeholder="11.25" autocomplete="off"></div>
+    <div><label for="hex">Hexazecimal (baza 16)</label><input id="hex" class="mono" inputmode="text" placeholder="B.4" autocomplete="off"></div>
+  </div>
+  <p id="err" class="bad"></p>
+  <p id="explic" class="muted"></p>
+  <div class="row">
+    <button id="ex1" type="button">Exemplu: 193</button>
+    <button id="ex2" type="button">Exemplu: 0.6875</button>
+    <button id="ex3" type="button">Exemplu: 5F2A</button>
+    <button id="gol" type="button">Golește</button>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Afișaj pe 16 biți</h2>
+  <p>Partea întreagă, grupată pe câte 4 biți (nibble):</p>
+  <p class="bits big" id="bits16">0000 0000 0000 0000</p>
+  <p id="bitsInfo" class="muted">Valoare: 0 · bitul cel mai semnificativ e cel din stânga.</p>
+  <div id="weights"></div>
+</div>
+
+<div class="card">
+  <h2>Cum se convertește?</h2>
+  <p><b>Întregi, zecimal → binar:</b> împărțiri succesive la 2; resturile, citite invers, dau biții. <b>Binar → zecimal:</b> aduni ponderile biților de 1 (…, 8, 4, 2, 1).</p>
+  <p><b>Hexazecimal ↔ binar:</b> fiecare cifră hexazecimală înseamnă exact 4 biți (de aici gruparea pe nibble de mai sus).</p>
+  <p><b>Partea fracționară:</b> zecimal → binar prin înmulțiri succesive cu 2 (părțile întregi, în ordine); binar → zecimal prin ponderi negative (½, ¼, ⅛, …). Conversia fracționară poate da un șir infinit — aici se taie la 10 cifre.</p>
+</div>
+</main>
+<div id="footer"></div>
+<script src="../_lib/logic.js"></script>
+<script src="../../../../js/core/chrome.js"></script>
+<script src="../../../../js/core/progress.js"></script>
+<script>
+(function(){
+  var L = window.LabLogic;
+  var fields = {2: document.getElementById('bin'), 8: document.getElementById('oct'), 10: document.getElementById('dec'), 16: document.getElementById('hex')};
+  var err = document.getElementById('err'), explic = document.getElementById('explic');
+  var bits16 = document.getElementById('bits16'), bitsInfo = document.getElementById('bitsInfo'), weights = document.getElementById('weights');
+  var lastGood = 0, touched = false;
+
+  function setAll(v, exceptBase){
+    [2,8,10,16].forEach(function(b){
+      if (b === exceptBase) return;
+      fields[b].value = L.toBase(v, b, 10);
+      fields[b].classList.remove('err');
+    });
+  }
+  function showBits(v){
+    var ip = Math.floor(Math.abs(v));
+    var s = ip.toString(2).padStart(16, '0');
+    if (s.length > 16) s = s.slice(-16);
+    bits16.textContent = s.replace(/(.{4})/g, '$1 ').trim();
+    bitsInfo.textContent = 'Valoare întreagă: ' + ip + (v < 0 ? ' (negativ — afișajul arată modulul)' : '') + (ip > 65535 ? ' — depășește 16 biți, se văd ultimii 16.' : '');
+    var w = [];
+    for (var i = 0; i < 16; i++) if (s[i] === '1') w.push('2^' + (15 - i));
+    weights.innerHTML = w.length ? '<p class="muted">Biți de 1 la ponderile: ' + w.join(', ') + '</p>' : '<p class="muted">Niciun bit de 1.</p>';
+  }
+  function onInput(base){
+    return function(){
+      var raw = fields[base].value;
+      if (!raw.trim()) { err.textContent = ''; explic.textContent = ''; fields[base].classList.remove('err'); showBits(0); return; }
+      var r = L.parseNum(raw, base);
+      if (!r.ok) {
+        fields[base].classList.add('err');
+        err.textContent = 'Nu e valid în baza ' + base + ': ' + r.err + '.';
+        explic.textContent = 'Cifre permise în baza ' + base + ': ' + L.validDigits(base) + '.';
+        return;
+      }
+      fields[base].classList.remove('err');
+      err.textContent = '';
+      lastGood = r.value; touched = true;
+      setAll(r.value, base);
+      showBits(r.value);
+      explic.textContent = 'Partea întreagă ' + Math.floor(Math.abs(r.value)) + ' în baza ' + base + ' s-a transformat în celelalte baze prin ponderi.';
+      if (window.Progress && typeof Progress.setProgress === 'function') { try { Progress.setProgress('logica', 'lab:numere', 1); } catch(e){} }
+    };
+  }
+  [2,8,10,16].forEach(function(b){ fields[b].addEventListener('input', onInput(b)); });
+  function setVal(v, base){
+    fields[base].value = L.toBase(v, base, 10);
+    onInput(base)();
+  }
+  document.getElementById('ex1').onclick = function(){ setVal(193, 10); };
+  document.getElementById('ex2').onclick = function(){ setVal(0.6875, 10); };
+  document.getElementById('ex3').onclick = function(){ setVal(24362, 10); };
+  document.getElementById('gol').onclick = function(){ [2,8,10,16].forEach(function(b){ fields[b].value=''; }); err.textContent=''; explic.textContent=''; showBits(0); };
+  showBits(0);
+})();
+</script>
+</body>
+</html>
