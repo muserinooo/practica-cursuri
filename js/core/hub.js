@@ -4,6 +4,11 @@
    „Continuă" / „Începe", cardul cu ultima activitate și widgetul
    global de progres. Tolerează un link lipsă (sare cardul, loghează). */
 (function () {
+  function T(k,v){return window.I18N?I18N.t(k,v):null;}
+  function S(k,v,d){var x=T(k,v);return x!=null&&x!==k?x:d;}
+  function titluEn(c){return (window.I18N&&I18N.lang()==="en"&&c.titlu_en)?c.titlu_en:c.titlu;}
+  function descrEn(c){return (window.I18N&&I18N.lang()==="en"&&c.descriere_en)?c.descriere_en:c.descriere;}
+  function actT(s){return window.I18N?I18N.actTitle(s):s;}
   var CULOARE_IMPLICITA = "#64748b";
 
   function culoareValida(valoare) {
@@ -36,11 +41,11 @@
   function creeazaCard(clasa) {
     var progres = window.Progres ? window.Progres.getProgress(clasa.id) : { progres: 0 };
     var pct = procent(progres.progres);
-    var actiune = pct > 0 ? "Continuă" : "Începe";
+    var actiune = pct > 0 ? S("h.continua",null,"Continuă") : S("h.incepe",null,"Începe");
     var meta = clasa.tip === "curs" && clasa.nrSaptamani
-      ? "Curs · " + clasa.nrSaptamani + " săptămâni"
-      : "Practică";
-    if (clasa.laburi && clasa.laburi.length) meta += " · " + clasa.laburi.length + " laboratoare";
+      ? S("h.curs",{n:clasa.nrSaptamani},"Curs · " + clasa.nrSaptamani + " săptămâni")
+      : S("h.practica",null,"Practică");
+    if (clasa.laburi && clasa.laburi.length) meta += S("h.laburi",{n:clasa.laburi.length}," · " + clasa.laburi.length + " laboratoare");
 
     var card = document.createElement("a");
     card.className = "hub-card-clasa";
@@ -48,12 +53,12 @@
     card.style.setProperty("--accent", clasa.culoare);
     card.innerHTML =
       '<span class="hub-card-icon" aria-hidden="true">' + clasa.icon + "</span>" +
-      '<span class="hub-card-titlu">' + clasa.titlu + "</span>" +
-      '<span class="hub-card-descriere">' + clasa.descriere + "</span>" +
+      '<span class="hub-card-titlu">' + titluEn(clasa) + "</span>" +
+      '<span class="hub-card-descriere">' + descrEn(clasa) + "</span>" +
       '<span class="hub-card-meta">' + meta + "</span>" +
-      '<span class="hub-bara-progres" role="progressbar" aria-label="Progres ' + clasa.titlu + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '">' +
+      '<span class="hub-bara-progres" role="progressbar" aria-label="Progres ' + titluEn(clasa) + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '">' +
       '<span class="hub-bara-progres-umplere" style="width: ' + pct + '%"></span></span>' +
-      '<span class="hub-card-progres-text">' + pct + "% completat</span>" +
+      '<span class="hub-card-progres-text">' + S("h.completat",{p:pct},pct + "% completat") + "</span>" +
       '<span class="hub-card-actiune">' + actiune + " →</span>";
     return card;
   }
@@ -76,7 +81,7 @@
       valide += 1;
     });
     if (!valide) {
-      container.innerHTML = '<p class="hub-muted">Nicio clasă disponibilă momentan.</p>';
+      container.innerHTML = '<p class="hub-muted">' + S("h.nicioClasa",null,"Nicio clasă disponibilă momentan.") + '</p>';
     }
     actualizeazaWidgetGlobal(clase);
   }
@@ -95,7 +100,7 @@
     });
     var pctTotal = clase.length ? procent(totalProgres / clase.length) : 0;
     var elTotal = document.getElementById("progres-total");
-    if (elTotal) elTotal.textContent = "Progres total: " + pctTotal + "%";
+    if (elTotal) elTotal.textContent = S("h.progresTotal",{p:pctTotal},"Progres total: " + pctTotal + "%");
     var bara = document.getElementById("bara-progres-total");
     if (bara) {
       bara.setAttribute("aria-valuenow", String(pctTotal));
@@ -117,17 +122,17 @@
     if (!act) return;
     var clasa = null;
     clase.forEach(function (c) { if (c.id === act.clasa) clasa = c; });
-    var titlu = act.titlu || (clasa ? clasa.titlu : act.clasa);
+    var titlu = actT(act.titlu || (clasa ? titluEn(clasa) : act.clasa));
     var detalii = [];
-    if (act.saptamana) detalii.push(act.saptamana);
-    if (act.tip) detalii.push(act.tip);
+    if (act.saptamana) detalii.push(actT(act.saptamana));
+    if (act.tip) detalii.push(actT(act.tip));
     var link = act.link || (clasa ? clasa.link : null);
     var card = document.createElement("div");
     card.className = "hub-card-continuare";
     card.innerHTML =
       '<p class="hub-card-continuare-titlu">' + titlu + "</p>" +
       (detalii.length ? '<p class="hub-muted">' + detalii.join(" · ") + "</p>" : "") +
-      (link ? '<p><a class="hub-buton" href="' + link + '">Continuă →</a></p>' : "");
+      (link ? '<p><a class="hub-buton" href="' + link + '">' + S("h.continuaBtn",null,"Continuă →") + '</a></p>' : "");
     container.innerHTML = "";
     container.appendChild(card);
   }
@@ -151,7 +156,7 @@
       .catch(function (err) {
         console.error("hub: nu s-a putut încărca data/classes.json", err);
         var container = document.getElementById("clase");
-        if (container) container.innerHTML = '<p class="hub-muted">Nu s-au putut încărca clasele. Verifică conexiunea și reîncarcă pagina.</p>';
+        if (container) container.innerHTML = '<p class="hub-muted">' + S("h.eroareClase",null,"Nu s-au putut încărca clasele. Verifică conexiunea și reîncarcă pagina.") + '</p>';
       });
   }
 
