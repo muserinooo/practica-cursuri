@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flip-flops and Latches — Logic Design</title>
+<link rel="stylesheet" href="../../../../css/main.css">
+<link rel="stylesheet" href="../../../../css/chrome.css">
+<link rel="stylesheet" href="../_lib/lab.css">
+<style>
+.wave{width:100%;height:120px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.qbox{font-size:2rem;font-weight:700;text-align:center;padding:10px;border-radius:10px;border:2px solid #334155}
+.qbox.q1{background:#dcfce7;border-color:var(--ok)}.qbox.q0{background:#fee2e2;border-color:var(--bad)}
+</style>
+</head>
+<body data-clasa="logica">
+<div id="header"></div>
+<main>
+<h1>Flip-flops and Latches</h1>
+<p class="muted">S6 — The latch "sees" the inputs for the whole active level of the clock; the flip-flop copies the inputs only at the active transition. The present is separated from the future by the clock edge.</p>
+
+<div class="card">
+  <div class="row">
+    <label for="tip">Type:</label>
+    <select id="tip">
+      <option value="D">D flip-flop</option>
+      <option value="T">T flip-flop</option>
+      <option value="JK">JK flip-flop</option>
+      <option value="RS">RS latch (NAND, active on 0)</option>
+      <option value="Dlatch">D latch (transparent)</option>
+    </select>
+    <span class="muted" id="ecuatia">Q⁺ = D</span>
+  </div>
+  <h3>Inputs (touch to toggle)</h3>
+  <div class="row" id="inBtns"></div>
+  <h3>Asynchronous inputs (priority, no clock)</h3>
+  <div class="row">
+    <button id="btnCLR" type="button">CLR = 1 (inactive)</button>
+    <button id="btnPR" type="button">PR = 1 (inactive)</button>
+  </div>
+  <h3>Clock</h3>
+  <div class="row">
+    <button id="btnClk" type="button" class="primary">Clock pulse (0→1 edge)</button>
+    <button id="btnAuto" type="button">Run automatically (divide by 2)</button>
+  </div>
+  <div class="grid g2" style="margin-top:10px">
+    <div><div class="muted">Q (present state)</div><div class="qbox q0" id="qBox">0</div></div>
+    <div><div class="muted">Q̄ (complement)</div><div class="qbox q1" id="qnBox">1</div></div>
+  </div>
+  <p id="stareInfo" class="muted"></p>
+</div>
+
+<div class="card">
+  <h2>Timing diagram</h2>
+  <p class="muted">Each pulse adds a column: the clock, the inputs and Q. The D latch follows the input while CK = 1; the flip-flop changes only on the edge.</p>
+  <svg id="wave" class="wave" viewBox="0 0 600 120" preserveAspectRatio="none"></svg>
+  <div class="row"><button id="waveClear" type="button">Clear diagram</button></div>
+</div>
+
+<div class="card">
+  <h2>Frequency divider by 2</h2>
+  <p>A T flip-flop with T = 1 (or JK with J = K = 1, or D with D = Q̄) toggles at every pulse → Q has half the clock frequency. Press "Run automatically" above and follow Q in the diagram: one full Q pulse lasts two clock pulses.</p>
+</div>
+
+<div class="card">
+  <h2>Converter between flip-flop types</h2>
+  <p class="muted">Conversion is done through the characteristic equation: choose the inputs of the target flip-flop so that the next state is the desired one.</p>
+  <div class="row">
+    <label for="din">From:</label>
+    <select id="din"><option value="D">D</option><option value="T">T</option><option value="JK">JK</option></select>
+    <label for="in">To:</label>
+    <select id="in"><option value="T">T</option><option value="D">D</option><option value="JK">JK</option></select>
+    <button id="convBtn" type="button" class="primary">Show conversion</button>
+  </div>
+  <div id="convOut"></div>
+</div>
+</main>
+<div id="footer"></div>
+<script src="../_lib/logic.js"></script>
+<script src="../../../../js/core/chrome.js"></script>
+<script src="../../../../js/core/progress.js"></script>
+<script>
+(function(){
+  var tip = 'D', Q = 0, CLR = 1, PR = 1, CK = 0;
+  var ins = { D: 0, T: 0, J: 0, K: 0, S: 1, R: 1 };
+  var hist = []; // {ck, in:{...}, q}
+  var autoTimer = null;
+  var ECU = {
+    D: 'Q⁺ = D — on the edge, Q copies D.',
+    T: 'Q⁺ = T·Q̄ + T̄·Q — with T = 1 it toggles, with T = 0 it holds.',
+    JK: 'Q⁺ = J·Q̄ + K̄·Q — J = K = 0 holds, J = 1/K = 0 sets, J = 0/K = 1 resets, J = K = 1 toggles.',
+    RS: 'RS latch with NAND (active on 0): S̄ = 0 sets, R̄ = 0 resets, both 1 hold, both 0 = forbidden state.',
+    Dlatch: 'D latch: while CK = 1, Q = D (transparent); when CK = 0, Q holds.'
+  };
+  var inBtns = document.getElementById('inBtns');
+  function inputNames(){
+    if (tip === 'D') return ['D'];
+    if (tip === 'T') return ['T'];
+    if (tip === 'JK') return ['J','K'];
+    if (tip === 'RS') return ['S','R'];
+    return ['D'];
+  }
+  function renderInputs(){
+    document.getElementById('ecuatia').textContent = ECU[tip];
+    inBtns.innerHTML = '';
+    inputNames().forEach(function(name){
+      var b = document.createElement('button');
+      b.type='button';
+      var v = ins[name];
+      b.textContent = (tip==='RS' ? name+'̄' : name) + ' = ' + v;
+      b.onclick = function(){
+        ins[name] = 1 - ins[name];
+        if (tip === 'RS') applyRS();
+        else if (tip === 'Dlatch') { if (CK === 1) { Q = ins.D; } }
+        renderAll();
+      };
+      inBtns.appendChild(b);
+    });
+    document.getElementById('btnCLR').textContent = 'CLR = ' + CLR + (CLR===0 ? ' (clear active!)' : ' (inactive)');
+    document.getElementById('btnPR').textContent = 'PR = ' + PR + (PR===0 ? ' (preset active!)' : ' (inactive)');
+  }
+  function applyAsync(){
+    if (CLR === 0 && PR === 0) { document.getElementById('stareInfo').textContent = 'CLR and PR active at the same time — forbidden (logical contradiction).'; return false; }
+    if (CLR === 0) { Q = 0; return true; }
+    if (PR === 0) { Q = 1; return true; }
+    return false;
+  }
+  function applyRS(){
+    // NAND RS latch, inputs active-low; S=ins.S, R=ins.R (1 = inactive)
+    if (ins.S === 0 && ins.R === 0) { Q = 1; document.getElementById('stareInfo').textContent = 'Forbidden state: Q = Q̄ = 1. On leaving it, the final state is unpredictable (hazard).'; return; }
+    if (ins.S === 0) Q = 1;
+    if (ins.R === 0) Q = 0;
+  }
+  function nextQ(){
+    if (tip === 'D') return ins.D;
+    if (tip === 'T') return ins.T ? 1 - Q : Q;
+    if (tip === 'JK') return (ins.J && !Q) || (!ins.K && Q) ? 1 : 0;
+    return Q;
+  }
+  function clock(){
+    CK = 1 - CK;
+    if (tip === 'RS') { renderAll(); return; }
+    if (tip === 'Dlatch') {
+      if (CK === 1) Q = ins.D;
+    } else if (CK === 1) { // rising edge only
+      if (!applyAsync()) Q = nextQ();
+    }
+    pushHist();
+    renderAll();
+  }
+  function pushHist(){
+    var snap = { ck: CK, q: Q };
+    inputNames().forEach(function(n){ snap[n] = ins[n]; });
+    hist.push(snap);
+    if (hist.length > 24) hist.shift();
+    drawWave();
+  }
+  function drawWave(){
+    var svg = document.getElementById('wave');
+    svg.innerHTML = '';
+    var NS = 'http://www.w3.org/2000/svg';
+    var rows = [['CK', function(h){ return h.ck; }], ['Q', function(h){ return h.q; }]];
+    inputNames().forEach(function(n){ rows.push([n, function(h){ return h[n]; }]); });
+    var W = 600, H = 120, top = 8, rh = (H - 16) / rows.length;
+    rows.forEach(function(row, ri){
+      var y0 = top + ri*rh, y1 = y0 + rh - 10;
+      var t = document.createElementNS(NS,'text');
+      t.setAttribute('x', 4); t.setAttribute('y', y0 + rh/2); t.setAttribute('font-size','11'); t.textContent = row[0];
+      svg.appendChild(t);
+      if (!hist.length) return;
+      var step = (W - 50) / 24;
+      var x = 50, prev = row[1](hist[0]);
+      var path = 'M ' + x + ' ' + (prev ? y0+2 : y1);
+      hist.forEach(function(h, i){
+        var v = row[1](h);
+        var nx = 50 + (i+1)*step;
+        if (v !== prev) { path += ' L ' + (50 + i*step) + ' ' + (prev ? y0+2 : y1) + ' L ' + (50 + i*step) + ' ' + (v ? y0+2 : y1); prev = v; }
+        path += ' L ' + nx + ' ' + (v ? y0+2 : y1);
+      });
+      var p = document.createElementNS(NS,'path');
+      p.setAttribute('d', path); p.setAttribute('stroke', ri===1 ? '#15803d' : '#2563eb');
+      p.setAttribute('stroke-width','2'); p.setAttribute('fill','none');
+      svg.appendChild(p);
+    });
+  }
+  function renderAll(){
+    renderInputs();
+    var qb = document.getElementById('qBox'), qnb = document.getElementById('qnBox');
+    qb.textContent = Q; qb.className = 'qbox ' + (Q ? 'q1' : 'q0');
+    qnb.textContent = 1 - Q; qnb.className = 'qbox ' + (Q ? 'q0' : 'q1');
+    if (tip !== 'RS' && !(CLR===0 && PR===0)) {
+      document.getElementById('stareInfo').textContent = 'Present state Q = ' + Q + '. ' +
+        (tip === 'Dlatch' ? 'Transparent latch: Q follows D while CK = 1.' : 'At the next active edge, Q⁺ = ' + nextQ() + ' with the current inputs.');
+    }
+  }
+  document.getElementById('tip').onchange = function(){ tip = this.value; Q = 0; hist = []; drawWave(); renderAll(); };
+  document.getElementById('btnClk').onclick = clock;
+  document.getElementById('btnCLR').onclick = function(){ CLR = 1 - CLR; applyAsync(); pushHist(); renderAll(); };
+  document.getElementById('btnPR').onclick = function(){ PR = 1 - PR; applyAsync(); pushHist(); renderAll(); };
+  document.getElementById('btnAuto').onclick = function(){
+    var b = this;
+    if (autoTimer) { clearInterval(autoTimer); autoTimer = null; b.textContent = 'Run automatically (divide by 2)'; return; }
+    if (tip !== 'T' && tip !== 'JK' && tip !== 'D') { document.getElementById('tip').value = 'T'; tip = 'T'; }
+    if (tip === 'T') ins.T = 1; if (tip === 'JK') { ins.J = 1; ins.K = 1; } if (tip === 'D') ins.D = 1 - Q;
+    b.textContent = 'Stop running';
+    autoTimer = setInterval(function(){
+      if (tip === 'D') ins.D = 1 - Q;
+      clock(); clock(); // one full pulse (0→1→0), with the active edge in the middle
+    }, 700);
+  };
+  document.getElementById('waveClear').onclick = function(){ hist = []; drawWave(); };
+
+  var CONV = {
+    'D>T': 'T = D ⊕ Q. Check: if Q = 0, T = D and Q⁺ = D; if Q = 1, T = D̄ and Q⁺ = D. So Q⁺ = D in both cases.',
+    'D>JK': 'J = D, K = D̄. With J = D and K = D̄, the JK equation gives Q⁺ = D·Q̄ + D·Q = D.',
+    'T>D': 'D = T·Q̄ + T̄·Q (that is, D = T ⊕ Q). The D flip-flop copies this combination on the edge.',
+    'T>JK': 'T = J·Q̄ + K̄·Q. Substituted into the T flip-flop equation, after simplification it gives exactly Q⁺ = J·Q̄ + K̄·Q.',
+    'JK>D': 'D = J·Q̄ + K̄·Q. The D flip-flop directly copies the JK function expression.',
+    'JK>T': 'T = J·Q̄ + K·Q. With J = K = 1, T = 1 (toggling); with J = K = 0, T = 0 (holding).'
+  };
+  document.getElementById('convBtn').onclick = function(){
+    var a = document.getElementById('din').value, b = document.getElementById('in').value;
+    var out = document.getElementById('convOut');
+    if (a === b) { out.innerHTML = '<p>Choose two different types.</p>'; return; }
+    out.innerHTML = '<p><b>For a ' + a + ' flip-flop to behave as a ' + b + ' one:</b> ' + (CONV[a+'>'+b] || 'convert by equating the characteristic equations.') + '</p>';
+    if (window.Progress && typeof Progress.setProgress === 'function') { try { Progress.setProgress('logica','lab:bistabili',1); } catch(e){} }
+  };
+  renderAll(); drawWave();
+})();
+</script>
+</body>
+</html>
