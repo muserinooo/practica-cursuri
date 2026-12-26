@@ -225,9 +225,16 @@
   document.getElementById('goleste').onclick = function(){ states=[]; trans=[]; nextId=1; selA=selB=null; cur=null; logLines=[]; document.getElementById('simLog').textContent=''; render(); };
 
   function nextStateFor(stateIdx, x){
-    var hit = trans.filter(function(t){ return t.from === stateIdx && (t.input === String(x) || t.input === '-'); });
-    if (!hit.length) return null;
-    return hit[0];
+    /* Potrivirea exactă bate wildcardul "-": altfel o tranziție "-" adăugată
+       mai devreme ascunde o tranziție 0/1 adăugată mai târziu. */
+    var xs = String(x), i;
+    for (i = 0; i < trans.length; i++) {
+      if (trans[i].from === stateIdx && trans[i].input === xs) return trans[i];
+    }
+    for (i = 0; i < trans.length; i++) {
+      if (trans[i].from === stateIdx && trans[i].input === '-') return trans[i];
+    }
+    return null;
   }
   function buildPreset(kind){
     states = []; trans = []; selA = selB = null; logLines = [];
