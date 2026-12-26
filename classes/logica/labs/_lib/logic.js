@@ -72,38 +72,28 @@
     });
     return { primes: primes, covers: covers, cubeMinterms: cubeMinterms };
   };
-  /* Minimal SOP cover: essential primes first, then greedy smallest cover. */
+  /* Minimal SOP cover: exact search — branch on the uncovered 1 with the
+     fewest candidate primes (essentials come first). */
   L.minCover = function (n, ones, dcs) {
-    var res = L.cubes(n, ones, dcs);
-    var primes = res.primes, covers = res.covers;
-    var chosen = [], covered = {};
-    function isCovered(m) { return !!covered[m]; }
-    var changed = true;
-    while (changed) { // essential primes: a minterm covered by exactly one prime
-      changed = false;
-      ones.forEach(function (m) {
-        if (isCovered(m)) return;
-        var ps = primes.filter(function (p) { return chosen.indexOf(p) < 0 && covers(p, m); });
-        if (ps.length === 1) {
-          chosen.push(ps[0]);
-          res.cubeMinterms(ps[0]).forEach(function (x) { covered[x] = true; });
-          changed = true;
-        }
-      });
-    }
-    while (ones.some(function (m) { return !isCovered(m); })) { // greedy: most new 1s, fewest literals
-      var best = null, bestScore = -1, bestLit = 99;
-      primes.forEach(function (p) {
-        if (chosen.indexOf(p) >= 0) return;
-        var fresh = res.cubeMinterms(p).filter(function (m) { return ones.indexOf(m) >= 0 && !isCovered(m); }).length;
-        var lit = (p.match(/[01]/g) || []).length;
-        if (fresh * 100 - lit > bestScore * 100 - bestLit || best === null) { best = p; bestScore = fresh; bestLit = lit; }
-      });
-      if (!best) break;
-      chosen.push(best);
-      res.cubeMinterms(best).forEach(function (x) { covered[x] = true; });
-    }
-    return { terms: chosen, primes: primes, covers: covers, cubeMinterms: res.cubeMinterms };
+    var res = L.cubes(n, ones, dcs), primes = res.primes, covers = res.covers;
+    function lits(p) { return (p.match(/[01]/g) || []).length; }
+    var best = null, bestLit = Infinity;
+    (function search(chosen, lit) {
+      if (best && (chosen.length > best.length || (chosen.length === best.length && lit >= bestLit))) return;
+      /* branch on the uncovered 1 that has the fewest candidate primes (essentials come first) */
+      var cand = null;
+      for (var i = 0; i < ones.length; i++) {
+        var m = ones[i];
+        if (chosen.some(function (p) { return covers(p, m); })) continue;
+        var c = primes.filter(function (p) { return covers(p, m); });
+        if (!cand || c.length < cand.length) cand = c;
+        if (c.length === 1) break;
+      }
+      if (!cand) { best = chosen; bestLit = lit; return; }
+      if (best && chosen.length + 1 > best.length) return;
+      cand.forEach(function (p) { search(chosen.concat(p), lit + lits(p)); });
+    })([], 0);
+    return { terms: best || [], primes: primes, covers: covers, cubeMinterms: res.cubeMinterms };
   };
   L.cubeToTerm = function (cube, vars, neg) {
     var parts = [];
@@ -220,11 +210,12 @@
      here so a^b+c parses as (a^b)+c; use parens for clarity). */
   function tokenize(s) {
     var toks = [], i = 0;
-    s = s.replace(/\s+/g, '');
+    s = s.normalize('NFD').replace(/\s+/g, '');
     while (i < s.length) {
       var c = s[i];
       if (/[a-zA-Z]/.test(c)) { toks.push({ t: 'var', v: c.toLowerCase() }); i++; }
-      else if (c === "'" || c === '̄' || c === '~' || c === '!') { toks.push({ t: 'not' }); i++; }
+      else if (c === "'" || c === '\u0304' || c === '\u0305' || c === '~' || c === '!' || c === '¬') {
+        toks.push({ t: 'not', pre: c === '!' || c === '~' || c === '¬' }); i++; }
       else if (c === '·' || c === '*' || c === '&') { toks.push({ t: 'and' }); i++; }
       else if (c === '+') { toks.push({ t: 'or' }); i++; }
       else if (c === '^' || c === '⊕') { toks.push({ t: 'xor' }); i++; }
@@ -251,12 +242,16 @@
     }
     function parseAnd() {
       var l = parseNot();
-      while (peek() && peek().t === 'and') { next(); l = { op: 'and', l: l, r: parseNot() }; }
+      while (peek()) { var k = peek().t;
+        if (k === 'and') next();
+        else if (!(k === 'var' || k === 'const' || k === '(' || (k === 'not' && peek().pre))) break;
+        l = { op: 'and', l: l, r: parseNot() }; }
       return l;
     }
     function parseNot() {
+      if (peek() && peek().t === 'not' && peek().pre) { next(); return { op: 'not', l: parseNot() }; }
       var n = parseAtom();
-      while (peek() && peek().t === 'not') { next(); n = { op: 'not', l: n }; }
+      while (peek() && peek().t === 'not' && !peek().pre) { next(); n = { op: 'not', l: n }; }
       return n;
     }
     function parseAtom() {
