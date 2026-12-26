@@ -23,9 +23,9 @@
       +'<a class="chrome-sigla" href="'+r+'index.html">Practică interactivă</a>'
       +'<nav class="chrome-nav" aria-label="Navigație principală">'
       +'<a href="'+r+'index.html">Toate clasele</a>'
-      +'<a href="'+r+'classes/logica/"'+(scorActiv(r+'classes/logica/')?' class="activ"':"")+'>Proiectare Logică</a>'
-      +'<a href="'+r+'classes/logica/resurse/"'+(scorActiv(r+'classes/logica/resurse/')?' class="activ"':"")+'>Resurse</a>'
-      +'<a href="'+r+'classes/logica/glosar/"'+(scorActiv(r+'classes/logica/glosar/')?' class="activ"':"")+'>Glosar</a>'
+      +'<a href="'+r+'classes/logica/" data-clasa="logica">Proiectare Logică</a>'
+      +'<a href="'+r+'classes/logica/resurse/" data-clasa="logica">Resurse</a>'
+      +'<a href="'+r+'classes/logica/glosar/" data-clasa="logica">Glosar</a>'
       +'<a href="'+r+'pages/progres/">Progres</a>'
       +'</nav>'
       +(clasa?'<span class="chrome-clasa-activa">Clasa: '+clasa+'</span>':"")
@@ -51,14 +51,21 @@
     }catch(e){ return 0; }
   }
   function marcheaza(container,clasa){
-    if(!clasa)return;
-    var celMaiBun = null, celMaiBunScor = 0;
-    container.querySelectorAll("a[data-clasa]").forEach(function(a){
-      if(a.getAttribute("data-clasa")!==clasa)return;
-      var scor = scorActiv(a.getAttribute("href")||"");
-      if(scor > celMaiBunScor){ celMaiBunScor = scor; celMaiBun = a; }
+    /* Fără clasă (hub, progres): marchează cel mai bun link din navigație
+       (ex. „Toate clasele" pe hub). Cu clasă: doar linkurile clasei respective.
+       La egalitate de scor câștigă ținta mai specifică (href mai lung). */
+    var celMaiBun = null, celMaiBunScor = 0, celMaiBunLung = 0;
+    var candidati = clasa ? container.querySelectorAll("a[data-clasa]") : container.querySelectorAll(".chrome-nav a");
+    candidati.forEach(function(a){
+      if(clasa && a.getAttribute("data-clasa")!==clasa)return;
+      var href = a.getAttribute("href")||"";
+      var scor = scorActiv(href);
+      var lung = 0;
+      try{ lung = normalizata(new URL(href, location.href).pathname).length; }catch(e){}
+      if(scor > celMaiBunScor || (scor === celMaiBunScor && scor > 0 && lung > celMaiBunLung)){ celMaiBunScor = scor; celMaiBunLung = lung; celMaiBun = a; }
     });
     if(celMaiBun)celMaiBun.classList.add("activ");
+    if(!clasa)return;
     var et=container.querySelector(".chrome-clasa-activa");
     if(et)et.textContent="Clasa: "+clasa;
   }
@@ -69,7 +76,7 @@
     if(h){
       fetch(r+"partials/header.html").then(function(resp){if(!resp.ok)throw new Error("HTTP "+resp.status);return resp.text();})
         .then(function(txt){h.innerHTML=rescrieHref(txt,r);marcheaza(h,clasa);})
-        .catch(function(){h.innerHTML=antet(r,clasa);});
+        .catch(function(){h.innerHTML=antet(r,clasa);marcheaza(h,clasa);});
     }
     var f=document.getElementById("footer");
     if(f){
