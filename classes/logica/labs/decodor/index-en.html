@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Decoder / DMUX — Digital Logic Design</title>
+<link rel="stylesheet" href="../../../../css/main.css">
+<link rel="stylesheet" href="../../../../css/chrome.css">
+<link rel="stylesheet" href="../_lib/lab.css">
+<style>
+.sch-bit{fill:var(--surface);stroke:var(--ink);stroke-width:1.5}
+.sch-bit-t{font:700 12px var(--mono);fill:var(--ink);text-anchor:middle}
+.sch-bitg.on .sch-bit{fill:var(--accent);stroke:var(--accent)}
+.sch-bitg.on .sch-bit-t{fill:var(--on-accent)}
+.sch-l{font:600 13px var(--mono);fill:var(--ink)}
+.sch-block{fill:var(--surface);stroke:var(--ink);stroke-width:1.5}
+.sch-block-t{font:700 14px var(--mono);fill:var(--ink);text-anchor:middle}
+.lab-wire.on{stroke:var(--accent);stroke-width:3}
+</style>
+<style>
+.seg{fill:#e2e8f0;stroke:#fff;stroke-width:2}
+.seg.on{fill:#dc2626}
+.outbox{display:inline-block;min-width:64px;text-align:center;border:2px solid #334155;border-radius:8px;padding:8px;margin:4px;font-family:monospace}
+.outbox.act{background:#dcfce7;border-color:var(--ok)}
+.outbox.inact{background:#f1f5f9}
+</style>
+</head>
+<body data-clasa="logica">
+<div id="header"></div>
+<main>
+<h1>Decoder (DCD) and demultiplexer (DMUX)</h1>
+<p class="muted">S4 — A DCD has n select inputs and 2ⁿ outputs; a single output is active — the one whose number is the select code. With an Enable input it becomes a DMUX: it routes the information from E to the selected output.</p>
+
+<div class="card">
+  <h2>DCD / DMUX simulator</h2>
+  <div class="row">
+    <label for="dsize">Size:</label>
+    <select id="dsize"><option value="2">DCD 2:4</option><option value="3" selected>DCD 3:8</option></select>
+    <label for="polar">Outputs active on:</label>
+    <select id="polar"><option value="1">1 (active on 1)</option><option value="0">0 (active on 0)</option></select>
+    <label>Enable E:</label>
+    <button id="btnE" type="button">E = 0 (enabled)</button>
+  </div>
+  <p class="muted">E is active on 0 here (as in the 74LS138: G1=1, G2A=G2B=0). If E = 1, all outputs stay inactive.</p>
+  <h3>Select lines (tap to toggle)</h3>
+  <div class="row" id="selBtns"></div>
+  <h3>Outputs</h3>
+  <div id="outs"></div>
+  <p id="dcdExpl" class="muted"></p>
+</div>
+
+<div class="card">
+  <h2>Schematic</h2>
+  <div id="schemDcd"></div>
+  <p class="muted">The DCD block: select lines enter from the left, enable E from the top, outputs leave on the right. The active output is highlighted.</p>
+</div>
+
+<div class="card">
+  <h2>Implement the function with a DCD</h2>
+  <p class="muted">The DCD outputs are the function's minterms. With active-on-1 outputs you add the minterms with OR; with active-on-0 outputs you add them with NAND (De Morgan).</p>
+  <label for="mintermi">Minterms (Σm), 3-variable function:</label>
+  <input id="mintermi" class="mono" value="2, 5" style="width:100%">
+  <div class="row" style="margin-top:8px">
+    <button id="calcDcd" type="button" class="primary">Calculate the implementation</button>
+  </div>
+  <div id="dcdRez"></div>
+</div>
+
+<div class="card">
+  <h2>BCD decoder → 7-segment display</h2>
+  <p class="muted">Tap the BCD bits (A = most significant). In the course schematic the segments light with logic 0; here a lit segment is red. Codes above 9 keep all segments off.</p>
+  <div class="row" id="bcdBtns"></div>
+  <svg id="seg7" viewBox="0 0 120 200" style="max-width:200px;margin:10px auto" role="img" aria-label="7-segment display">
+    <polygon class="seg" id="seg-a" points="20,10 100,10 90,25 30,25"/>
+    <polygon class="seg" id="seg-b" points="100,12 112,22 106,92 94,82"/>
+    <polygon class="seg" id="seg-c" points="106,108 112,178 100,188 94,118"/>
+    <polygon class="seg" id="seg-d" points="20,190 100,190 90,175 30,175"/>
+    <polygon class="seg" id="seg-e" points="14,108 20,178 30,188 26,118"/>
+    <polygon class="seg" id="seg-f" points="14,22 26,12 30,82 20,92"/>
+    <polygon class="seg" id="seg-g" points="30,95 90,95 100,100 90,105 30,105"/>
+  </svg>
+  <p id="segInfo" class="big" style="text-align:center">Cifra: 0</p>
+</div>
+</main>
+<div id="footer"></div>
+<script src="../_lib/logic.js"></script>
+<script src="../../../../js/core/schematics.js"></script>
+<script src="../../../../js/core/i18n.js"></script>
+<script src="../../../../js/core/chrome.js"></script>
+<script src="../../../../js/core/progress.js"></script>
+<script>
+(function(){
+  var n = 3, sel = [0,0,0], polar = 1, E = 0;
+  var selBtns = document.getElementById('selBtns'), outsEl = document.getElementById('outs');
+  function render(){
+    selBtns.innerHTML = '';
+    for (var i = 0; i < n; i++) {
+      (function(i){
+        var b = document.createElement('button');
+        b.type='button'; b.textContent = 'S' + (n-1-i) + ' = ' + sel[i];
+        b.onclick = function(){ sel[i] = 1 - sel[i]; render(); };
+        selBtns.appendChild(b);
+      })(i);
+    }
+    var code = 0; sel.forEach(function(s){ code = (code<<1)|s; });
+    outsEl.innerHTML = '';
+    for (var j = 0; j < (1<<n); j++) {
+      var active = (E === 0 && j === code);
+      var val = active ? polar : 1 - polar;
+      var d = document.createElement('span');
+      d.className = 'outbox ' + (active ? 'act' : 'inact');
+      d.textContent = 'Y' + j + ' = ' + val;
+      outsEl.appendChild(d);
+    }
+    document.getElementById('dcdExpl').textContent = E === 1
+      ? 'E = 1 blocks the decoder: no output is active, regardless of the select lines.'
+      : 'Select code ' + sel.join('') + '₂ = ' + code + ' → output Y' + code + ' is active (' + polar + '), the rest are ' + (1-polar) + '.';
+    renderSchemDcd();
+  }
+  /* Live schematic: DCD block with select lines, E and outputs. */
+  function renderSchemDcd(){
+    var box = document.getElementById('schemDcd');
+    var nOut = 1<<n;
+    var gap = nOut===8 ? 28 : 44, top = 50;
+    var bot = top + (nOut-1)*gap;
+    var h = bot + 30;
+    var code = 0; sel.forEach(function(s){ code = (code<<1)|s; });
+    var s = '<svg viewBox="0 0 560 '+h+'" role="img" aria-label="Decoder schematic">';
+    s += '<text x="230" y="16" class="sch-l">E</text>'
+      + '<g class="sch-bitg'+(E===0?' on':'')+'"><circle cx="260" cy="12" r="9" class="sch-bit"/><text x="260" y="16" class="sch-bit-t">'+E+'</text></g>'
+      + '<path class="lab-wire" d="M260,21 L260,30"/>';
+    for (var i=0;i<n;i++){
+      var sy = n===1 ? (top+bot)/2 : top + i*((bot-top)/(n-1));
+      s += '<text x="14" y="'+(sy+5)+'" class="sch-l">S'+(n-1-i)+'</text>'
+        + '<g class="sch-bitg'+(sel[i]?' on':'')+'"><circle cx="52" cy="'+sy+'" r="9" class="sch-bit"/><text x="52" y="'+(sy+4)+'" class="sch-bit-t">'+sel[i]+'</text></g>'
+        + '<path class="lab-wire" d="M61,'+sy+' L180,'+sy+'"/>';
+    }
+    s += '<rect x="180" y="30" width="120" height="'+(bot-30+20)+'" class="sch-block"/>'
+      + '<text x="240" y="'+((30+bot+20)/2-4)+'" class="sch-block-t">DCD</text>'
+      + '<text x="240" y="'+((30+bot+20)/2+14)+'" class="sch-block-t">'+n+':'+nOut+'</text>';
+    for (var j=0;j<nOut;j++){
+      var oy = top + j*gap;
+      var active = (E===0 && j===code);
+      var val = active ? polar : 1-polar;
+      s += '<path class="lab-wire'+(active?' on':'')+'" d="M300,'+oy+' L380,'+oy+'"/>'
+        + '<text x="386" y="'+(oy+5)+'" class="sch-l">Y'+j+'</text>'
+        + '<g class="sch-bitg'+(active?' on':'')+'"><circle cx="440" cy="'+oy+'" r="9" class="sch-bit"/><text x="440" y="'+(oy+4)+'" class="sch-bit-t">'+val+'</text></g>';
+    }
+    s += '</svg>';
+    box.innerHTML = s;
+  }
+  document.getElementById('dsize').onchange = function(){ n = +this.value; sel = []; for (var i=0;i<n;i++) sel.push(0); render(); };
+  document.getElementById('polar').onchange = function(){ polar = +this.value; render(); };
+  document.getElementById('btnE').onclick = function(){ E = 1 - E; this.textContent = 'E = ' + E + (E===0 ? ' (enabled)' : ' (blocked)'); render(); };
+
+  document.getElementById('calcDcd').onclick = function(){
+    var mins = document.getElementById('mintermi').value.split(/[,\s]+/).filter(Boolean).map(Number);
+    var rez = document.getElementById('dcdRez');
+    if (mins.some(function(m){ return isNaN(m) || m < 0 || m > 7; })) { rez.innerHTML = '<p class="bad">Minterms must be between 0 and 7.</p>'; return; }
+    var zeros = []; for (var m = 0; m < 8; m++) if (mins.indexOf(m) < 0) zeros.push(m);
+    rez.innerHTML = '<p><b>(a) Active-on-1 outputs + OR gate:</b> F = ' + mins.map(function(m){ return 'm' + m; }).join(' + ') + ' — outputs ' + mins.join(', ') + ' feed an OR gate with ' + mins.length + ' inputs.</p>'
+      + '<p><b>(b) Active-on-0 outputs + NAND gate:</b> F = NAND(' + mins.map(function(m){ return 'm̄' + m; }).join(', ') + ') — the same outputs, negated, into a NAND gate (De Morgan still gives the sum of minterms).</p>'
+      + '<p><b>NOR version (from the second canonical form):</b> F = NOR(' + zeros.map(function(m){ return 'm' + m; }).join(', ') + ') — a single NOR gate with ' + zeros.length + ' inputs, fed by the function\'s zero outputs. Worth it when the function has fewer 1s than 0s.</p>'
+      + '<p class="muted">The DCD advantage: if you have several functions of the same variables, the minterms are computed once and shared.</p>';
+    if (window.Progress && typeof Progress.setProgress === 'function') { try { Progress.setProgress('logica','lab:decodor',1); } catch(e){} }
+  };
+
+  /* 7-segment: standard segment map for digits 0-9 (segments on = lit). */
+  var SEG = {0:'abcdef',1:'bc',2:'abged',3:'abgcd',4:'fgbc',5:'afgcd',6:'afgedc',7:'abc',8:'abcdefg',9:'abcfgd'};
+  var bcd = [0,0,0,0];
+  var bcdBtns = document.getElementById('bcdBtns');
+  function renderSeg(){
+    bcdBtns.innerHTML = '';
+    ['A','B','C','D'].forEach(function(name, i){
+      var b = document.createElement('button');
+      b.type='button'; b.textContent = name + ' = ' + bcd[i];
+      b.onclick = function(){ bcd[i] = 1 - bcd[i]; renderSeg(); };
+      bcdBtns.appendChild(b);
+    });
+    var val = 0; bcd.forEach(function(bit){ val = (val<<1)|bit; });
+    var on = val <= 9 ? SEG[val] : '';
+    ['a','b','c','d','e','f','g'].forEach(function(s){
+      document.getElementById('seg-'+s).classList.toggle('on', on.indexOf(s) >= 0);
+    });
+    document.getElementById('segInfo').textContent = val <= 9 ? 'Digit: ' + val + '  (BCD ' + bcd.join('') + ')' : 'Code ' + val + ' > 9 — all segments off.';
+  }
+  render(); renderSeg();
+})();
+</script>
+</body>
+</html>

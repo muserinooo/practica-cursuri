@@ -8,6 +8,16 @@
 <link rel="stylesheet" href="../../../../css/chrome.css">
 <link rel="stylesheet" href="../_lib/lab.css">
 <style>
+.sch-bit{fill:var(--surface);stroke:var(--ink);stroke-width:1.5}
+.sch-bit-t{font:700 12px var(--mono);fill:var(--ink);text-anchor:middle}
+.sch-bitg.on .sch-bit{fill:var(--accent);stroke:var(--accent)}
+.sch-bitg.on .sch-bit-t{fill:var(--on-accent)}
+.sch-l{font:600 13px var(--mono);fill:var(--ink)}
+.sch-block{fill:var(--surface);stroke:var(--ink);stroke-width:1.5}
+.sch-block-t{font:700 14px var(--mono);fill:var(--ink);text-anchor:middle}
+.lab-wire.on{stroke:var(--accent);stroke-width:3}
+</style>
+<style>
 .seg{fill:#e2e8f0;stroke:#fff;stroke-width:2}
 .seg.on{fill:#dc2626}
 .outbox{display:inline-block;min-width:64px;text-align:center;border:2px solid #334155;border-radius:8px;padding:8px;margin:4px;font-family:monospace}
@@ -40,6 +50,12 @@
 </div>
 
 <div class="card">
+  <h2>Schemă</h2>
+  <div id="schemDcd"></div>
+  <p class="muted">Blocul DCD: selecțiile intră din stânga, validarea E de sus, ieșirile ies în dreapta. Ieșirea activă e evidențiată.</p>
+</div>
+
+<div class="card">
   <h2>Implementează funcția cu DCD</h2>
   <p class="muted">Ieșirile DCD sunt mintermenii funcției. Cu ieșiri active pe 1 aduni mintermenii cu OR; cu ieșiri active pe 0 îi aduni cu NAND (De Morgan).</p>
   <label for="mintermi">Mintermeni (Σm), funcția de 3 variabile:</label>
@@ -68,6 +84,8 @@
 </main>
 <div id="footer"></div>
 <script src="../_lib/logic.js"></script>
+<script src="../../../../js/core/schematics.js"></script>
+<script src="../../../../js/core/i18n.js"></script>
 <script src="../../../../js/core/chrome.js"></script>
 <script src="../../../../js/core/progress.js"></script>
 <script>
@@ -97,6 +115,39 @@
     document.getElementById('dcdExpl').textContent = E === 1
       ? 'E = 1 blochează decodorul: nicio ieșire nu e activă, indiferent de selecții.'
       : 'Codul de selecție ' + sel.join('') + '₂ = ' + code + ' → ieșirea Y' + code + ' e activă (' + polar + '), restul sunt ' + (1-polar) + '.';
+    renderSchemDcd();
+  }
+  /* Schema live: bloc DCD cu selecții, E și ieșiri. */
+  function renderSchemDcd(){
+    var box = document.getElementById('schemDcd');
+    var nOut = 1<<n;
+    var gap = nOut===8 ? 28 : 44, top = 50;
+    var bot = top + (nOut-1)*gap;
+    var h = bot + 30;
+    var code = 0; sel.forEach(function(s){ code = (code<<1)|s; });
+    var s = '<svg viewBox="0 0 560 '+h+'" role="img" aria-label="Schema decodificatorului">';
+    s += '<text x="230" y="16" class="sch-l">E</text>'
+      + '<g class="sch-bitg'+(E===0?' on':'')+'"><circle cx="260" cy="12" r="9" class="sch-bit"/><text x="260" y="16" class="sch-bit-t">'+E+'</text></g>'
+      + '<path class="lab-wire" d="M260,21 L260,30"/>';
+    for (var i=0;i<n;i++){
+      var sy = n===1 ? (top+bot)/2 : top + i*((bot-top)/(n-1));
+      s += '<text x="14" y="'+(sy+5)+'" class="sch-l">S'+(n-1-i)+'</text>'
+        + '<g class="sch-bitg'+(sel[i]?' on':'')+'"><circle cx="52" cy="'+sy+'" r="9" class="sch-bit"/><text x="52" y="'+(sy+4)+'" class="sch-bit-t">'+sel[i]+'</text></g>'
+        + '<path class="lab-wire" d="M61,'+sy+' L180,'+sy+'"/>';
+    }
+    s += '<rect x="180" y="30" width="120" height="'+(bot-30+20)+'" class="sch-block"/>'
+      + '<text x="240" y="'+((30+bot+20)/2-4)+'" class="sch-block-t">DCD</text>'
+      + '<text x="240" y="'+((30+bot+20)/2+14)+'" class="sch-block-t">'+n+':'+nOut+'</text>';
+    for (var j=0;j<nOut;j++){
+      var oy = top + j*gap;
+      var active = (E===0 && j===code);
+      var val = active ? polar : 1-polar;
+      s += '<path class="lab-wire'+(active?' on':'')+'" d="M300,'+oy+' L380,'+oy+'"/>'
+        + '<text x="386" y="'+(oy+5)+'" class="sch-l">Y'+j+'</text>'
+        + '<g class="sch-bitg'+(active?' on':'')+'"><circle cx="440" cy="'+oy+'" r="9" class="sch-bit"/><text x="440" y="'+(oy+4)+'" class="sch-bit-t">'+val+'</text></g>';
+    }
+    s += '</svg>';
+    box.innerHTML = s;
   }
   document.getElementById('dsize').onchange = function(){ n = +this.value; sel = []; for (var i=0;i<n;i++) sel.push(0); render(); };
   document.getElementById('polar').onchange = function(){ polar = +this.value; render(); };
