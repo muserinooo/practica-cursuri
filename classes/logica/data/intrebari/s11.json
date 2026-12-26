@@ -1,0 +1,77 @@
+{
+  "saptamana": "S11",
+  "intrebari": [
+    {
+      "id": "S11.1",
+      "tip": "ordering",
+      "intrebare": "Enumeră etapele sintezei schemei logice a unui automat FSM, în ordine.",
+      "raspuns": [
+        "Descrierea formală a funcționării (din cuvinte → diagramă/tabel de stări)",
+        "Reducerea numărului de stări (stări echivalente)",
+        "Asignarea stărilor (codare binară)",
+        "Tabelul de tranziție/ieșire cu semnalele de excitație",
+        "Ecuațiile funcțiilor de excitație și de ieșire (minimizate cu Karnaugh)",
+        "Implementarea (schema logică)"
+      ],
+      "explicatie": "Ordinea este: (1) descrierea formală, (2) reducerea stărilor, (3) asignarea stărilor, (4) tabelul de tranziție/ieșire cu excitații, (5) ecuațiile (minimizate cu Karnaugh), (6) implementarea.",
+      "optiuni": [
+        "Descrierea formală a funcționării (din cuvinte → diagramă/tabel de stări)",
+        "Reducerea numărului de stări (stări echivalente)",
+        "Asignarea stărilor (codare binară)",
+        "Tabelul de tranziție/ieșire cu semnalele de excitație",
+        "Ecuațiile funcțiilor de excitație și de ieșire (minimizate cu Karnaugh)",
+        "Implementarea (schema logică)"
+      ]
+    },
+    {
+      "id": "S11.2",
+      "tip": "text",
+      "intrebare": "Când sunt două stări ale unui automat echivalente (și deci pot fi comasate)?",
+      "raspuns": "Când dau aceleași ieșiri și, pentru fiecare intrare, duc în aceeași stare următoare (sau în stări la rândul lor echivalente)",
+      "explicatie": "Când (a) dau aceleași ieșiri (la Mealy, pentru toate combinațiile de intrare) și (b) pentru fiecare combinație de intrare duc în aceeași stare următoare (sau în stări la rândul lor echivalente între ele). Combinațiile de intrare care nu apar niciodată se trec cu don't care și ajută la reducere."
+    },
+    {
+      "id": "S11.3",
+      "tip": "text",
+      "intrebare": "Ce este codarea cu variație minimă a stărilor? Ce avantaj aduce?",
+      "raspuns": "Stărilor succesive li se dau coduri care diferă printr-un singur bit; expresiile de tranziție devin mai simple",
+      "explicatie": "Stărilor succesive (care se urmează în funcționare) li se dau coduri care diferă printr-un singur bit. Avantaj: expresiile funcțiilor de tranziție devin mai simple (mai puține variabile se schimbă odată), deci schema finală are mai puține porți."
+    },
+    {
+      "id": "S11.4",
+      "tip": "text",
+      "intrebare": "Sintetizează cu bistabili D automatul Moore cu graful din curs (exemplul 1): 2 variabile de stare Q₁Q₀, o intrare x, o ieșire Y (Y = 1 doar în starea 11).",
+      "raspuns": "D₁ = Q₁ ⊕ Q₀ ⊕ x; D₀ = Q̄₀; Y = Q₁·Q₀",
+      "explicatie": "Tabelul de tranziție (Q₁Q₀ | x=0 | x=1 | Y): 00 | 01 | 11 | 0; 01 | 10 | 00 | 0; 10 | 11 | 01 | 0; 11 | 00 | 10 | 1. Ecuațiile (din diagramele Karnaugh, apoi simplificate): D₁ = Q₁ ⊕ Q₀ ⊕ x (XOR pe 3 intrări), D₀ = Q̄₀, Y = Q₁·Q₀. Schema: două porți XOR pentru D₁ (sau o poartă XOR cu 3 intrări), un inversor pentru D₀, o poartă AND pentru Y."
+    },
+    {
+      "id": "S11.5",
+      "tip": "text",
+      "intrebare": "Sintetizează același automat (S11.4) cu bistabili JK. Compară complexitatea cu varianta cu D.",
+      "raspuns": "J₁ = K₁ = x ⊕ Q₀; J₀ = K₀ = 1 — schema cu JK e mai simplă",
+      "explicatie": "Din tabelul de tranziție și din tabelul de excitație al bistabilului JK: J₁ = K₁ = x ⊕ Q₀, J₀ = K₀ = 1. Deci: o poartă XOR pentru J₁/K₁ și două legături la 1 logic pentru J₀/K₀. Schema cu JK este mai simplă decât cea cu D (care cerea XOR pe 3 intrări + inversor): bistabilul JK „știe” mai multă logică în interior, pentru că are două intrări pasive."
+    },
+    {
+      "id": "S11.6",
+      "tip": "numeric",
+      "intrebare": "Un automat Mealy are 2 intrări (X₁X₀), 2 ieșiri (Y₁Y₀) și 2 variabile de stare. Câți bistabili îi trebuie și câte linii are tabelul de tranziție?",
+      "raspuns": 16,
+      "explicatie": "2 bistabili (4 stări posibile). Tabelul are 4 stări × 4 combinații de intrare = 16 linii; pe fiecare linie: starea viitoare (2 biți) + cele 4 semnale de excitație JK + ieșirile (2 biți, care depind și de intrări).",
+      "toleranta": 0
+    },
+    {
+      "id": "S11.7",
+      "tip": "text",
+      "intrebare": "Transformă un graf de tranziție Mealy în tabel de tranziție: care sunt coloanele tabelului și cum se trec ieșirile?",
+      "raspuns": "Coloane: starea prezentă | intrările | starea viitoare | ieșirile; la Mealy ieșirile se trec pe același rând cu tranziția",
+      "explicatie": "Coloane: starea prezentă | intrările | starea viitoare | ieșirile. La Mealy, ieșirile se trec pe același rând cu tranziția (pentru că depind de intrare), nu lângă stare ca la Moore. Fiecare arc al grafului devine un rând (sau mai multe, dacă arcul acoperă mai multe combinații de intrare — de exemplu un arc etichetat „0x/1” se desface în două rânduri)."
+    },
+    {
+      "id": "S11.8",
+      "tip": "text",
+      "intrebare": "Implementează funcțiile de excitație ale unui automat FSM folosind multiplexoare în loc de rețele de porți. Când merită și când nu?",
+      "raspuns": "Merită când funcțiile au multe variabile și MUX-ul are suficiente selecții; nu merită când vrei să reutilizezi mintermenii (atunci DCD) sau când schema cu porți iese mai mică",
+      "explicatie": "Merită când funcțiile de excitație au multe variabile și MUX-ul disponibil are suficiente selecții (cazul A/B de la S5): fiecare funcție de excitație devine un MUX cu variabilele pe selecții și valorile/subfuncțiile pe intrările de date. Nu merită când ai mai multe funcții cu aceleași variabile și vrei să reutilizezi mintermenii (atunci DCD e mai bun) sau când schema cu porți iese mai mică (funcții simple, de 2–3 variabile)."
+    }
+  ]
+}

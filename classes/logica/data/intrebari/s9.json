@@ -1,0 +1,82 @@
+{
+  "saptamana": "S9",
+  "intrebari": [
+    {
+      "id": "S9.1",
+      "tip": "text",
+      "intrebare": "Câte perioade de ceas sunt necesare pentru încărcarea serială a unui registru universal pe 8 biți? Dar pentru încărcarea paralelă?",
+      "raspuns": "Serial: 8 perioade; paralel: o singură tranziție activă de ceas",
+      "explicatie": "Serial: 8 perioade (câte una pe bit). Paralel: o singură tranziție activă de ceas. De aceea încărcarea paralelă e preferată când viteza contează."
+    },
+    {
+      "id": "S9.2",
+      "tip": "mcq",
+      "intrebare": "Ce fel de registru este necesar pentru conversia unui număr binar din format paralel în format serial? Dar din serial în paralel?",
+      "raspuns": "Paralel → serial: PISO; serial → paralel: SIPO",
+      "explicatie": "Paralel → serial: registru PISO (Parallel In / Serial Out) — încarci paralel, citești serial, bit cu bit. Serial → paralel: registru SIPO (Serial In / Parallel Out) — încarci serial, citești toți biții odată, în paralel.",
+      "optiuni": [
+        "Paralel → serial: PISO; serial → paralel: SIPO",
+        "Paralel → serial: SIPO; serial → paralel: PISO",
+        "Ambele cu PIPO",
+        "Ambele cu SISO"
+      ]
+    },
+    {
+      "id": "S9.3",
+      "tip": "text",
+      "intrebare": "Cum configurezi circuitul 74LS95 ca registru SIPO pe 4 biți? Dar ca PIPO?",
+      "raspuns": "CM = 0 → deplasare (SIPO); CM = 1 → încărcare paralelă (PIPO)",
+      "explicatie": "74LS95 are intrarea de mod CM: CM = 0 → deplasare spre dreapta cu ceasul CKS (intrarea serială SI) — mod SIPO (ieșirile paralele sunt disponibile mereu, iar ieșirea ultimului bistabil e și ieșire serială). CM = 1 → încărcare paralelă cu ceasul CKP (intrările paralele A–D) — mod PIPO."
+    },
+    {
+      "id": "S9.4",
+      "tip": "text",
+      "intrebare": "Cum configurezi circuitul 74LS194 pentru deplasare spre stânga? Care sunt intrările de selecție și intrarea serială folosită?",
+      "raspuns": "S₁S₀ = 10, intrarea serială LSI",
+      "explicatie": "S₁S₀ = 10 (deplasare de la Qd spre Qa, adică spre stânga). Intrarea serială folosită este LSI (Left Serial Input). Deplasarea se face sincron, pe tranziția pozitivă a CLK. (Celelalte moduri: 00 memorare, 01 deplasare spre dreapta cu RSI, 11 încărcare paralelă.)"
+    },
+    {
+      "id": "S9.5",
+      "tip": "text",
+      "intrebare": "Un registru de deplasare pe 4 biți conține inițial 0101 și primește serial, bit cu bit, secvența 1, 1, 1, 1, cu deplasare spre dreapta. Care este conținutul după fiecare tact?",
+      "raspuns": "După tactele 1–4: 1010, 1101, 1110, 1111",
+      "explicatie": "Inițial 0101. După tactul 1: 1010 (intră 1 la stânga, iese 1 la dreapta — bitul cel mai puțin semnificativ se pierde). Tactul 2: 1101. Tactul 3: 1110. Tactul 4: 1111. (Dacă ieșirea serială ar fi legată înapoi la intrare — registru în inel — conținutul ar recircula la nesfârșit.)"
+    },
+    {
+      "id": "S9.6",
+      "tip": "text",
+      "intrebare": "Arată că înmulțirea cu 4 a unui număr binar înseamnă deplasarea lui spre stânga cu două poziții. Exemplu: 5 × 4.",
+      "raspuns": "5 = 101₂ → deplasare la stânga cu 2 → 10100₂ = 20",
+      "explicatie": "5₁₀ = 101₂. Deplasare la stânga cu 2 poziții (cu zerouri introduse la dreapta): 10100₂ = 20₁₀ = 5 × 4 ✓. În general, deplasarea la stânga cu p poziții = înmulțire cu 2^p, deplasarea la dreapta cu p poziții = împărțire (întreagă) cu 2^p."
+    },
+    {
+      "id": "S9.7",
+      "tip": "numeric",
+      "intrebare": "Câte stări distincte poate avea un generator de numere pseudoaleatoare (LFSR) pe 5 biți, cu reacția aleasă corect?",
+      "raspuns": 31,
+      "explicatie": "2⁵ − 1 = 31 de stări. Starea 00000 este exclusă (din ea LFSR-ul nu mai iese niciodată, pentru că reacția XOR dă mereu 0). Cu reacția pe poziția potrivită, secvența parcurge toate cele 31 de stări înainte să se repete — de aici senzația de aleator.",
+      "toleranta": 0
+    },
+    {
+      "id": "S9.8",
+      "tip": "text",
+      "intrebare": "Care este diferența dintre un monostabil retrigerabil și unul neretrigerabil? În ce situație nu apare nicio diferență între ele?",
+      "raspuns": "Retrigerabilul repornește τ la fiecare comandă nouă; neretrigerabilul ignoră comenzile cât timp Q = 1; nicio diferență dacă intervalul dintre comenzi e mai mare decât τ",
+      "explicatie": "Retrigerabilul acceptă comenzi de declanșare și în starea metastabilă — fiecare comandă nouă repornește intervalul τ de la zero. Neretrigerabilul ignoră comenzile apărute cât timp Q = 1. Nu apare nicio diferență dacă intervalul dintre comenzile de declanșare este mai mare decât τ (fiecare impuls apucă să se termine înainte de următorul)."
+    },
+    {
+      "id": "S9.9",
+      "tip": "text",
+      "intrebare": "Ce tip de monostabil folosești pentru detecția lipsei de impuls dintr-un tren de impulsuri? Explică principiul.",
+      "raspuns": "CBM retrigerabil, cu τ puțin mai mare decât perioada impulsurilor de intrare",
+      "explicatie": "CBM retrigerabil, cu τ puțin mai mare decât perioada impulsurilor de intrare. Cât timp impulsurile vin în cadență, fiecare prelungește starea Q = 1 și ieșirea rămâne sus. Când un impuls lipsește, τ expiră, Q cade în 0 — și această cădere declanșează (direct sau printr-un bistabil de memorare) semnalizarea de alarmă."
+    },
+    {
+      "id": "S9.10",
+      "tip": "text",
+      "intrebare": "Cum realizezi un registru bidirecțional pe 4 biți folosind circuitul 74LS95?",
+      "raspuns": "Deplasarea spre stânga prin încărcare paralelă cu ieșirile decalate: A ← QB, B ← QC, C ← QD",
+      "explicatie": "Deplasarea spre dreapta există deja în 74LS95 (CM = 0). Deplasarea spre stânga se obține printr-un artificiu: la fiecare tact se comandă încărcare paralelă (CM = 1), iar pe intrările paralele se aduc ieșirile registrului decalate cu o poziție spre stânga: A ← QB, B ← QC, C ← QD, D devine intrarea serială pentru deplasarea spre stânga. Prețul: se sacrifică facilitatea de încărcare paralelă propriu-zisă."
+    }
+  ]
+}

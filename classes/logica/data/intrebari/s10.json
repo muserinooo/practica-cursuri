@@ -1,0 +1,67 @@
+{
+  "saptamana": "S10",
+  "intrebari": [
+    {
+      "id": "S10.1",
+      "tip": "mcq",
+      "intrebare": "Care este diferența majoră dintre un automat Moore și unul Mealy?",
+      "raspuns": "La Moore ieșirea depinde numai de stare; la Mealy depinde și de intrare",
+      "explicatie": "La Moore, ieșirea depinde numai de starea prezentă: Y = F(Q). La Mealy, ieșirea depinde și de intrare: Y = F(X, Q) — deci la Mealy o schimbare a intrării se vede imediat la ieșire, pe când la Moore se vede abia la tactul următor, când se schimbă starea.",
+      "optiuni": [
+        "La Moore ieșirea depinde numai de stare; la Mealy depinde și de intrare",
+        "La Mealy ieșirea depinde numai de stare; la Moore depinde și de intrare",
+        "Nu e nicio diferență",
+        "Moore are memorie, Mealy nu are"
+      ]
+    },
+    {
+      "id": "S10.2",
+      "tip": "text",
+      "intrebare": "Ce este un automat Medvedev? Ce relație are cu automatele Moore?",
+      "raspuns": "La Medvedev ieșirea este identică cu starea: Y = Q; este un caz particular de Moore",
+      "explicatie": "La Medvedev ieșirea este identică cu starea: Y = Q. Este un caz particular de automat Moore (ieșirea depinde tot numai de stare, dar mai mult: ea chiar este starea)."
+    },
+    {
+      "id": "S10.3",
+      "tip": "text",
+      "intrebare": "Câți bistabili sunt necesari pentru un automat Moore cu 5 stări distincte? Dar cu 9 stări?",
+      "raspuns": "5 stări → 3 bistabili; 9 stări → 4 bistabili",
+      "explicatie": "n bistabili dau cel mult 2ⁿ stări. Pentru 5 stări: 2² = 4 < 5, deci 3 bistabili (8 stări posibile, 3 nefolosite). Pentru 9 stări: 4 bistabili (16 posibile)."
+    },
+    {
+      "id": "S10.4",
+      "tip": "numeric",
+      "intrebare": "Ce se înțelege prin tranziție necondiționată? Câte tranziții necondiționate pot pleca dintr-o stare a unui automat Moore?",
+      "raspuns": 1,
+      "explicatie": "Tranziția necondiționată nu depinde de intrări — automatul o face la fiecare tact, indiferent ce e pe intrări. Dintr-o stare poate pleca cel mult o tranziție necondiționată (altfel comportamentul ar fi ambiguu); în schimb pot pleca mai multe tranziții condiționate, câte una pentru fiecare combinație de intrări.",
+      "toleranta": 0
+    },
+    {
+      "id": "S10.5",
+      "tip": "text",
+      "intrebare": "Care este durata minimă a unei stări pentru un automat Moore sincron?",
+      "raspuns": "O perioadă de ceas",
+      "explicatie": "O perioadă de ceas. Starea se poate schimba numai la tranziția activă a ceasului, deci stă cel puțin un tact."
+    },
+    {
+      "id": "S10.6",
+      "tip": "text",
+      "intrebare": "Analizează automatul Moore cu 2 bistabili D (exemplul din curs): D₁ = x̄·Q₀ + Q₁·Q̄₀, D₀ = XNOR(x, Q₁), Z₁ = Q̄₁·Q̄₀, Z₀ = Q₁·Q̄₀. Construiește tabelul de tranziție și interpretează funcționarea.",
+      "raspuns": "Numărător în cod Gray pe 2 biți: înainte pentru x = 0, înapoi pentru x = 1; Z₁ = starea minimă, Z₀ = starea maximă",
+      "explicatie": "Tabelul de tranziție (Q₁Q₀ | x=0 → Q₁⁺Q₀⁺ | x=1 → Q₁⁺Q₀⁺ | Z₁Z₀): 00 | 01 | 00 | 10; 01 | 11 | 00 | 00; 10 | 10 | 11 | 01; 11 | 10 | 01 | 00. Interpretare: automatul este un numărător în cod Gray pe 2 biți: numără înainte pentru x = 0 și înapoi pentru x = 1, și se oprește la cap de scală. Z₁ = 1 semnalizează starea minimă, Z₀ = 1 semnalizează starea maximă."
+    },
+    {
+      "id": "S10.7",
+      "tip": "mcq",
+      "intrebare": "Un automat Mealy are 2 bistabili JK în registrul de stare și ieșirile Z₁ = Q₁, Z₀ = Q₀. Ce tip de automat este, de fapt?",
+      "raspuns": "Medvedev (caz particular de Moore)",
+      "explicatie": "Dacă ieșirile sunt preluate direct din stare (Z₁ = Q₁, Z₀ = Q₀), automatul se comportă ca un Medvedev (caz particular de Moore), chiar dacă registrul de stare e făcut cu bistabili JK. Tipul automatului se decide după dependența ieșirilor, nu după tipul bistabililor din registrul de stare.",
+      "optiuni": [
+        "Medvedev (caz particular de Moore)",
+        "Mealy",
+        "Moore, dar nu Medvedev",
+        "Niciunul — e un automat fără ieșire"
+      ]
+    }
+  ]
+}

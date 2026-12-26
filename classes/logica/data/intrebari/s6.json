@@ -1,0 +1,95 @@
+{
+  "saptamana": "S6",
+  "intrebari": [
+    {
+      "id": "S6.1",
+      "tip": "text",
+      "intrebare": "Scrie ecuațiile funcționale ale bistabililor D, T și JK și spune, pentru fiecare, ce se întâmplă la tranziția activă dacă intrarea pasivă este 1.",
+      "raspuns": "D: Q⁺ = 1; T: Q⁺ = Q̄ (basculează); JK (J=1, K=0): Q⁺ = 1; JK (J=K=1): Q⁺ = Q̄",
+      "explicatie": "D: Q⁺ = D, deci cu D = 1, Q⁺ = 1. T: Q⁺ = T·Q̄ + T̄·Q, deci cu T = 1, Q⁺ = Q̄ (basculează). JK: Q⁺ = J·Q̄ + K̄·Q; cu J = 1, K = 0 (set): Q⁺ = 1; cu J = 1, K = 1: Q⁺ = Q̄ (basculează)."
+    },
+    {
+      "id": "S6.2",
+      "tip": "text",
+      "intrebare": "Pentru ce combinație de intrări un bistabil JK este adus sincron în starea Q = 1? Dar în starea Q = 0?",
+      "raspuns": "Q = 1 cu J = 1, K = 0 (sau J = K = 1 dacă Q era 0); Q = 0 cu J = 0, K = 1 (sau J = K = 1 dacă Q era 1)",
+      "explicatie": "Q = 1 cu J = 1, K = 0 (set) sau cu J = K = 1 dacă Q era 0 (basculare). Q = 0 cu J = 0, K = 1 (reset) sau cu J = K = 1 dacă Q era 1. Combinația J = K = 0 înseamnă memorare (Q nu se schimbă)."
+    },
+    {
+      "id": "S6.3",
+      "tip": "text",
+      "intrebare": "Ce stare logică ia un bistabil JK dacă CLR = 0? Dar un bistabil T dacă PR = 0?",
+      "raspuns": "CLR = 0 → Q = 0; PR = 0 → Q = 1, imediat, fără ceas",
+      "explicatie": "CLR = 0 forțează Q = 0 imediat, fără ceas, indiferent de J, K sau CK. PR = 0 forțează Q = 1 imediat, fără ceas. Intrările asincrone sunt prioritare față de cele sincrone; activarea simultană a CLR și PR este interzisă (contradicție logică)."
+    },
+    {
+      "id": "S6.4",
+      "tip": "text",
+      "intrebare": "Descrie funcționarea latch-ului RS asincron cu porți NAND: cele 4 combinații pe intrări.",
+      "raspuns": "S̄=0,R̄=1 → set; S̄=1,R̄=0 → reset; S̄=R̄=1 → memorare; S̄=R̄=0 → stare interzisă",
+      "explicatie": "Intrările sunt active pe 0 (S̄, R̄). S̄ = 0, R̄ = 1 → set (Q = 1). S̄ = 1, R̄ = 0 → reset (Q = 0). S̄ = R̄ = 1 → memorare (Q rămâne). S̄ = R̄ = 0 → stare interzisă (Q = Q̄ = 1, ieșiri necomplementare) și, mai grav, la ieșirea din această stare circuitul ajunge într-o stare neprecizabilă (hazard), pentru că cele două semnale nu revin niciodată exact simultan la 1."
+    },
+    {
+      "id": "S6.5",
+      "tip": "mcq",
+      "intrebare": "Care este diferența esențială între un latch D și un bistabil D?",
+      "raspuns": "Latch-ul e transparent pe nivelul activ; bistabilul copiază D numai la tranziția activă",
+      "explicatie": "Latch-ul D este transparent pe nivelul activ al ceasului: cât timp CK = 1, Q urmărește D (Q = D) și se poate schimba de mai multe ori într-un singur nivel de ceas. Bistabilul D copiază D în Q numai la tranziția activă a ceasului; între tranziții Q rămâne fix, indiferent ce face D.",
+      "optiuni": [
+        "Latch-ul e transparent pe nivelul activ; bistabilul copiază D numai la tranziția activă",
+        "Bistabilul e transparent; latch-ul copiază numai la tranziție",
+        "Nu e nicio diferență",
+        "Latch-ul nu are intrare de ceas"
+      ]
+    },
+    {
+      "id": "S6.6",
+      "tip": "text",
+      "intrebare": "Ce înțelegi prin „tranziție activă a semnalului de ceas”?",
+      "raspuns": "Frontul (0→1 sau 1→0) pe care bistabilul îl „ascultă”; numai la el se poate schimba Q",
+      "explicatie": "Tranziția (frontul) pe care bistabilul o „ascultă”: pozitivă (0→1) sau negativă (1→0), după tip. Numai la această tranziție se poate schimba Q. Tranziția opusă se numește tranziție neutră și nu poate schimba ieșirea în nicio situație."
+    },
+    {
+      "id": "S6.7",
+      "tip": "text",
+      "intrebare": "Arată că un bistabil T cu intrarea T = D ⊕ Q se comportă ca un bistabil D.",
+      "raspuns": "Q⁺ = D în ambele cazuri",
+      "explicatie": "Q⁺ = T·Q̄ + T̄·Q. Cu T = D⊕Q: dacă Q = 0, T = D, Q⁺ = D·1 + D̄·0 = D; dacă Q = 1, T = D̄, Q⁺ = D̄·0 + D·1 = D. Deci Q⁺ = D în ambele cazuri — exact ecuația bistabilului D."
+    },
+    {
+      "id": "S6.8",
+      "tip": "text",
+      "intrebare": "Arată că un bistabil T cu T = J·Q̄ + K̄·Q se comportă ca un bistabil JK.",
+      "raspuns": "Q⁺ = J·Q̄ + K̄·Q",
+      "explicatie": "Se înlocuiește T în ecuația bistabilului T, Q⁺ = T·Q̄ + T̄·Q, și după simplificări algebrice (inclusiv J·Q̄·K̄·Q = 0) se obține Q⁺ = J·Q̄ + K̄·Q, adică exact ecuația funcțională a bistabilului JK."
+    },
+    {
+      "id": "S6.9",
+      "tip": "short",
+      "intrebare": "Un bistabil JK are J = K = 1 și primește un semnal de ceas de 100 kHz. Ce frecvență are semnalul de la ieșirea Q? Dar dacă legi ieșirea Q la intrarea de ceas a unui al doilea bistabil identic?",
+      "raspuns": "Q = 50 kHz; al doilea bistabil → 25 kHz",
+      "explicatie": "J = K = 1 → bistabilul basculează la fiecare tranziție activă, deci Q are 50 kHz (divizor cu 2). Al doilea bistabil basculează la fiecare tranziție activă a lui Q → 25 kHz. Acesta este principiul numărătoarelor asincrone (S7)."
+    },
+    {
+      "id": "S6.10",
+      "tip": "text",
+      "intrebare": "Desenează formele de undă pentru generatorul de ceas cu două faze (two-phase clock): un bistabil D cu D = Q̄, CLK_A = CLK · Q, CLK_B = CLK · Q̄. De ce nu se suprapun niciodată duratele de 1 logic ale celor două ieșiri?",
+      "raspuns": "Pentru că Q nu poate fi și 0 și 1 în același timp",
+      "explicatie": "Bistabilul D cu D = Q̄ basculează la fiecare tranziție activă, deci Q este ceasul de intrare divizat cu 2. CLK_A este 1 doar când CLK = 1 și Q = 1; CLK_B este 1 doar când CLK = 1 și Q = 0. Cele două condiții se exclud reciproc (Q nu poate fi și 0 și 1), deci impulsurile nu se suprapun niciodată — exact cerința unui generator de ceas cu două faze."
+    },
+    {
+      "id": "S6.11",
+      "tip": "text",
+      "intrebare": "Care sunt deficiențele latch-urilor față de bistabili?",
+      "raspuns": "(1) Ieșirea se poate schimba oriunde pe nivelul activ; (2) latch-ul RS are stare interzisă și hazard; (3) nu separă net „când” de „cum” se scrie celula",
+      "explicatie": "(1) Ieșirea se poate schimba oriunde pe durata nivelului activ al ceasului, nu doar la o tranziție — sincronizarea e slabă. (2) Latch-ul RS are stare interzisă și hazard la ieșirea din ea. (3) Nu există o separare netă între „când” și „cum” se scrie celula (intrarea activă nu e bine delimitată de cele pasive). De aceea în circuitele secvențiale sincrone se folosesc bistabili, nu latch-uri."
+    },
+    {
+      "id": "S6.12",
+      "tip": "text",
+      "intrebare": "Desenează graful de tranziție a stărilor pentru bistabilul T și pentru bistabilul JK.",
+      "raspuns": "T: 2 stări, bucle cu T=0, arce de basculare cu T=1; JK: bucle cu J=K=0, set/reset, basculare cu J=K=1",
+      "explicatie": "Bistabilul T are două stări (0, 1). Cu T = 0, fiecare stare are o buclă spre ea însăși (memorare); cu T = 1, arcele trec 0→1 și 1→0 (basculare). Bistabilul JK: cu J = K = 0, bucle de memorare; J = 1, K = 0: ambele stări merg spre 1 (set); J = 0, K = 1: ambele merg spre 0 (reset); J = K = 1: arce de basculare 0→1, 1→0."
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "saptamana": "S7",
+  "intrebari": [
+    {
+      "id": "S7.1",
+      "tip": "text",
+      "intrebare": "Câte stări distincte are un numărător binar pe 6 biți? Dar un numărător BCD pe două decade? Care este starea maximă a celui BCD?",
+      "raspuns": "Binar 6 biți: 64 de stări (0–63); BCD 2 decade: 100 de stări, maxim 99",
+      "explicatie": "Binar pe 6 biți: 2⁶ = 64 de stări (0–63). BCD pe două decade: 10² = 100 de stări (0–99); starea maximă este 99₁₀ = 1001 1001_BCD."
+    },
+    {
+      "id": "S7.2",
+      "tip": "numeric",
+      "intrebare": "Câți bistabili sunt necesari pentru un numărător binar cu 128 de stări distincte?",
+      "raspuns": 7,
+      "explicatie": "n = log₂(128) = 7 bistabili.",
+      "toleranta": 0
+    },
+    {
+      "id": "S7.3",
+      "tip": "text",
+      "intrebare": "La intrarea unui numărător binar se aplică un semnal de 100 kHz. Ce frecvență au semnalele de la ieșirile Q₀, Q₁, Q₂?",
+      "raspuns": "Q₀ = 50 kHz, Q₁ = 25 kHz, Q₂ = 12,5 kHz",
+      "explicatie": "Q₀ = 50 kHz, Q₁ = 25 kHz, Q₂ = 12,5 kHz — fiecare bistabil înjumătățește frecvența, deci factorul de divizare la Q₂ este K = 2³ = 8."
+    },
+    {
+      "id": "S7.4",
+      "tip": "text",
+      "intrebare": "Care este principalul dezavantaj al numărătoarelor asincrone? Dar principalul avantaj?",
+      "raspuns": "Dezavantaj: stările intermediare („ciocuri”); avantaj: scheme foarte simple și ieftine",
+      "explicatie": "Dezavantaj: stările intermediare de scurtă durată la trecerea între stări (din cauza propagării în cascadă) — pot genera impulsuri false („ciocuri”) în circuitele comandate de ieșiri. Avantaj: scheme foarte simple și ieftine, ideale pentru capacități mari (10–20 biți) în variantă integrată."
+    },
+    {
+      "id": "S7.5",
+      "tip": "numeric",
+      "intrebare": "Câte stări intermediare nedorite apar la un numărător binar asincron pe 6 biți la trecerea de la starea maximă la 0? Când apare situația cea mai defavorabilă?",
+      "raspuns": 5,
+      "explicatie": "5 stări intermediare: 111110 → 111100 → 111000 → 110000 → 100000 → 000000. Situația cea mai defavorabilă este trecerea 111…1 → 000…0, când trebuie să basculeze toți bistabilii; în general apar n−1 stări intermediare la un numărător pe n biți.",
+      "toleranta": 0
+    },
+    {
+      "id": "S7.6",
+      "tip": "text",
+      "intrebare": "Proiectează un divizor de frecvență cu K = 12 folosind un numărător binar pe 4 biți.",
+      "raspuns": "Reset la prima stare nepermisă 12 = 1100₂: R = ¬(Q₃·Q₂), o poartă NAND cu 2 intrări",
+      "explicatie": "Se folosește un numărător pe 4 biți (12 ≤ 16). Stările permise sunt 0–11, prima stare nepermisă este 12 = 1100₂. Resetul se comandă când Q₃ = 1 și Q₂ = 1: R = ¬(Q₃·Q₂), adică o singură poartă NAND cu 2 intrări pe Q₃ și Q₂. Starea 12 este „atinsă tangențial” (câteva nanosecunde) și numărătorul revine la 0."
+    },
+    {
+      "id": "S7.7",
+      "tip": "text",
+      "intrebare": "Proiectează un divizor de frecvență cu K = 10 folosind circuitul 74LS93.",
+      "raspuns": "Reset la 10 = 1010₂: Q₃ → MR₁, Q₁ → MR₂",
+      "explicatie": "74LS93 configurat ca numărător pe 4 biți (Q₀ → CP₁). Prima stare nepermisă este 10 = 1010₂, deci reset la Q₃·Q₁ = 1. Conexiuni: Q₃ → MR₁, Q₁ → MR₂ (ștergerea la 74LS93 este MR₁ = MR₂ = 1). Rezultă un divizor cu 10 (numărător BCD pe o decadă, de fapt)."
+    },
+    {
+      "id": "S7.8",
+      "tip": "text",
+      "intrebare": "Proiectează un divizor de frecvență cu K = 50 folosind circuite 74LS93.",
+      "raspuns": "K = 50 = 10 × 5: divizor cu 10 în serie cu divizor cu 5",
+      "explicatie": "K = 50 = 10 × 5. Primul etaj: divizor cu 10 (ca la S7.7). Al doilea etaj: divizor cu 5 (reset la prima stare nepermisă 5 = 0101₂, deci R = Q₂·Q₀). Cele două divizoare se leagă în serie; factorul global este produsul factorilor: 10 × 5 = 50."
+    },
+    {
+      "id": "S7.9",
+      "tip": "text",
+      "intrebare": "Realizează un numărător binar asincron pe 12 biți folosind circuite 74LS93.",
+      "raspuns": "Trei circuite 74LS93, Q₃ al fiecăruia la CP₀ al următorului (Ripple Count)",
+      "explicatie": "Trei circuite 74LS93, fiecare configurat pe 4 biți (Q₀ → CP₁). Ieșirea Q₃ a fiecărui circuit se leagă la intrarea CP₀ a următorului (Ripple Count). Intrările MR₁ ale tuturor circuitelor se leagă împreună (R₁), la fel MR₂ (R₂); ștergerea numărătorului mare cere R₁ = R₂ = 1."
+    },
+    {
+      "id": "S7.10",
+      "tip": "calc",
+      "intrebare": "Care este factorul de umplere (duty cycle) al semnalului de la orice ieșire a unui numărător binar? Dar factorul de divizare global al unui lanț de trei divizoare cu K₁ = 9, K₂ = 8, K₃ = 16?",
+      "raspuns": 1152,
+      "explicatie": "δ = 0,5 la orice ieșire (fiecare bistabil stă jumătate din perioadă în 1, jumătate în 0). Factorul global al lanțului este produsul: K = 9 × 8 × 16 = 1152.",
+      "toleranta": 0
+    }
+  ]
+}

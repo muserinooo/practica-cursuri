@@ -1,0 +1,76 @@
+{
+  "saptamana": "S8",
+  "intrebari": [
+    {
+      "id": "S8.1",
+      "tip": "text",
+      "intrebare": "Care este diferența fundamentală dintre un numărător sincron și unul asincron, ambele pe 4 biți?",
+      "raspuns": "Sincron: ceasul ajunge simultan la toți bistabilii, fără stări intermediare; asincron: ceasul comandă doar primul bistabil, apar stări intermediare",
+      "explicatie": "La cel sincron, semnalul de ceas ajunge simultan la toți bistabilii, iar un bit basculează doar dacă toți biții anteriori sunt 1 — deci nu apar stări intermediare. La cel asincron, ceasul comandă doar primul bistabil, ceilalți sunt comandați în cascadă, și trecerile se fac prin stări intermediare de scurtă durată. Prețul sincronismului: schemă logică mai complexă."
+    },
+    {
+      "id": "S8.2",
+      "tip": "text",
+      "intrebare": "Ce condiții trebuie îndeplinite pentru ștergerea unui numărător dacă în foaia de catalog scrie „active low synchronous reset”? Dar pentru „active low asynchronous reset”?",
+      "raspuns": "Sincron: intrarea 0 ȘI o tranziție activă de ceas; asincron: e suficient ca intrarea să fie 0",
+      "explicatie": "„Active low synchronous reset”: intrarea de reset trebuie să fie 0 logic ȘI să apară o tranziție activă de ceas — ștergerea se execută la primul tact după activare. „Active low asynchronous reset”: e suficient ca intrarea să fie 0 — ștergerea se execută imediat, fără ceas."
+    },
+    {
+      "id": "S8.3",
+      "tip": "text",
+      "intrebare": "În ce condiții se activează ieșirea Terminal Count Up (TCU) a circuitului 74LS192? Dar Terminal Count Down (TCD)?",
+      "raspuns": "TCU la numărarea înainte, la trecerea prin starea maximă (9); TCD la numărarea înapoi, la trecerea prin 0",
+      "explicatie": "TCU se activează la numărarea înainte, când numărătorul trece prin starea maximă (9 la 74192). TCD se activează la numărarea înapoi, când numărătorul trece prin 0. Ambele sunt active pe 0 logic și nu prezintă spikes-uri, deci pot fi folosite pentru cascadare."
+    },
+    {
+      "id": "S8.4",
+      "tip": "mcq",
+      "intrebare": "Care este deosebirea dintre circuitele 74LS192 și 74LS193?",
+      "raspuns": "74LS192 e zecimal (BCD, 0–9), 74LS193 e binar pe 4 biți (0–15)",
+      "explicatie": "74LS192 este numărător zecimal (BCD, 10 stări, 0–9), 74LS193 este numărător binar pe 4 biți (16 stări, 0–15). În rest sunt identice ca pini și funcționare: două intrări de ceas (CPU/CPD), încărcare paralelă asincronă (PL = 0), TCU/TCD active pe 0.",
+      "optiuni": [
+        "74LS192 e zecimal (BCD, 0–9), 74LS193 e binar pe 4 biți (0–15)",
+        "74LS192 e binar, 74LS193 e zecimal",
+        "74LS192 e sincron, 74LS193 e asincron",
+        "Nu e nicio deosebire"
+      ]
+    },
+    {
+      "id": "S8.5",
+      "tip": "text",
+      "intrebare": "Proiectează un divizor programabil de frecvență cu K = 74 folosind două numărătoare 74LS192.",
+      "raspuns": "Două 74LS192 cascadate, numără înapoi de la 74 la 0; la golire, Bw comandă reîncărcarea constantei 74",
+      "explicatie": "(1) Capacitate: numărător zecimal pe 2 decade (99 > 74). (2) Două circuite 74LS192 cascadate (unități + zeci), cu Cy/Bw și LD comune. (3) Numărătorul numără înapoi de la 74 la 0; la golire, Bw = 0 comandă LD, care reîncarcă constanta 74 (cod BCD pe intrările de date). Succesiunea stărilor: 74, 73, …, 1, 0, 74, … (4) Deficiența impulsului scurt de încărcare se elimină cu un latch care memorează comanda LD o jumătate de perioadă de ceas — dar atunci constanta realizată este cu 1 mai mare decât cea programată (se programează 73 pentru K = 74)."
+    },
+    {
+      "id": "S8.6",
+      "tip": "text",
+      "intrebare": "În schema divizorului programabil cu K = 74 (S8.5), ce modificări faci ca să obții K = 83, păstrând circuitele 74LS192?",
+      "raspuns": "Nicio modificare de schemă: schimbi doar constanta de pe intrările de date, din 74 în 83",
+      "explicatie": "Nicio modificare de schemă — asta e ideea divizorului programabil: schimbi doar constanta de pe intrările de date, din 74 în 83 (în varianta cu latch, din 73 în 82, din cauza corecției de +1)."
+    },
+    {
+      "id": "S8.7",
+      "tip": "numeric",
+      "intrebare": "În schema divizorului cu K = 74, ambele circuite 74LS192 sunt înlocuite cu 74LS193 (binare), restul schemei nemodificat. Care este noul factor de divizare?",
+      "raspuns": 117,
+      "explicatie": "Constanta programată rămâne 0111 0100 (BCD-ul lui 74), care citită în binar este 116₁₀. Numărătorul binar pe 2 cifre numără înapoi 116 → 0, deci 117 stări (cu corecția +1 a latch-ului: constanta realizată = 116 + 1). Factorul de divizare devine K = 117.",
+      "toleranta": 0
+    },
+    {
+      "id": "S8.8",
+      "tip": "text",
+      "intrebare": "Ca să păstrezi K = 75 cu circuite 74LS193 în schema de la S8.7, ce constantă programezi?",
+      "raspuns": "74₁₀ în binar = 0100 1010₂",
+      "explicatie": "Programezi 74₁₀ în binar = 0100 1010₂ (cu corecția de +1 a latch-ului, constanta realizată este 75). Regula: la 74LS193 constanta se scrie în binar natural, nu în BCD."
+    },
+    {
+      "id": "S8.9",
+      "tip": "calc",
+      "intrebare": "O schemă cu numărător 74193 și bistabil D încarcă alternativ constantele k₁ = 7 și k₂ = 13. Care sunt factorul de divizare și factorul de umplere al semnalului de ieșire?",
+      "raspuns": 91,
+      "explicatie": "Factorul de divizare: K_out = k₁ · k₂ = 7 × 13 = 91. Factorul de umplere depinde de starea inițială a bistabilului: δ₁ = k₁/(k₁+k₂) = 7/20 = 0,35 (dacă bistabilul pleacă din 0), δ₂ = k₂/(k₁+k₂) = 13/20 = 0,65 (dacă pleacă din 1). Dacă aplicația cere un factor de umplere anume, schema trebuie completată cu o logică de start-up.",
+      "toleranta": 0
+    }
+  ]
+}
