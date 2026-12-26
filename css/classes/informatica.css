@@ -1,0 +1,40 @@
+/* informatica.css — course and lab index pages */
+
+/* sections */
+.panel{margin:var(--s6) 0;padding-top:var(--s4);border-top:1px solid var(--ink);min-width:0}
+.panel{overflow-x:auto;padding-inline:var(--s1)}
+.panel>h2{margin-top:0}
+.panel section+section{margin-top:var(--s6)}
+
+/* progress */
+.prog-wrap{display:flex;align-items:center;gap:var(--s3);flex-wrap:wrap}
+.prog-wrap span{font:.875rem/1.45 var(--sans);color:var(--muted);font-variant-numeric:tabular-nums}
+.prog{height:4px;min-width:8rem;background:var(--rule);overflow:hidden}
+.prog>i{display:block;height:100%;width:0;background:var(--accent);transition:width .5s ease-out}
+
+/* lab table of contents */
+.weekgrid{counter-reset:sapt -1;display:block;margin:var(--s4) 0;padding:0;list-style:none;border-top:2px solid var(--ink)}
+.weekcard{counter-increment:sapt;display:grid;grid-template-columns:3rem minmax(0,1fr);column-gap:var(--s3);padding:var(--s4) var(--s1);border-bottom:1px solid var(--rule);color:var(--ink);text-decoration:none}
+.weekcard::before{content:counter(sapt);grid-row:1/span 4;font:400 2.25rem/1 var(--serif);color:var(--accent);font-variant-numeric:lining-nums tabular-nums;text-align:right}
+.weekcard>*{grid-column:2}
+.weekcard:hover{background:var(--tint)}
+.weekcard .d{font:.8125rem/1.45 var(--sans);color:var(--muted)}
+.weekcard .t{font:600 1.0625rem/1.35 var(--serif);margin:var(--s1) 0}
+.panel li .d{font:.8125rem var(--mono);color:var(--muted)}
+
+/* theory boxes */
+.box{margin:var(--s5) 0;padding:var(--s1) 0 var(--s1) var(--s4);border-left:3px solid var(--accent);overflow-x:auto}
+.box p{margin:var(--s2) 0}
+.box-t{font:700 .75rem/1.3 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.box.definitie{border-left-width:5px}
+.box.atentie{border-color:var(--warn);background:var(--warn-tint);padding:var(--s3) var(--s4)}
+.box.atentie .box-t{color:var(--warn)}
+.box.formula{border-left:0;border-block:1px solid var(--ink);padding:var(--s3) var(--s2);text-align:center}
+.box.formula p{margin-inline:auto}
+.box.exemplu{border-left:1px solid var(--control);color:var(--ink-2)}
+.box.exemplu .box-t{color:var(--ink)}
+
+@media (max-width:30rem){
+  .weekcard{grid-template-columns:2.25rem minmax(0,1fr)}
+  .weekcard::before{font-size:1.75rem}
+}
