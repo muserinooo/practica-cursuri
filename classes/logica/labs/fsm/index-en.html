@@ -102,25 +102,37 @@
     svg.innerHTML = '';
     document.getElementById('nrStari').textContent = states.length;
     // transitions first (under states)
+    // Group transitions with the same from/to so A→B and B→A (or two
+    // inputs to the same target) share one labelled line, not two labels.
+    var groups = [];
     trans.forEach(function(t, ti){
-      var a = states[t.from], b = states[t.to];
+      var g = null;
+      groups.forEach(function(gg){ if (gg.from===t.from && gg.to===t.to) g=gg; });
+      if (!g) { g={from:t.from,to:t.to,idx:[],inputs:[],outputs:[]}; groups.push(g); }
+      g.idx.push(ti); g.inputs.push(t.input); g.outputs.push(t.output);
+    });
+    groups.forEach(function(g){
+      var a = states[g.from], b = states[g.to];
       if (!a || !b) return;
       var line = document.createElementNS(NS,'line');
+      var lab = g.inputs.join(', ') + (type==='Mealy' ? '/' + g.outputs.join(', ') : '');
       if (a === b) {
         var c = document.createElementNS(NS,'circle');
-        c.setAttribute('data-t', ti); // transition index, for the is-firing animation
+        c.setAttribute('data-t', g.idx.join(',')); // transition indices, for the is-firing animation
         c.setAttribute('cx', a.x); c.setAttribute('cy', a.y - 34); c.setAttribute('r', 16);
         c.setAttribute('fill','none'); c.setAttribute('stroke','#334155'); c.setAttribute('stroke-width','2');
         svg.appendChild(c);
         var lt = document.createElementNS(NS,'text');
         lt.setAttribute('x', a.x); lt.setAttribute('y', a.y - 58); lt.setAttribute('text-anchor','middle'); lt.setAttribute('font-size','12');
-        lt.textContent = t.input + (type==='Mealy' ? '/' + t.output : '');
+        lt.textContent = lab;
         svg.appendChild(lt);
         return;
       }
       var dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx,dy) || 1;
-      var x1 = a.x + dx/len*30, y1 = a.y + dy/len*30, x2 = b.x - dx/len*34, y2 = b.y - dy/len*34;
-      line.setAttribute('data-t', ti); // transition index, for the is-firing animation
+      // offset perpendicular to the line so A→B and B→A do not share one line
+      var ox = -dy/len*8, oy = dx/len*8;
+      var x1 = a.x + dx/len*30 + ox, y1 = a.y + dy/len*30 + oy, x2 = b.x - dx/len*34 + ox, y2 = b.y - dy/len*34 + oy;
+      line.setAttribute('data-t', g.idx.join(',')); // transition indices, for the is-firing animation
       line.setAttribute('x1',x1); line.setAttribute('y1',y1); line.setAttribute('x2',x2); line.setAttribute('y2',y2);
       line.setAttribute('stroke','#334155'); line.setAttribute('stroke-width','2');
       line.setAttribute('marker-end','url(#arr)');
@@ -128,7 +140,7 @@
       var mx = (x1+x2)/2, my = (y1+y2)/2 - 6;
       var lt2 = document.createElementNS(NS,'text');
       lt2.setAttribute('x',mx); lt2.setAttribute('y',my); lt2.setAttribute('text-anchor','middle'); lt2.setAttribute('font-size','13'); lt2.setAttribute('font-weight','bold');
-      lt2.textContent = t.input + (type==='Mealy' ? '/' + t.output : '');
+      lt2.textContent = lab;
       svg.appendChild(lt2);
     });
     var defs = document.createElementNS(NS,'defs');
@@ -246,50 +258,66 @@
     var exc = document.getElementById('exc').value;
     // truth tables over (Q1,Q0,x) -> next Q1,Q0 and output
     var vars = ['Q1','Q0','x'];
-    var next1 = [], next0 = [], outVals = [], missing = [];
+    // one output equation per output bit; unused states are don't cares
+    var outWidth = 1;
+    if (type==='Moore') { states.forEach(function(s){ outWidth = Math.max(outWidth, (s.out||'0').length); }); }
+    var outBits = [];
+    for (var obi = 0; obi < outWidth; obi++) outBits.push([]);
+    var next1 = [], next0 = [], outVals = [], missing = [], dcUnused = [];
     for (var q = 0; q < 4; q++) {
       for (var x = 0; x < 2; x++) {
         var idx = q*2 + x;
+        if (q >= states.length) { dcUnused.push(idx); next1.push(0); next0.push(0); outVals.push(0); for (var obi2 = 0; obi2 < outWidth; obi2++) outBits[obi2].push(0); continue; }
         var t = nextStateFor(q, x);
-        if (!t) { missing.push('S'+q+' with x='+x); next1.push(0); next0.push(0); outVals.push(0); continue; }
+        if (!t) { missing.push('S'+q+' with x='+x); next1.push(0); next0.push(0); outVals.push(0); for (var obi3 = 0; obi3 < outWidth; obi3++) outBits[obi3].push(0); continue; }
         var nc = t.to;
         next1.push((nc>>1)&1); next0.push(nc&1);
         outVals.push(type==='Moore' ? (states[q].out === '10' ? 1 : (+states[q].out || 0)) : (+t.output || 0));
+        if (type==='Moore') { var ob = (states[q].out||'0').padStart(outWidth,'0'); for (var obi4 = 0; obi4 < outWidth; obi4++) outBits[obi4].push(ob[obi4]==='1' ? 1 : 0); }
       }
     }
     function onesOf(arr){ var r=[]; arr.forEach(function(v,i){ if(v) r.push(i); }); return r; }
-    function minStr(arr){
-      var cov = L.minCover(3, onesOf(arr), []);
+    function minStr(arr, dc){
+      var cov = L.minCover(3, onesOf(arr), dc || []);
       return L.sopString(cov.terms, ['Q1','Q0','x']).replace(/Q1/g,'Q₁').replace(/Q0/g,'Q₀');
     }
-    var html = '<h3>Transition table</h3><table><tr><th>Q₁Q₀</th><th>x=0 → Q₁⁺Q₀⁺</th><th>x=1 → Q₁⁺Q₀⁺</th><th>' + (type==='Moore' ? 'Output Y' : 'Output (x=0 / x=1)') + '</th></tr>';
+    var html = '<h3>Transition table</h3><div style="overflow-x:auto"><table><tr><th>Q₁Q₀</th><th>x=0 → Q₁⁺Q₀⁺</th><th>x=1 → Q₁⁺Q₀⁺</th><th>' + (type==='Moore' ? 'Output Y' : 'Output (x=0 / x=1)') + '</th></tr>';
     for (var s = 0; s < states.length; s++) {
       var t0 = nextStateFor(s, 0), t1 = nextStateFor(s, 1);
       html += '<tr><td>' + codeOf(states[s]) + '</td><td>' + (t0 ? codeOf(states[t0.to]) : '?') + '</td><td>' + (t1 ? codeOf(states[t1.to]) : '?') + '</td><td>' + (type==='Moore' ? states[s].out : (t0?t0.output:'?') + ' / ' + (t1?t1.output:'?')) + '</td></tr>';
     }
-    html += '</table>';
+    html += '</table></div>';
     if (missing.length) html += '<p class="warn">Missing transitions for: ' + missing.join(', ') + ' — they were treated as 0 when generating the equations. Complete the graph.</p>';
     html += '<h3>Excitation equations (' + (exc === 'D' ? 'D flip-flops' : 'JK flip-flops') + ')</h3>';
     if (exc === 'D') {
-      html += '<p class="mono">D₁ = ' + minStr(next1) + '<br>D₀ = ' + minStr(next0) + '</p>';
+      html += '<p class="mono">D₁ = ' + minStr(next1, dcUnused) + '<br>D₀ = ' + minStr(next0, dcUnused) + '</p>';
     } else {
       // J1: next1=1 when Q1=0 (dc when Q1=1); K1: next1=0 when Q1=1 (dc when Q1=0)
       function jk(idx, bit){
         var onesJ = [], dcJ = [], onesK = [], dcK = [];
         for (var q = 0; q < 4; q++) for (var x = 0; x < 2; x++) {
-          var m = q*2 + x, curBit = (q>> (1-bit)) & 1, nxt = bit === 1 ? next1[m] : next0[m];
-          if (curBit === 0) { if (nxt === 1) onesJ.push(m); else dcJ.push(m); }
-          else { if (nxt === 0) onesK.push(m); else dcK.push(m); }
+          var m = q*2 + x;
+          if (q >= states.length) { dcJ.push(m); dcK.push(m); continue; }
+          var curBit = (q >> bit) & 1, nxt = bit === 1 ? next1[m] : next0[m];
+          if (curBit === 0) { dcK.push(m); if (nxt === 1) onesJ.push(m); }
+          else              { dcJ.push(m); if (nxt === 0) onesK.push(m); }
         }
         var j = L.minCover(3, onesJ, dcJ), k = L.minCover(3, onesK, dcK);
-        return { J: L.sopString(j.terms, ['Q1','Q0','x']), K: L.sopString(k.terms, ['Q1','Q0','x']) };
+        return { J: L.sopString(j.terms, ['Q1','Q0','x']).replace(/Q1/g,'Q₁').replace(/Q0/g,'Q₀'), K: L.sopString(k.terms, ['Q1','Q0','x']).replace(/Q1/g,'Q₁').replace(/Q0/g,'Q₀') };
       }
       var j1 = jk(0,1), j0 = jk(0,0);
       html += '<p class="mono">J₁ = ' + j1.J + ' &nbsp; K₁ = ' + j1.K + '<br>J₀ = ' + j0.J + ' &nbsp; K₀ = ' + j0.K + '</p>';
     }
-    html += '<h3>Output equation</h3><p class="mono">' + (type==='Moore'
-      ? 'Y = ' + minStr(outVals) + ' (depends only on the state)'
-      : 'Y = f(x, Q₁, Q₀) — in Mealy the output is read from the arcs, not from the state table.') + '</p>';
+    if (type==='Moore') {
+      var outHtml = '';
+      for (var ob5 = 0; ob5 < outWidth; ob5++) {
+        var nm = outWidth===1 ? 'Y' : 'Z' + String.fromCharCode(0x2080 + (outWidth-1-ob5));
+        outHtml += nm + ' = ' + minStr(outBits[ob5], dcUnused) + (ob5 < outWidth-1 ? '<br>' : '');
+      }
+      html += '<h3>Output equation</h3><p class="mono">' + outHtml + ' (depends only on the state)</p>';
+    } else {
+      html += '<h3>Output equation</h3><p class="mono">Y = f(x, Q₁, Q₀) — in Mealy the output is read from the arcs, not from the state table.</p>';
+    }
     html += '<h3>Circuit hints</h3><p class="muted">State register: 2 ' + exc + ' flip-flops with a common clock. The combinational network computes the excitation signals from Q₁, Q₀ and x (the equations above) and the output. ' + (exc === 'JK' ? 'JK usually gives simpler circuits than D, because it has two passive inputs.' : 'With D, each excitation signal is exactly the next state of that bit.') + ' Unused states (if fewer than 4) are treated as don\'t cares.</p>';
     out.innerHTML = html;
     if (window.Progress && typeof Progress.setProgress === 'function') { try { Progress.setProgress('logica','lab:fsm',1); } catch(e){} }
@@ -359,8 +387,9 @@
     document.getElementById('simLog').innerHTML = logLines.join('<br>');
     render();
     if (firedIdx >= 0) {
-      var edge = svg.querySelector('[data-t="' + firedIdx + '"]');
-      if (edge) edge.classList.add('is-firing');
+      Array.prototype.forEach.call(svg.querySelectorAll('[data-t]'), function(edge){
+        if (String(edge.getAttribute('data-t')).split(',').indexOf(String(firedIdx)) >= 0) edge.classList.add('is-firing');
+      });
     }
   };
   render();
