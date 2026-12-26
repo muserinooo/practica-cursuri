@@ -21,6 +21,8 @@
       errNoContent: 'Arhiva nu conține content.xml — nu pare un document LibreOffice valid.',
       errBadXml: 'XML invalid în ',
       errRead: 'Fișierul nu poate fi citit.',
+      errTooBig: 'Fișierul este prea mare (limita este de 10 MB).',
+      errBomb: 'Fișierul conține date comprimate mult prea mari și nu poate fi verificat în siguranță.',
       errWrongExt: 'Se așteaptă un fișier ',
       errKind: 'Tip de laborator necunoscut.',
       errZip64: 'Arhivele ZIP64 nu sunt suportate.',
@@ -58,6 +60,8 @@
       errNoContent: 'The archive has no content.xml — it does not look like a valid LibreOffice document.',
       errBadXml: 'Invalid XML in ',
       errRead: 'The file cannot be read.',
+      errTooBig: 'The file is too large (the limit is 10 MB).',
+      errBomb: 'The file contains far too much compressed data and cannot be checked safely.',
       errWrongExt: 'Expected a ',
       errKind: 'Unknown lab type.',
       errZip64: 'ZIP64 archives are not supported.',
@@ -94,6 +98,15 @@
   function t(lang, key) { return STR[langOf(lang)][key]; }
   function checkName(lang, id) { return STR[langOf(lang)].checks[id] || id; }
 
+  /* Limite anti-zip-bomb: un .odt/.ods real de colocviu are câțiva KB (cu
+     imagini, sub 1 MB); orice peste aceste plafoane e refuzat curat, fără
+     să blocheze fila. */
+  var MAX_FILE_BYTES = 10 * 1024 * 1024;   // fișierul urcat, total
+  var MAX_ENTRIES = 1000;                  // intrări în arhiva ZIP
+  var MAX_XML_ENTRIES = 100;               // fișiere .xml despachetate
+  var MAX_ENTRY_BYTES = 10 * 1024 * 1024;  // un singur fișier despachetat
+  var MAX_TOTAL_BYTES = 20 * 1024 * 1024;  // toate fișierele .xml la un loc
+
   /* ---------------- ZIP reading (central directory) ---------------- */
 
   function u16(view, off) { return view.getUint16(off, true); }
@@ -123,6 +136,7 @@
     if (total === 0xffff || cdSize === 0xffffffff || cdOffset === 0xffffffff) {
       throw zipErr('ERR_ZIP64');
     }
+    if (total > MAX_ENTRIES) throw zipErr('ERR_BOMB');
     if (cdOffset > bytes.length || cdOffset + cdSize > bytes.length) {
       throw zipErr('ERR_TRUNCATED');
     }
@@ -130,7 +144,7 @@
     var p = cdOffset;
     var end = cdOffset + cdSize;
     var guard = 0;
-    while (p + 46 <= end && guard < 100000) {
+    while (p + 46 <= end && guard < MAX_ENTRIES) {
       guard++;
       if (view.getUint32(p, true) !== 0x02014b50) throw zipErr('ERR_TRUNCATED');
       var method = u16(view, p + 10);
@@ -162,14 +176,30 @@
     return bytes.subarray(dataStart, dataStart + entry.compSize);
   }
 
-  function inflateRaw(raw) {
+  /* Decompresie cu plafon: citește pe bucăți și oprește + aruncă intrarea
+     de îndată ce totalul despachetat trece de cap (altfel un zip-bomb
+     umple memoria înainte să se observe ceva). */
+  function inflateRaw(raw, cap) {
     if (typeof DecompressionStream === 'undefined') {
       throw zipErr('ERR_NO_DECOMPRESS');
     }
     var stream = new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
-    return new Response(stream).arrayBuffer().then(function (buf) {
-      return new Uint8Array(buf);
-    });
+    var reader = stream.getReader();
+    var chunks = [], total = 0;
+    function pump() {
+      return reader.read().then(function (r) {
+        if (r.done) {
+          var out = new Uint8Array(total), off = 0;
+          chunks.forEach(function (c) { out.set(c, off); off += c.length; });
+          return out;
+        }
+        total += r.value.length;
+        if (total > cap) { try { reader.cancel(); } catch (e) {} throw zipErr('ERR_BOMB'); }
+        chunks.push(r.value);
+        return pump();
+      });
+    }
+    return pump();
   }
 
   // Unzip: returns { entries: [names], texts: Map name -> decoded XML text }.
@@ -179,21 +209,27 @@
     var entries = parseCentralDirectory(bytes);
     var names = entries.map(function (e) { return e.name; });
     var texts = new Map();
+    var xmlCount = 0, totalOut = 0;
     var chain = Promise.resolve();
     entries.forEach(function (entry) {
       if (!/\.xml$/i.test(entry.name)) return;
+      xmlCount++;
+      if (xmlCount > MAX_XML_ENTRIES) throw zipErr('ERR_BOMB');
       chain = chain.then(function () {
         var raw = rawEntryBytes(bytes, entry);
         var dataP;
         if (entry.method === 0) {
+          if (raw.length > MAX_ENTRY_BYTES) throw zipErr('ERR_BOMB');
           dataP = Promise.resolve(raw);
         } else if (entry.method === 8) {
-          dataP = inflateRaw(raw);
+          dataP = inflateRaw(raw, Math.min(MAX_ENTRY_BYTES, MAX_TOTAL_BYTES - totalOut));
         } else {
           // Unknown compression method: skip the entry, do not crash.
           return;
         }
         return dataP.then(function (data) {
+          totalOut += data.length;
+          if (totalOut > MAX_TOTAL_BYTES) throw zipErr('ERR_BOMB');
           texts.set(entry.name, new TextDecoder('utf-8').decode(data));
         });
       });
@@ -422,6 +458,8 @@
     if (code === 'ERR_TRUNCATED') return t(lang, 'errTruncated');
     if (code === 'ERR_NO_DECOMPRESS') return t(lang, 'errNoDecompress');
     if (code === 'ERR_ZIP64') return t(lang, 'errZip64');
+    if (code === 'ERR_TOO_BIG') return t(lang, 'errTooBig');
+    if (code === 'ERR_BOMB') return t(lang, 'errBomb');
     return String((err && err.message) || err);
   }
 
@@ -453,6 +491,7 @@
     }
     return bytesP.then(function (bytes) {
       if (!bytes || bytes.length === 0) throw zipErr('ERR_NO_ZIP');
+      if (bytes.length > MAX_FILE_BYTES) throw zipErr('ERR_TOO_BIG');
       return unzip(bytes);
     }).then(function (zip) {
       var contentText = zip.texts.get('content.xml');
