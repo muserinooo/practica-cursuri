@@ -18,23 +18,39 @@
       return 'href="'+r+u+'"';
     });
   }
+  function T(k,v){ try{ return (window.I18N?I18N.t(k,v):null)||null; }catch(e){ return null; } }
   function antet(r,clasa){
+    var brand=T("chrome.brand")||"Practică interactivă",
+        toate=T("chrome.toate")||"Toate clasele",
+        logica=T("chrome.logica")||"Proiectare Logică",
+        resurse=T("chrome.resurse")||"Resurse",
+        glosar=T("chrome.glosar")||"Glosar",
+        progres=T("chrome.progres")||"Progres",
+        limba=T("chrome.limba")||"Limbă / Language",
+        lang=(window.I18N?I18N.lang():"ro");
     return '<header class="chrome-header"><div class="chrome-container">'
-      +'<a class="chrome-sigla" href="'+r+'index.html">Practică interactivă</a>'
+      +'<a class="chrome-sigla" href="'+r+'index.html">'+brand+'</a>'
       +'<nav class="chrome-nav" aria-label="Navigație principală">'
-      +'<a href="'+r+'index.html">Toate clasele</a>'
-      +'<a href="'+r+'classes/logica/" data-clasa="logica">Proiectare Logică</a>'
-      +'<a href="'+r+'classes/logica/resurse/" data-clasa="logica">Resurse</a>'
-      +'<a href="'+r+'classes/logica/glosar/" data-clasa="logica">Glosar</a>'
-      +'<a href="'+r+'pages/progres/">Progres</a>'
+      +'<a href="'+r+'index.html">'+toate+'</a>'
+      +'<a href="'+r+'classes/logica/" data-clasa="logica">'+logica+'</a>'
+      +'<a href="'+r+'classes/logica/resurse/" data-clasa="logica">'+resurse+'</a>'
+      +'<a href="'+r+'classes/logica/glosar/" data-clasa="logica">'+glosar+'</a>'
+      +'<a href="'+r+'pages/progres/">'+progres+'</a>'
       +'</nav>'
+      +'<div class="lang-toggle" role="group" aria-label="'+limba+'">'
+      +'<button type="button" data-lang="ro" aria-pressed="'+(lang==="ro")+'">RO</button>'
+      +'<button type="button" data-lang="en" aria-pressed="'+(lang==="en")+'">EN</button>'
+      +'</div>'
       +(clasa?'<span class="chrome-clasa-activa">Clasa: '+clasa+'</span>':"")
       +'</div></header>';
   }
   function subsol(r){
+    var f1=T("chrome.footer1")||"Site de practică — exerciții, quizuri și laboratoare. Conținut original de exercițiu; materialele de curs rămân în arhiva cursului, nu pe site.",
+        toate=T("chrome.toate")||"Toate clasele",
+        progres=T("chrome.progres")||"Progres";
     return '<footer class="chrome-foot"><div class="chrome-container">'
-      +'<p>Site de practică — exerciții, quizuri și laboratoare. Conținut original de exercițiu; materialele de curs rămân în arhiva cursului, nu pe site.</p>'
-      +'<p><a href="'+r+'index.html">Toate clasele</a> · <a href="'+r+'pages/progres/">Progres</a></p>'
+      +'<p>'+f1+'</p>'
+      +'<p><a href="'+r+'index.html">'+toate+'</a> · <a href="'+r+'pages/progres/">'+progres+'</a></p>'
       +'</div></footer>';
   }
   function normalizata(p){ return (p||"").replace(/\/index\.html$/, "").replace(/\/$/, "") || "/"; }
@@ -67,7 +83,19 @@
     if(celMaiBun)celMaiBun.classList.add("activ");
     if(!clasa)return;
     var et=container.querySelector(".chrome-clasa-activa");
-    if(et)et.textContent="Clasa: "+clasa;
+    if(et){
+      var nume=T("chrome.clasa."+clasa)||clasa;
+      var s=T("chrome.clasa",{x:nume});
+      et.textContent=s?s.replace("{x}",nume):("Clasa: "+clasa);
+    }
+  }
+  /* Leagă comutatorul RO/EN din antet de I18N. */
+  function leagaLimba(container){
+    if(!window.I18N)return;
+    container.querySelectorAll(".lang-toggle [data-lang]").forEach(function(b){
+      b.addEventListener("click",function(){ I18N.setLang(b.getAttribute("data-lang")); });
+    });
+    I18N.applyChrome(container);
   }
   function incarcaChrome(){
     var r=prefix();
@@ -75,13 +103,13 @@
     var h=document.getElementById("header");
     if(h){
       fetch(r+"partials/header.html").then(function(resp){if(!resp.ok)throw new Error("HTTP "+resp.status);return resp.text();})
-        .then(function(txt){h.innerHTML=rescrieHref(txt,r);marcheaza(h,clasa);})
-        .catch(function(){h.innerHTML=antet(r,clasa);marcheaza(h,clasa);});
+        .then(function(txt){h.innerHTML=rescrieHref(txt,r);marcheaza(h,clasa);leagaLimba(h);})
+        .catch(function(){h.innerHTML=antet(r,clasa);marcheaza(h,clasa);leagaLimba(h);});
     }
     var f=document.getElementById("footer");
     if(f){
       fetch(r+"partials/footer.html").then(function(resp){if(!resp.ok)throw new Error("HTTP "+resp.status);return resp.text();})
-        .then(function(txt){f.innerHTML=rescrieHref(txt,r);})
+        .then(function(txt){f.innerHTML=rescrieHref(txt,r);if(window.I18N)I18N.applyChrome(f);})
         .catch(function(){f.innerHTML=subsol(r);});
     }
   }
