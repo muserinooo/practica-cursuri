@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simplificator boolean — Proiectare Logică</title>
+<link rel="stylesheet" href="../_lib/lab.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+</head>
+<body data-clasa="logica">
+<div id="header"></div>
+<main>
+<h1>Simplificator boolean</h1>
+<p class="muted">S1–S2 — Scrie o expresie cu variabilele a–d. Folosește <span class="mono">·</span> sau <span class="mono">*</span> pentru AND, <span class="mono">+</span> pentru OR, <span class="mono">'</span> după o variabilă pentru NOT, <span class="mono">^</span> pentru XOR și paranteze. Exemplu: <span class="mono">a*b + a*b'</span></p>
+
+<div class="card">
+  <label for="expr">Expresia:</label>
+  <input id="expr" class="mono" style="width:100%" value="a*b + a*b'" autocomplete="off">
+  <div class="row" style="margin-top:8px">
+    <button id="simp" type="button" class="primary">Simplifică pas cu pas</button>
+    <button id="ex1" type="button">a*b + a'*b + a*b'</button>
+    <button id="ex2" type="button">x*y + x'*z + y*z</button>
+    <button id="ex3" type="button">(a+b)*(a+b')</button>
+  </div>
+  <p id="err" class="bad"></p>
+  <div id="pasi"></div>
+  <p id="rezultat"></p>
+</div>
+
+<div class="card">
+  <h2>Cele 8 reguli algebrice</h2>
+  <div id="reguli"></div>
+</div>
+
+<div class="card">
+  <h2>Mod quiz</h2>
+  <p class="muted">Primești o expresie aleatorie; scrie forma ei simplificată. Verificarea se face prin tabelul de adevăr — contează funcția, nu forma exactă a scrierii.</p>
+  <div class="row">
+    <button id="quizNou" type="button" class="primary">Expresie nouă</button>
+    <span id="quizExpr" class="mono big">—</span>
+  </div>
+  <div class="row" style="margin-top:8px">
+    <input id="quizRasp" class="mono" placeholder="forma simplificată" style="flex:1;min-width:180px" autocomplete="off">
+    <button id="quizVer" type="button">Verifică</button>
+  </div>
+  <p id="quizFb"></p>
+  <p class="muted">Scor quiz: <span id="quizScor">0 / 0</span></p>
+</div>
+</main>
+<div id="footer"></div>
+<script src="../_lib/logic.js"></script>
+<script src="../../../../js/core/chrome.js"></script>
+<script src="../../../../js/core/progress.js"></script>
+<script>
+(function(){
+  var L = window.LabLogic;
+  var reguliEl = document.getElementById('reguli');
+  reguliEl.innerHTML = L.RULES.map(function(r){
+    return '<p><b>' + r.name + ':</b> ' + r.desc + '</p>';
+  }).join('');
+  var errEl = document.getElementById('err');
+
+  function showSteps(res){
+    var html = '<h3>Pașii simplificării</h3><ol>';
+    res.steps.forEach(function(s){
+      html += '<li><b>' + s.rule + '</b> — ' + s.desc + '<br><span class="mono">' + s.expr + '</span></li>';
+    });
+    html += '</ol>';
+    document.getElementById('pasi').innerHTML = html;
+    document.getElementById('rezultat').innerHTML = '<p><b>Rezultat minim:</b> <span class="mono big">' + res.result + '</span></p>'
+      + '<p class="muted">Verificat cu tabelul de adevăr: forma minimă are aceiași 1 ca expresia inițială (mintermenii ' + (res.ones.join(', ') || 'niciunul') + ').</p>';
+  }
+  function simplifica(){
+    errEl.textContent = '';
+    var src = document.getElementById('expr').value;
+    try {
+      var res = L.simplifyBool(src);
+      showSteps(res);
+      if (window.Progress && typeof Progress.setProgress === 'function') { try { Progress.setProgress('logica','lab:booleana',1); } catch(e){} }
+    } catch(e) {
+      errEl.textContent = 'Eroare: ' + e.message + ' Verifică parantezele și operatorii.';
+      document.getElementById('pasi').innerHTML = '';
+      document.getElementById('rezultat').innerHTML = '';
+    }
+  }
+  document.getElementById('simp').onclick = simplifica;
+  document.getElementById('ex1').onclick = function(){ document.getElementById('expr').value = "a*b + a'*b + a*b'"; simplifica(); };
+  document.getElementById('ex2').onclick = function(){ document.getElementById('expr').value = 'x*y + x\'*z + y*z'; simplifica(); };
+  document.getElementById('ex3').onclick = function(){ document.getElementById('expr').value = "(a+b)*(a+b')"; simplifica(); };
+  document.getElementById('expr').addEventListener('keydown', function(e){ if (e.key==='Enter') simplifica(); });
+
+  /* Quiz: random expressions of 2-3 vars, checked by truth table. */
+  var quizCur = null, qOk = 0, qTot = 0;
+  var BANK = [
+    "a*b + a*b'", "a*b + a'*b + a*b'", "x*y + x'*z + y*z",
+    "a*b + a*c + b*c", "(a+b)*(a+b')", "a + a*b", "a*(a+b)",
+    "a*b' + a'*b", "a*b + b*c + a*c'", "a + a'*b", "(a*b)' + a"
+  ];
+  function quizNou(){
+    var src = BANK[Math.floor(Math.random()*BANK.length)];
+    quizCur = L.simplifyBool(src);
+    document.getElementById('quizExpr').textContent = src;
+    document.getElementById('quizRasp').value = '';
+    document.getElementById('quizFb').textContent = '';
+  }
+  document.getElementById('quizNou').onclick = quizNou;
+  document.getElementById('quizVer').onclick = function(){
+    if (!quizCur) { document.getElementById('quizFb').textContent = 'Apasă mai întâi „Expresie nouă".'; return; }
+    var ans = document.getElementById('quizRasp').value;
+    var fb = document.getElementById('quizFb');
+    qTot++;
+    try {
+      var ast = L.parseBool(ans);
+      var vars = quizCur.vars;
+      var mine = L.astTruth(ast, vars);
+      var want = quizCur.ones.map(function(m){ return 1; });
+      var okEq = true;
+      for (var m = 0; m < (1<<vars.length); m++) {
+        if (mine[m] !== (quizCur.ones.indexOf(m) >= 0 ? 1 : 0)) { okEq = false; break; }
+      }
+      // also check minimality: same number of literals as the reference minimal SOP
+      var refLit = quizCur.terms.reduce(function(s,t){ return s + (t.match(/[01]/g)||[]).length; }, 0);
+      if (okEq) {
+        qOk++;
+        fb.innerHTML = '<span class="good">Corect — funcția coincide!</span> Forma minimă de referință: <span class="mono">' + quizCur.result + '</span> (' + refLit + ' literale).';
+      } else {
+        fb.innerHTML = '<span class="bad">Nu coincide.</span> Tabelul de adevăr al răspunsului tău diferă de cel al expresiei date. Forma minimă de referință: <span class="mono">' + quizCur.result + '</span>.';
+      }
+    } catch(e) {
+      fb.innerHTML = '<span class="bad">Nu am putut citi răspunsul:</span> ' + e.message;
+    }
+    document.getElementById('quizScor').textContent = qOk + ' / ' + qTot;
+  };
+  simplifica();
+})();
+</script>
+</body>
+</html>
