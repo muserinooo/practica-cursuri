@@ -79,6 +79,13 @@
 <script src="../../../../js/core/progress.js"></script>
 <script>
 (function(){
+  /* Repornește o animație CSS pe un element (șterge clasa, forțează reflow, o pune la loc). */
+  function replay(el, cls){
+    if(!el) return;
+    el.classList.remove(cls);
+    void el.getBoundingClientRect();
+    el.classList.add(cls);
+  }
   /* ---- Async counter with animated ripple ---- */
   var aState = 0, aHist = [];
   var aBitsEl = document.getElementById('asyncBits');
@@ -111,6 +118,7 @@
       });
       var p = document.createElementNS(NS,'path');
       p.setAttribute('d',path); p.setAttribute('stroke','#2563eb'); p.setAttribute('stroke-width','2'); p.setAttribute('fill','none');
+      p.setAttribute('pathLength','100'); // pentru animația wave-draw (dasharray 100 = tot traseul)
       svg.appendChild(p);
     }
   }
@@ -121,6 +129,8 @@
   }
   document.getElementById('aClk').onclick = function(){
     var btn = this; btn.disabled = true;
+    replay(btn, 'is-ticking');
+    replay(document.getElementById('aWave'), 'is-drawing');
     var from = aState, to = (aState + 1) % 16;
     // ripple: bits flip from LSB upward, one at a time (animated intermediates)
     var flipping = [];
@@ -152,8 +162,14 @@
   document.getElementById('sDir').onclick = function(){ up = !up; this.textContent = 'Sens: ' + (up ? 'sus (UP)' : 'jos (DOWN)'); sRender(); };
   document.getElementById('sClk').onclick = function(){
     if (!CE) { document.getElementById('syncInfo').textContent = 'CE = 0 — tactul nu schimbă starea (numărare blocată). Starea: ' + sState; return; }
+    var from = sState;
     sState = up ? (sState + 1) % 16 : (sState + 15) % 16;
     sRender();
+    // biții care au basculat primesc animația de răsturnare (spanurile sunt Q3..Q0, în ordine)
+    sBitsEl.querySelectorAll('.bitbox').forEach(function(sp, idx){
+      var bit = 3 - idx;
+      if (((from >> bit) & 1) !== ((sState >> bit) & 1)) sp.classList.add('is-flipping');
+    });
   };
   document.getElementById('sLoadBtn').onclick = function(){
     var v = +document.getElementById('sLoad').value;
