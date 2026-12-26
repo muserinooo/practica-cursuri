@@ -12,10 +12,17 @@
        Înainte era parts.length și toate fetch-urile de partials dădeau 404. */
     return parts.length>1?"../".repeat(parts.length-1):"./";
   }
+  /* Pe paginile EN, linkurile spre directoare cu geamăn EN duc la index-en.html;
+     paginile fără geamăn (Algebră, Analiză) nu sunt atinse. */
+  function enHref(u){
+    if (document.documentElement.lang!=="en") return u;
+    if (/index\.html$/.test(u)) return u.replace(/index\.html$/,"index-en.html");
+    return u.replace(/\/$/,"/index-en.html");
+  }
   function rescrieHref(html,r){
     return html.replace(/href="([^"#][^"]*)"/g,function(m,u){
       if(/^(https?:|mailto:|tel:|\/)/.test(u))return m;
-      return 'href="'+r+u+'"';
+      return 'href="'+r+enHref(u)+'"';
     });
   }
   function T(k,v){ try{ return (window.I18N?I18N.t(k,v):null)||null; }catch(e){ return null; } }
@@ -30,13 +37,13 @@
         nav=T("chrome.nav")||"Navigație principală",
         lang=(window.I18N?I18N.lang():"ro");
     return '<header class="chrome-header"><div class="chrome-container">'
-      +'<a class="chrome-sigla" href="'+r+'index.html">'+brand+'</a>'
+      +'<a class="chrome-sigla" href="'+r+enHref('index.html')+'">'+brand+'</a>'
       +'<nav class="chrome-nav" aria-label="'+nav+'">'
-      +'<a href="'+r+'index.html">'+toate+'</a>'
-      +'<a href="'+r+'classes/logica/" data-clasa="logica">'+logica+'</a>'
-      +'<a href="'+r+'classes/logica/resurse/" data-clasa="logica">'+resurse+'</a>'
-      +'<a href="'+r+'classes/logica/glosar/" data-clasa="logica">'+glosar+'</a>'
-      +'<a href="'+r+'pages/progres/">'+progres+'</a>'
+      +'<a href="'+r+enHref('index.html')+'">'+toate+'</a>'
+      +'<a href="'+r+enHref('classes/logica/')+'" data-clasa="logica">'+logica+'</a>'
+      +'<a href="'+r+enHref('classes/logica/resurse/')+'" data-clasa="logica">'+resurse+'</a>'
+      +'<a href="'+r+enHref('classes/logica/glosar/')+'" data-clasa="logica">'+glosar+'</a>'
+      +'<a href="'+r+enHref('pages/progres/')+'">'+progres+'</a>'
       +'</nav>'
       +'<div class="lang-toggle" role="group" aria-label="'+limba+'">'
       +'<button type="button" data-lang="ro" aria-pressed="'+(lang==="ro")+'">RO</button>'
@@ -51,10 +58,10 @@
         progres=T("chrome.progres")||"Progres";
     return '<footer class="chrome-foot"><div class="chrome-container">'
       +'<p>'+f1+'</p>'
-      +'<p><a href="'+r+'index.html">'+toate+'</a> · <a href="'+r+'pages/progres/">'+progres+'</a></p>'
+      +'<p><a href="'+r+enHref('index.html')+'">'+toate+'</a> · <a href="'+r+enHref('pages/progres/')+'">'+progres+'</a></p>'
       +'</div></footer>';
   }
-  function normalizata(p){ return (p||"").replace(/\/index\.html$/, "").replace(/\/$/, "") || "/"; }
+  function normalizata(p){ return (p||"").replace(/\/index(-en)?\.html$/, "").replace(/\/$/, "") || "/"; }
   /* Scor de potrivire între un link din navigație și pagina curentă:
      2 = pagina însăși, 1 = secțiunea ei, 0 = altceva. Doar cel mai bun
      scor primește .activ, ca să nu fie toate cele trei linkuri Logică active. */

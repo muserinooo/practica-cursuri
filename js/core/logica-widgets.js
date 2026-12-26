@@ -18,11 +18,12 @@
         w.innerHTML='<label>'+S("w.zecimal",null,"Zecimal")+' <input type="number" id="cv-dec" value="193" min="0"></label>'
           +'<p class="out" aria-live="polite"></p>';
         var f=function(){var v=parseInt(w.querySelector("#cv-dec").value||"0",10);
+          v=Math.max(0,v||0);
           out(w,S("w.outBinar",{a:v.toString(2),b:v.toString(16).toUpperCase(),c:String(v).split("").map(function(d){return parseInt(d,10).toString(2).padStart(4,"0");}).join(" ")},"binar: "+v.toString(2)+" · hexa: "+v.toString(16).toUpperCase()+" · BCD: "+String(v).split("").map(function(d){return parseInt(d,10).toString(2).padStart(4,"0");}).join(" ")));};
         w.querySelector("#cv-dec").addEventListener("input",function(){ f(); replay(w.querySelector(".out"),"is-carrying"); }); f();
       }
       if(kind==="truthtable"){
-        var rows=[["0","0","0","0"],["0","1","1","1"],["1","0","1","1"],["1","1","0","0"]];
+        var rows=[["0","0","0","1"],["0","1","1","0"],["1","0","1","0"],["1","1","0","1"]];
         var t=document.createElement("table");t.className="tt";
         t.innerHTML="<tr><th>A</th><th>B</th><th>A ⊕ B</th><th>A ⊙ B</th></tr>"+rows.map(function(r){return "<tr><td>"+r.join("</td><td>")+"</td></tr>";}).join("");
         w.appendChild(t); w.insertAdjacentHTML("beforeend",'<p class="out">'+S("w.atingeRand",null,"Atinge un rând ca să-l evidențiezi.")+'</p>');
@@ -41,10 +42,10 @@
       if(kind==="dcd"){
         var s=[0,0,0], e=0;
         w.innerHTML='<p>'+S("w.selectiiDcd",null,"Selecții S₂ S₁ S₀ (atinge ca să comuți):")+'</p><div class="bitgrid"></div>'
-          +'<p><button type="button" class="btn o" id="dcd-e">Enable: 0 (validat)</button></p><p class="out"></p>';
+          +'<p><button type="button" class="btn o" id="dcd-e">'+S("w.enable",{e:0,s:S("w.validat",null,"validat")},"Enable: 0 (validat)")+'</button></p><p class="out"></p>';
         var g=w.querySelector(".bitgrid");
-        s.forEach(function(_,i){var b=document.createElement("button");b.type="button";b.className="bit";b.textContent="0";
-          b.addEventListener("click",function(){s[i]=1-s[i];b.textContent=s[i];b.classList.toggle("on",!!s[i]);show();});g.appendChild(b);});
+        s.forEach(function(_,i){var b=document.createElement("button");b.type="button";b.className="bit";b.textContent="0";b.setAttribute("aria-label","S"+(2-i)+" = 0");
+          b.addEventListener("click",function(){s[i]=1-s[i];b.textContent=s[i];b.setAttribute("aria-label","S"+(2-i)+" = "+s[i]);b.classList.toggle("on",!!s[i]);show();});g.appendChild(b);});
         var show=function(){var cod=s[0]*4+s[1]*2+s[2];
           out(w,e?S("w.toateUnu",null,"Toate ieșirile sunt 1 (blocat de Enable)."):S("w.iesirea",{c:cod},"Ieșirea "+cod+" este 0 (activă), restul sunt 1. Cod de selecție: "+cod+"."));};
         w.querySelector("#dcd-e").addEventListener("click",function(){e=1-e;this.textContent=S("w.enable",{e:e,s:e?S("w.blocat",null,"blocat"):S("w.validat",null,"validat")},"Enable: "+e+" ("+(e?"blocat":"validat")+")");show();});
@@ -54,10 +55,10 @@
         var sel=[0,0], dat=[0,0,1,0];
         w.innerHTML='<p>'+S("w.selectiiMux",null,"Selecții S₁ S₀:")+'</p><div class="bitgrid" id="mx-s"></div><p>'+S("w.dateMux",null,"Intrări de date I₀…I₃ (atinge ca să comuți):")+'</p><div class="bitgrid" id="mx-d"></div><p class="out"></p>';
         var gs=w.querySelector("#mx-s"), gd=w.querySelector("#mx-d");
-        sel.forEach(function(_,i){var b=document.createElement("button");b.type="button";b.className="bit";b.textContent="0";
-          b.addEventListener("click",function(){sel[i]=1-sel[i];b.textContent=sel[i];b.classList.toggle("on",!!sel[i]);show();});gs.appendChild(b);});
-        dat.forEach(function(_,i){var b=document.createElement("button");b.type="button";b.className="bit";b.textContent=dat[i];if(dat[i])b.classList.add("on");
-          b.addEventListener("click",function(){dat[i]=1-dat[i];b.textContent=dat[i];b.classList.toggle("on",!!dat[i]);show();});gd.appendChild(b);});
+        sel.forEach(function(_,i){var b=document.createElement("button");b.type="button";b.className="bit";b.textContent="0";b.setAttribute("aria-label","S"+(1-i)+" = 0");
+          b.addEventListener("click",function(){sel[i]=1-sel[i];b.textContent=sel[i];b.setAttribute("aria-label","S"+(1-i)+" = "+sel[i]);b.classList.toggle("on",!!sel[i]);show();});gs.appendChild(b);});
+        dat.forEach(function(_,i){var b=document.createElement("button");b.type="button";b.className="bit";b.textContent=dat[i];if(dat[i])b.classList.add("on");b.setAttribute("aria-label","I"+i+" = "+dat[i]);
+          b.addEventListener("click",function(){dat[i]=1-dat[i];b.textContent=dat[i];b.setAttribute("aria-label","I"+i+" = "+dat[i]);b.classList.toggle("on",!!dat[i]);show();});gd.appendChild(b);});
         var show=function(){var k=sel[0]*2+sel[1];out(w,S("w.selectia",{k:k,v:dat[k]},"Selecția "+k+" → Y = I"+k+" = "+dat[k]+"."));};
         show();
       }

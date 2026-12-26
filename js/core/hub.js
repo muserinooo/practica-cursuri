@@ -8,6 +8,13 @@
   function S(k,v,d){var x=T(k,v);return x!=null&&x!==k?x:d;}
   function titluEn(c){return (window.I18N&&I18N.lang()==="en"&&c.titlu_en)?c.titlu_en:c.titlu;}
   function descrEn(c){return (window.I18N&&I18N.lang()==="en"&&c.descriere_en)?c.descriere_en:c.descriere;}
+  /* Pe EN, linkurile spre directoare Logică (care au geamăn index-en.html)
+     duc la geamăn; celelalte clase n-au geamăn și rămân cum sunt. */
+  function enLink(u){
+    if (!u || !(window.I18N&&I18N.lang()==="en")) return u;
+    if (/\/$/.test(u) && /^classes\/logica\//.test(u)) return u + "index-en.html";
+    return u;
+  }
   function actT(s){return window.I18N?I18N.actTitle(s):s;}
   var CULOARE_IMPLICITA = "#64748b";
 
@@ -49,7 +56,7 @@
 
     var card = document.createElement("a");
     card.className = "hub-card-clasa";
-    card.href = clasa.link;
+    card.href = enLink(clasa.link);
     card.style.setProperty("--accent", clasa.culoare);
     card.innerHTML =
       '<span class="hub-card-icon" aria-hidden="true">' + clasa.icon + "</span>" +
@@ -126,7 +133,7 @@
     var detalii = [];
     if (act.saptamana) detalii.push(actT(act.saptamana));
     if (act.tip) detalii.push(actT(act.tip));
-    var link = act.link || (clasa ? clasa.link : null);
+    var link = enLink(act.link || (clasa ? clasa.link : null));
     var card = document.createElement("div");
     card.className = "hub-card-continuare";
     card.innerHTML =

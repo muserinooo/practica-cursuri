@@ -7,7 +7,7 @@
   "use strict";
   var REDUS = (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   function T(k,d){ return (window.I18N && I18N.t(k)!==k) ? I18N.t(k) : d; }
-  function svg(html, vb){ return '<svg class="fig-svg" viewBox="'+vb+'" role="img" aria-hidden="true">'+html+'</svg>'; }
+  function svg(html, vb, interactiv){ return '<svg class="fig-svg" viewBox="'+vb+'" role="'+(interactiv?"group":"img")+'"'+(interactiv?"":' aria-hidden="true"')+'>'+html+'</svg>'; }
   function ctl(fig, labels){
     var d=document.createElement("div"); d.className="fig-ctl";
     labels.forEach(function(l){
@@ -33,7 +33,7 @@
       } else if(a==="step"){ opreste(); arata(cur>=n?0:cur+1); }
       else if(a==="reset"){ opreste(); arata(0); }
     });
-    if(REDUS){ arata(n); bar.style.display="none"; return; }
+    if(REDUS){ for (var k=0;k<=n;k++) arata(k); return; }
     arata(0);
     if("IntersectionObserver" in window){
       var io=new IntersectionObserver(function(en){
@@ -46,8 +46,20 @@
   function andPath(x,y,w,h){ return "M"+x+","+y+" H"+(x+w-h/2)+" A"+(h/2)+","+(h/2)+" 0 0 1 "+(x+w-h/2)+","+(y+h)+" H"+x+" Z"; }
   function orPath(x,y,w,h){ return "M"+x+","+y+" Q"+(x+w*.55)+","+(y+h/2)+" "+x+","+(y+h)+" Q"+(x+w*.5)+","+(y+h*.72)+" "+(x+w)+","+(y+h/2)+" Q"+(x+w*.5)+","+(y+h*.28)+" "+x+","+y+" Z"; }
   function wire(x1,y1,x2,y2,cls){ return '<path class="'+(cls||"fig-wire")+'" d="M'+x1+','+y1+' L'+x2+','+y2+'"/>'; }
-  /* Bit comutabil: grup <g> cu cerc + text (textul se schimbă prin .fig-bit-t). */
-  function dot(x,y,r,cls,val){ return '<g class="'+cls+'"><circle cx="'+x+'" cy="'+y+'" r="'+r+'" class="fig-bit"/><text x="'+x+'" y="'+(y+4)+'" class="fig-bit-t">'+(val==null?"":val)+'</text></g>'; }
+  /* Bit comutabil: grup <g> cu cerc + text (textul se schimbă prin .fig-bit-t).
+     Biții pe care se poate apăsa (clasa btn-*) sunt focusabili și au rol de buton. */
+  function dot(x,y,r,cls,val){
+    var acc = cls.indexOf("btn-")>=0 ? ' tabindex="0" role="button"' : "";
+    return '<g class="'+cls+'"'+acc+'><circle cx="'+x+'" cy="'+y+'" r="'+r+'" class="fig-bit"/><text x="'+x+'" y="'+(y+4)+'" class="fig-bit-t">'+(val==null?"":val)+'</text></g>';
+  }
+  /* Enter/Space pe un bit focusabil din SVG = click pe el. */
+  function tasteBit(fig){
+    fig.querySelectorAll(".fig-bitbtn[tabindex]").forEach(function(b){
+      b.addEventListener("keydown", function(e){
+        if(e.key==="Enter" || e.key===" "){ e.preventDefault(); b.click(); }
+      });
+    });
+  }
   function bitTxt(x,y,v){ return '<text x="'+x+'" y="'+y+'" class="fig-txt">'+v+'</text>'; }
   function pulse(path, dur){ return '<circle r="4.5" class="fig-pulse"><animateMotion dur="'+(dur||"2.2s")+'" repeatCount="indefinite" path="'+path+'"/></circle>'; }
 
@@ -92,7 +104,7 @@
         +'<text x="330" y="105" class="fig-row" data-r="2">1 0 | 0</text>'
         +'<text x="330" y="130" class="fig-row" data-r="3">1 1 | 1</text>'
         +pulse("M63,26 L120,26 L184,61 L250,61","2s")
-        , "0 0 560 150"));
+        , "0 0 560 150", true));
       function show(){
         var y=a&&b?1:0;
         fig.querySelector(".btn-a .fig-bit-t").textContent=a;
@@ -105,6 +117,7 @@
       }
       fig.querySelector(".btn-a").addEventListener("click",function(){a=1-a;show();});
       fig.querySelector(".btn-b").addEventListener("click",function(){b=1-b;show();});
+      tasteBit(fig);
       show();
     },
     /* S2 — hartă Karnaugh 4×4, grup de 4 celule (AB=01 → ā·b). */
@@ -171,7 +184,7 @@
         +'<text x="20" y="104" class="fig-h">S₀</text>'+dot(52,100,11,"fig-bitbtn btn-s2","1")
         +wire(63,20,110,20)+wire(63,60,110,60)+wire(63,100,110,100)
         +'<rect x="110" y="10" width="70" height="180" class="fig-block"/><text x="145" y="90" class="fig-gate-t">DCD</text><text x="145" y="108" class="fig-gate-t">3:8</text>'
-        +outs, "0 0 560 210"));
+        +outs, "0 0 560 210", true));
       function show(){
         var cod=sel[0]*4+sel[1]*2+sel[2];
         fig.querySelector(".btn-s0 .fig-bit-t").textContent=sel[0];
@@ -187,6 +200,7 @@
       ["btn-s0","btn-s1","btn-s2"].forEach(function(c,i){
         fig.querySelector("."+c).addEventListener("click",function(){sel[i]=1-sel[i];show();});
       });
+      tasteBit(fig);
       show();
     },
     /* S5 — multiplexor 4:1: selecția alege intrarea. */
@@ -256,8 +270,8 @@
         for(var i=0;i<4;i++){ var x=60+i*120;
           boxes+='<rect x="'+x+'" y="30" width="90" height="60" class="fig-block" data-box="'+i+'"/>'
             +'<text x="'+(x+45)+'" y="58" class="fig-gate-t">JK</text>'
-            +'<text x="'+(x+45)+'" y="80" class="fig-txt" data-q="'+i+'">Q'+(3-i)+' = 0</text>'
-            +'<text x="'+(x+45)+'" y="112" class="fig-h">bit '+(3-i)+'</text>';
+            +'<text x="'+(x+45)+'" y="80" class="fig-txt" data-q="'+i+'">Q'+i+' = 0</text>'
+            +'<text x="'+(x+45)+'" y="112" class="fig-h">bit '+i+'</text>';
         }
         var clkLine = async
           ? '<path class="fig-wire" d="M30,60 L60,60"/><path class="fig-wire" d="M150,60 L180,60"/><path class="fig-wire" d="M270,60 L300,60"/><path class="fig-wire" d="M390,60 L420,60"/>'
@@ -271,7 +285,7 @@
           var b=v.toString(2).padStart(4,"0");
           fig.querySelector(".fig-count").textContent=v+" = "+b;
           fig.querySelectorAll("[data-q]").forEach(function(t){
-            var bit=3-(+t.getAttribute("data-q"));
+            var bit=+t.getAttribute("data-q");
             t.textContent="Q"+bit+" = "+b[3-bit];
           });
         }
@@ -283,7 +297,7 @@
           fig.querySelectorAll("[data-box]").forEach(function(r){ r.classList.remove("on"); });
           if(REDUS) return;
           function flash(k){
-            var r=fig.querySelector('[data-box="'+(3-k)+'"]');
+            var r=fig.querySelector('[data-box="'+k+'"]');
             if(r){ r.classList.add("on"); setTimeout(function(){ r.classList.remove("on"); }, 300); }
           }
           if(async){ changed.forEach(function(k,j){ setTimeout(function(){ flash(k); }, j*260); }); }
@@ -349,7 +363,7 @@
       bar.addEventListener("click", function(e){
         var b=e.target.closest("button"); if(!b) return;
         var a=b.getAttribute("data-act");
-        if(a==="step"){ st = x===0 ? (st+1)%4 : (st+3)%4; }
+        if(a==="step"){ st = x===0 ? Math.min(st+1,3) : Math.max(st-1,0); }
         else if(a==="x"){ x=1-x; }
         else if(a==="reset"){ st=0; x=0; }
         show();
@@ -359,8 +373,8 @@
     /* S11 — cei 6 pași ai sintezei unui automat finit. */
     "fsm-synth": function(fig){
       var pasi={
-        ro:["Specificație","Diagramă de stări","Tabel de tranziție","Codificarea stărilor","Ecuații de excitație","Schemă logică"],
-        en:["Specification","State diagram","Transition table","State encoding","Excitation equations","Logic schematic"]};
+        ro:["Descriere formală","Reducerea stărilor","Asignarea stărilor","Tabel de tranziție și excitații","Ecuații (Karnaugh)","Implementare"],
+        en:["Formal description","State reduction","State assignment","Transition and excitation table","Equations (Karnaugh)","Implementation"]};
       var boxes="";
       for(var i=0;i<6;i++){ var x=20+i*90;
         boxes+='<rect x="'+x+'" y="30" width="80" height="56" class="fig-block fig-pipe" data-p="'+i+'"/>'

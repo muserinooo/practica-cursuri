@@ -10,7 +10,7 @@
     prefs:"st:global:prefs:v1"};
   function citesteCheie(k){try{var v=JSON.parse(localStorage.getItem(k)||"null");return v&&typeof v==="object"?v:null;}catch(e){return null;}}
   function scrieCheie(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}window.dispatchEvent(new CustomEvent("progres:schimbat",{detail:{key:k}}));}
-  function azi(){return new Date().toISOString().slice(0,10);}
+  function azi(){return new Date().toLocaleDateString('sv');}
   function golClasa(){return {version:1,progres:0,ultima:null,quizuri:{},laburi:{},exercitii:{},obiective:{}};}
   function golGlobal(){return {version:1,streak:{zile:0,ultimaZi:null},ultimaActivitate:null};}
   function incarca(clasa){var st=citesteCheie(CHEI[clasa])||golClasa();
@@ -25,25 +25,26 @@
     else{g.streak={zile:1,ultimaZi:d};}
     scrieCheie(CHEI.global,g);return g;}
   function salveaza(clasa,st){st.ultima=azi();scrieCheie(CHEI[clasa],st);atingeStreak();}
-  function medieValori(o){var ks=Object.keys(o||{});if(!ks.length)return null;
-    var s=0;ks.forEach(function(k){s+=Number(o[k])||0;});return s/ks.length;}
-  function fractieExercitii(st){var tot=0,cor=0;
-    Object.keys(st.exercitii||{}).forEach(function(s){Object.keys(st.exercitii[s]).forEach(function(id){tot++;if(st.exercitii[s][id])cor++;});});
-    return tot?cor/tot:null;}
-  function fractieObiective(st){var tot=0,cor=0;
-    Object.keys(st.obiective||{}).forEach(function(s){Object.keys(st.obiective[s]).forEach(function(i){tot++;if(st.obiective[s][i])cor++;});});
-    return tot?cor/tot:null;}
-  function calculeazaProgres(st){var p=[];
-    [medieValori(st.quizuri),medieValori(st.laburi),fractieExercitii(st),fractieObiective(st)].forEach(function(v){if(v!=null)p.push(v);});
-    if(p.length)return p.reduce(function(a,b){return a+b;},0)/p.length;
-    return (typeof st.progres==="number")?st.progres:0;}
+  var TOTAL={ex:103,ob:50,lab:11,quiz:12};
+  var TOTAL_LAB={algebra:14,analiza:12};
+  var EX=[6,10,8,6,9,8,12,10,9,10,7,8], OB=[4,5,4,4,4,4,5,4,4,4,4,4];
+  function n(o){return Object.keys(o||{}).filter(function(k){return o[k]===true;}).length;}
+  function sum(o){return Object.keys(o||{}).reduce(function(s,k){return s+(Number(o[k])||0);},0);}
+  function calculeazaProgres(st,clasa){
+    if(clasa==="algebra"||clasa==="analiza")return sum(st.laburi)/TOTAL_LAB[clasa];
+    // course (logica):
+    var ex=0,ob=0; Object.keys(st.exercitii).forEach(function(s){ex+=n(st.exercitii[s]);});
+    Object.keys(st.obiective).forEach(function(s){ob+=n(st.obiective[s]);});
+    return (sum(st.quizuri)/TOTAL.quiz + sum(st.laburi)/TOTAL.lab + ex/TOTAL.ex + ob/TOTAL.ob)/4;
+  }
   function fractieSaptamana(st,sapt){var p=[];
     var q=st.quizuri&&st.quizuri[sapt];
     if(q!=null)p.push(typeof q==="number"?q:(q.total?(q.scor/q.total):0));
-    if(st.exercitii&&st.exercitii[sapt]){var ks=Object.keys(st.exercitii[sapt]);
-      if(ks.length)p.push(ks.filter(function(id){return st.exercitii[sapt][id];}).length/ks.length);}
-    if(st.obiective&&st.obiective[sapt]){var os=Object.values(st.obiective[sapt]);
-      if(os.length)p.push(os.filter(Boolean).length/os.length);}
+    // week i = +sapt.slice(1): exercises n(st.exercitii[sapt])/EX[i], objectives n(st.obiective[sapt])/OB[i]
+    var i=+String(sapt).slice(1);
+    if(st.exercitii&&st.exercitii[sapt]&&EX[i]!=null)p.push(n(st.exercitii[sapt])/EX[i]);
+    if(st.obiective&&st.obiective[sapt]&&OB[i]!=null)p.push(n(st.obiective[sapt])/OB[i]);
+    if(st.laburi&&st.laburi[sapt]!=null)p.push(Number(st.laburi[sapt])||0);
     return p.length?p.reduce(function(a,b){return a+b;},0)/p.length:0;}
   function linkSaptamana(sapt){var n=parseInt(String(sapt).replace(/\D/g,""),10);
     return "classes/logica/saptamana-"+("0"+n).slice(-2)+"/";}
@@ -54,7 +55,7 @@
     CHEI:CHEI,
     citesteCheie:citesteCheie,
     scrieCheie:scrieCheie,
-    getProgress:function(clasa){var st=incarca(clasa);st.progres=calculeazaProgres(st);return st;},
+    getProgress:function(clasa){var st=incarca(clasa);st.progres=calculeazaProgres(st,clasa);return st;},
     setProgress:function(clasa,cheie,valoare){var st=incarca(clasa);
       if(cheie.indexOf("lab:")===0)st.laburi[cheie.slice(4)]=valoare;
       else if(cheie.indexOf("quiz:")===0)st.quizuri[cheie.slice(5)]=valoare;

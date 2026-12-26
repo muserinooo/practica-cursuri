@@ -5,15 +5,16 @@
   function S(k,v,d){var x=T(k,v);return x!=null&&x!==k?x:d;}
   function el(html){var d=document.createElement("div");d.innerHTML=html.trim();return d.firstChild;}
   function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+  function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.random()*(i+1)|0,t=a[i];a[i]=a[j];a[j]=t;}return a;}
   function tipLabel(t){return S("q.tip."+t,null,{mcq:"grilă",multi:"grilă multiplă",truefalse:"adevărat / fals",numeric:"numeric",text:"răspuns deschis",short:"răspuns scurt",ordering:"ordonare",match:"potrivire",calc:"calcul"}[t]||t);}
   function inputFor(q,ns){
     var t=q.tip;
     if(t==="mcq"){
-      return '<div class="opts" role="radiogroup">'+q.optiuni.map(function(o,i){
+      return '<div class="opts" role="radiogroup">'+shuffle(q.optiuni).map(function(o,i){
         return '<label><input type="radio" name="'+ns+'" value="'+esc(o)+'"> '+esc(o)+'</label>';}).join("")+'</div>';
     }
     if(t==="multi"){
-      return '<div class="opts">'+q.optiuni.map(function(o){
+      return '<div class="opts">'+shuffle(q.optiuni).map(function(o){
         return '<label><input type="checkbox" name="'+ns+'" value="'+esc(o)+'"> '+esc(o)+'</label>';}).join("")+'</div>';
     }
     if(t==="truefalse"){
@@ -24,16 +25,16 @@
       return '<input type="text" inputmode="decimal" name="'+ns+'" placeholder="'+S("q.scrieNumar",null,"Scrie numărul…")+'" autocomplete="off">';
     }
     if(t==="ordering"){
-      var items=q.optiuni.slice();
+      var items; do{items=shuffle(q.optiuni);}while(items.join()===q.raspuns.join());
       return '<ol class="ord" data-ns="'+ns+'">'+items.map(function(o,i){
         return '<li data-v="'+esc(o)+'">'+esc(o)
-          +' <button type="button" class="optbtn mv" data-d="-1" aria-label="Mută în sus">↑</button>'
-          +' <button type="button" class="optbtn mv" data-d="1" aria-label="Mută în jos">↓</button></li>';}).join("")+'</ol>'
+          +' <button type="button" class="optbtn mv" data-d="-1" aria-label="'+S("q.sus",null,"Mută în sus")+'">↑</button>'
+          +' <button type="button" class="optbtn mv" data-d="1" aria-label="'+S("q.jos",null,"Mută în jos")+'">↓</button></li>';}).join("")+'</ol>'
         +'<p class="sub">'+S("q.ordoneaza",null,"Apasă ↑ / ↓ ca să pui pașii în ordine (atingere, nu tragere).")+'</p>';
     }
     if(t==="match"){
       var stanga=q.perechi.map(function(p){return p[0];});
-      var dreapta=q.perechi.map(function(p){return p[1];});
+      var dreapta=shuffle(q.perechi.map(function(p){return p[1];}));
       return '<div class="match" data-ns="'+ns+'"><p class="sub">'+S("q.potriveste",null,"Atinge un termen din stânga, apoi perechea lui din dreapta.")+'</p>'
         +'<div class="opts">'+stanga.map(function(s){return '<button type="button" class="optbtn ml" data-v="'+esc(s)+'">'+esc(s)+'</button>';}).join("")+'</div>'
         +'<div class="opts">'+dreapta.map(function(s){return '<button type="button" class="optbtn mr" data-v="'+esc(s)+'">'+esc(s)+'</button>';}).join("")+'</div>'
@@ -86,7 +87,7 @@
     });});
   }
   function renderQuestion(q,clasa,sapt,ns){
-    var box=el('<article class="q" id="'+q.id+'"><p><span class="tip">'+tipLabel(q.tip)+' · '+q.id+'</span></p>'
+    var box=el('<article class="q" id="'+ns+'-'+q.id+'"><p><span class="tip">'+tipLabel(q.tip)+' · '+q.id+'</span></p>'
       +'<p class="enunt">'+esc(q.intrebare)+'</p>'+inputFor(q,ns)
       +'<div class="btnrow"><button type="button" class="btn verifica">'+S("q.verifica",null,"Verifică")+'</button>'
       +'<button type="button" class="btn o arata">'+S("q.arata",null,"Arată răspunsul")+'</button></div>'
@@ -109,6 +110,7 @@
       qs.forEach(function(q,i){ex.appendChild(renderQuestion(q,clasa,sapt,"ex"+i));});
       var quiz=document.getElementById("quiz-box");
       if(quiz){
+        var startQuiz=function(){
         var n=Math.min(6,qs.length), idx=qs.map(function(_,i){return i;});
         for(var i=idx.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=idx[i];idx[i]=idx[j];idx[j]=t;}
         var sel=idx.slice(0,n), cur=0, scor=0;
@@ -123,24 +125,26 @@
             quiz.appendChild(el('<p class="fb good">'+S("q.gata",{a:scor,b:sel.length},"Gata! Scor: "+scor+" / "+sel.length+".")+'</p>'));
             if(window.Progress)Progress.recordQuiz(clasa,sapt,scor,sel.length);
             var again=el('<div class="btnrow"><button type="button" class="btn o">'+S("q.reia",null,"Reia quizul")+'</button></div>');
-            again.querySelector("button").addEventListener("click",function(){location.reload();});
+            again.querySelector("button").addEventListener("click",function(){quiz.innerHTML="";startQuiz();});
             quiz.appendChild(again); return;
           }
-          var q=qs[sel[cur]], box=renderQuestion(q,clasa,sapt,"qz"+cur);
+          var q=qs[sel[cur]], box=renderQuestion(q,clasa,sapt,"qz"+cur), counted=false;
           var head=el('<p class="sub">'+S("q.intrebarea",{a:cur+1,b:sel.length},"Întrebarea "+(cur+1)+" din "+sel.length)+'</p>');
           var wrap=el('<div></div>'); wrap.appendChild(head); wrap.appendChild(box);
           var next=el('<div class="btnrow"><button type="button" class="btn o" disabled>'+S("q.urmatoarea",null,"Următoarea →")+'</button></div>');
           var nb=next.querySelector("button");
           box.querySelector(".verifica").addEventListener("click",function(){
             var fb=box.querySelector(".fb");
-            if(fb.classList.contains("good")){scor++; nb.disabled=false;}
+            if(fb.classList.contains("good")){if(!counted){scor++;counted=true;} nb.disabled=false;}
             else if(fb.textContent.indexOf(S("q.incert",null,"Nu pot verifica automat acest răspuns"))===0){nb.disabled=false;}
             else nb.disabled=false;
           });
-          box.querySelectorAll(".selfmark button").forEach(function(b){b.addEventListener("click",function(){if(b.getAttribute("data-ok")==="1")scor++; nb.disabled=false;});});
+          box.querySelectorAll(".selfmark button").forEach(function(b){b.addEventListener("click",function(){if(b.getAttribute("data-ok")==="1"&&!counted){scor++;counted=true;} nb.disabled=false;});});
           nb.addEventListener("click",function(){cur++; wrap.remove(); showQ();});
           wrap.appendChild(next); quiz.appendChild(wrap);
         }
+        };
+        startQuiz();
       }
     }).catch(function(){ex.appendChild(el('<p>'+S("q.eroare",null,"Nu s-au putut încărca întrebările. Verifică conexiunea și reîncarcă pagina.")+'</p>'));});
   }
