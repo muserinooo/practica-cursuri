@@ -63,13 +63,41 @@
         show();
       }
       if(kind==="ff"){
-        var qv=0, j=1, k=1;
+        var qv=0, j=1, k=1, hist=[0], ticks=0;
         w.innerHTML='<p>'+S("w.ffText",null,"Bistabil JK, J = K = 1. Apasă „Tact de ceas” ca să basculezi.")+'</p>'
           +'<div class="btnrow"><button type="button" class="btn" id="ff-ck">'+S("w.tact",null,"Tact de ceas ↑")+'</button>'
-          +'<button type="button" class="btn o" id="ff-clr">'+S("w.clr",null,"CLR = 0 (șterge)")+'</button></div><p class="out"></p>';
-        var show=function(){out(w,S("w.q",{q:qv,n:1-qv},"Q = "+qv+" · Q̄ = "+(1-qv)));};
-        w.querySelector("#ff-ck").addEventListener("click",function(){qv=1-qv;show();});
-        w.querySelector("#ff-clr").addEventListener("click",function(){qv=0;show();});
+          +'<button type="button" class="btn o" id="ff-clr">'+S("w.clr",null,"CLR = 0 (șterge)")+'</button></div>'
+          +'<svg class="fig-svg ff-graph" viewBox="0 0 560 190" role="img" aria-hidden="true">'
+          +'<text x="10" y="54" class="fig-h">CLK</text><text x="10" y="114" class="fig-h">Q</text><text x="10" y="174" class="fig-h">Q̄</text>'
+          +'<path class="fig-wave ff-clk" d=""/><path class="fig-wave ff-q" d=""/><path class="fig-wave ff-qb" d=""/>'
+          +'<g class="ff-ticks"></g></svg><p class="out"></p>';
+        /* Grafic în trepte: Q și Q̄ pe tacte; cu J = K = 1, Q basculează la fiecare tact. */
+        var X0=40, ST=40;
+        function stepD(vs,yLo,yHi){
+          var d="M"+X0+","+(vs[0]?yHi:yLo);
+          for(var i=0;i<vs.length-1;i++){
+            var x=X0+(i+1)*ST;
+            d+=" L"+x+","+(vs[i]?yHi:yLo)+" L"+x+","+(vs[i+1]?yHi:yLo);
+          }
+          return d+" L"+(X0+vs.length*ST)+","+(vs[vs.length-1]?yHi:yLo);
+        }
+        function draw(){
+          var vs=hist.slice(-13), n=vs.length-1;
+          var clk="M"+X0+",50 L"+(X0+ST)+",50";
+          for(var t=0;t<n;t++){
+            var x=X0+(t+1)*ST;
+            clk+=" L"+x+",50 L"+x+",24 L"+(x+ST/2)+",24 L"+(x+ST/2)+",50 L"+(x+ST)+",50";
+          }
+          w.querySelector(".ff-clk").setAttribute("d",clk);
+          w.querySelector(".ff-q").setAttribute("d",stepD(vs,110,84));
+          w.querySelector(".ff-qb").setAttribute("d",stepD(vs.map(function(v){return 1-v;}),170,144));
+          var first=ticks-n+1, lab="";
+          for(var u=0;u<n;u++){ lab+='<text x="'+(X0+(u+1)*ST)+'" y="188" class="fig-w">'+(first+u)+'</text>'; }
+          w.querySelector(".ff-ticks").innerHTML=lab;
+        }
+        var show=function(){out(w,S("w.q",{q:qv,n:1-qv},"Q = "+qv+" · Q̄ = "+(1-qv)));draw();};
+        w.querySelector("#ff-ck").addEventListener("click",function(){qv=1-qv;hist.push(qv);ticks++;show();});
+        w.querySelector("#ff-clr").addEventListener("click",function(){qv=0;hist=[0];ticks=0;show();});
         show();
       }
       if(kind==="counter"){
