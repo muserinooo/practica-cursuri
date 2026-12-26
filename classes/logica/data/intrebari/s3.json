@@ -1,0 +1,59 @@
+{
+  "saptamana": "S3",
+  "intrebari": [
+    {
+      "id": "S3.1",
+      "tip": "multi",
+      "intrebare": "Care dintre următoarele sisteme de operatori sunt complete?",
+      "raspuns": [
+        "{NAND}",
+        "{NOR}"
+      ],
+      "explicatie": "{NAND} și {NOR} sunt complete: din NAND faci NOT legând intrările împreună, apoi AND și OR prin DeMorgan. {AND, OR} nu este complet — lipsește negația, nu poți face nici măcar un inversor. {XOR} nu este complet — cu XOR singur nu obții constanta 1 și nici funcția AND.",
+      "optiuni": [
+        "{NAND}",
+        "{NOR}",
+        "{AND, OR}",
+        "{XOR}"
+      ]
+    },
+    {
+      "id": "S3.2",
+      "tip": "numeric",
+      "intrebare": "Implementează F = a·b + c folosind numai porți NAND. Câte porți îți trebuie?",
+      "raspuns": 3,
+      "explicatie": "3 porți. F = ¬(¬(a·b)·c̄): NAND1 calculează ¬(a·b), NAND2 calculează c̄ (NAND cu intrările legate împreună), NAND3 face ¬(NAND1·NAND2) = F.",
+      "toleranta": 0
+    },
+    {
+      "id": "S3.3",
+      "tip": "numeric",
+      "intrebare": "Implementează F = (a + b)·c folosind numai porți NOR. Câte porți îți trebuie?",
+      "raspuns": 3,
+      "explicatie": "3 porți. F = ¬(¬(a+b) + c̄): NOR1 calculează ¬(a+b), NOR2 calculează c̄, NOR3 face ¬(NOR1 + NOR2) = F.",
+      "toleranta": 0
+    },
+    {
+      "id": "S3.4",
+      "tip": "numeric",
+      "intrebare": "Implementează poarta XOR cu numai 4 porți NAND (schema „ingenioasă”). Câte porți cere varianta directă din forma canonică?",
+      "raspuns": 5,
+      "explicatie": "Varianta din forma canonică F = āb + ab̄ cere câte un NAND pe produs (2), câte un NAND pentru fiecare negație de variabilă (2) și unul pentru suma finală (1) = 5 porți. Schema cu 4 porți: n₁ = ¬(a·b), n₂ = ¬(a·n₁), n₃ = ¬(b·n₁), F = ¬(n₂·n₃) = a ⊕ b — refolosește n₁ în ambele ramuri.",
+      "toleranta": 0
+    },
+    {
+      "id": "S3.5",
+      "tip": "text",
+      "intrebare": "Proiectează circuitul Y = X + 3 (X pe 3 biți, Y pe 4 biți): scrie tabelul de adevăr, simplifică fiecare ieșire și dă schema în logică combinată.",
+      "raspuns": "y₀ = x₀; y₁ = XNOR(x₁, x₀); y₂ = XNOR(x₂, P); y₃ = x₂·P, cu P = x₁ ⊕ x₀",
+      "explicatie": "Tabel: X=0→Y=3, 1→4, 2→5, 3→6, 4→7, 5→8, 6→9, 7→10. y₀ = x₀; y₁ = XNOR(x₁, x₀); y₂ = XNOR(x₂, P) unde P = x₁ ⊕ x₀; y₃ = x₂·P. Produsul P se calculează o singură dată și se folosește la y₂ și y₃. Implementarea cere 7 porți în 3 capsule (74LS04, 74LS08, 74LS266)."
+    },
+    {
+      "id": "S3.6",
+      "tip": "text",
+      "intrebare": "Proiectează circuitul Y = X + 7 (X pe 3 biți, Y pe 4 biți) și implementează-l cu porți NAND.",
+      "raspuns": "y₀ = x̄₀; y₁ = XNOR(x₁, x₀); y₂ = x₂·(x̄₁ + x₀) + x̄₂·x̄₁·x̄₀; y₃ = x₂ + x₁ + x₀",
+      "explicatie": "Tabel: 0→7, 1→8, 2→9, 3→10, 4→11, 5→12, 6→13, 7→14. y₀ = x̄₀; y₁ = XNOR(x₁, x₀); y₂ = x₂·(x̄₁ + x₀) + x̄₂·x̄₁·x̄₀; y₃ = x₂ + x₁ + x₀. Verificare: pentru X = 5 (101): y₀ = 0, y₁ = XNOR(0,1) = 0, y₂ = 1·(1+1) + 0 = 1, y₃ = 1 → Y = 1100₂ = 12 ✓ (5 + 7). Conversia la NAND-NAND se face aplicând DeMorgan fiecărei expresii."
+    }
+  ]
+}

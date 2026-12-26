@@ -1,0 +1,89 @@
+{
+  "saptamana": "S1",
+  "intrebari": [
+    {
+      "id": "S1.1",
+      "tip": "text",
+      "intrebare": "Cum folosești o poartă NAND cu 4 intrări pe post de poartă NAND cu 2 intrări?",
+      "raspuns": "Legi cele două intrări nefolosite la 1 logic.",
+      "explicatie": "Cu intrările nefolosite la 1: Y = ¬(A·B·1·1) = ¬(A·B), adică exact funcția NAND cu 2 intrări, pentru că 1 este elementul neutru al produsului."
+    },
+    {
+      "id": "S1.2",
+      "tip": "numeric",
+      "intrebare": "Cum obții un AND cu 4 intrări din porți AND cu 2 intrări? Câte porți îți trebuie?",
+      "raspuns": 3,
+      "explicatie": "Trei porți: două pe primul nivel calculează A·B și C·D, a treia le înmulțește: Y = (A·B)·(C·D). În general, pentru n intrări îți trebuie n−1 porți cu 2 intrări.",
+      "toleranta": 0
+    },
+    {
+      "id": "S1.3",
+      "tip": "match",
+      "intrebare": "Potrivește fiecare poartă cu nivelul logic la care se leagă intrarea ei nefolosită, ca poarta să nu se blocheze.",
+      "raspuns": {
+        "AND": "1 logic",
+        "OR": "0 logic"
+      },
+      "explicatie": "AND → 1 logic (elementul neutru al produsului: X·1 = X); OR → 0 logic (elementul neutru al sumei: X+0 = X). O intrare legată greșit blochează poarta: AND cu 0 dă mereu 0, OR cu 1 dă mereu 1.",
+      "perechi": [
+        [
+          "AND",
+          "1 logic"
+        ],
+        [
+          "OR",
+          "0 logic"
+        ]
+      ]
+    },
+    {
+      "id": "S1.4",
+      "tip": "text",
+      "intrebare": "Pentru funcția F(a, b, c) = Σm(3, 5, 6) scrie cele două forme canonice.",
+      "raspuns": "F = ābc + ab̄c + abc̄; F = ΠM(0, 1, 2, 4, 7)",
+      "explicatie": "F = 1 pentru 011, 101, 110 și 0 în rest. Forma disjunctivă: F = ābc + ab̄c + abc̄. Forma conjunctivă: F = (a+b+c)(a+b+c̄)(a+b̄+c)(ā+b+c)(ā+b̄+c̄) = ΠM(0, 1, 2, 4, 7). Schema după prima formă: trei porți AND cu 3 intrări (câte una pe mintermen), ale căror ieșiri intră într-o poartă OR cu 3 intrări."
+    },
+    {
+      "id": "S1.5",
+      "tip": "text",
+      "intrebare": "Scrie formele canonice ale porții XOR, F = A ⊕ B.",
+      "raspuns": "F = ĀB + AB̄; F = (A+B)(Ā+B̄)",
+      "explicatie": "FCD: F = ĀB + AB̄. FCC: F = (A+B)(Ā+B̄). Ambele descriu aceeași funcție: F = 1 exact când intrările diferă."
+    },
+    {
+      "id": "S1.6",
+      "tip": "text",
+      "intrebare": "Scrie formele canonice ale porții XNOR, G = A ⊙ B.",
+      "raspuns": "G = AB + ĀB̄; G = (Ā+B)(A+B̄)",
+      "explicatie": "FCD: G = AB + ĀB̄. FCC: G = (Ā+B)(A+B̄). G = 1 exact când intrările coincid."
+    },
+    {
+      "id": "S1.7",
+      "tip": "text",
+      "intrebare": "Determină complementul funcției F = x·ȳ + z.",
+      "raspuns": "F̄ = (x̄ + y)·z̄",
+      "explicatie": "F̄ = ¬(x·ȳ + z) = ¬(x·ȳ)·z̄ = (x̄ + y)·z̄. Se aplică DeMorgan o dată pentru suma exterioară, apoi o dată pentru produsul x·ȳ."
+    },
+    {
+      "id": "S1.8",
+      "tip": "text",
+      "intrebare": "Un bec se aprinde (F = 1) dacă cel puțin două din trei întrerupătoare sunt închise. Scrie prima formă canonică a funcției F.",
+      "raspuns": "F = ābc + ab̄c + abc̄ + abc",
+      "explicatie": "F = 1 pentru 011, 101, 110, 111, deci F = ābc + ab̄c + abc̄ + abc. Expresia se simplifică ulterior la F = ab + ac + bc (vezi S2)."
+    },
+    {
+      "id": "S1.9",
+      "tip": "truefalse",
+      "intrebare": "O schemă cu trei intrări x₂, x₁, x₀ (AND pe x₂,x₁, apoi NOR cu x₀, apoi AND cu x₀) are ieșirea Y = 0 pentru toate cele 8 combinații de intrare.",
+      "raspuns": true,
+      "explicatie": "Y = ¬(x₂·x₁ + x₀)·x₀. Dacă x₀ = 0, al doilea factor este 0, deci Y = 0. Dacă x₀ = 1, atunci x₂·x₁ + x₀ = 1, deci ¬(1) = 0 și Y = 0. Schema nu face nimic util — o capcană care arată că o schemă trebuie verificată cu tabelul de adevăr, nu doar „citită” pe porți."
+    },
+    {
+      "id": "S1.10",
+      "tip": "text",
+      "intrebare": "Arată că între mintermenul m₃ și maxtermenul M₃ al unei funcții de 3 variabile există relația m₃ = M̄₃.",
+      "raspuns": "m₃ = x₂·x̄₁·x₀; M₃ = x̄₂ + x₁ + x̄₀",
+      "explicatie": "m₃ = x₂·x̄₁·x₀ (în produs, variabila e directă dacă bitul e 1, complementată dacă e 0). Negând și aplicând DeMorgan: m̄₃ = x̄₂ + x₁ + x̄₀ = M₃ (în sumă, variabila e directă dacă bitul e 0, complementată dacă e 1). Deci m₃ = M̄₃ și, simetric, M₃ = m̄₃."
+    }
+  ]
+}

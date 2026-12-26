@@ -1,0 +1,48 @@
+{
+  "saptamana": "S0",
+  "intrebari": [
+    {
+      "id": "S0.1",
+      "tip": "text",
+      "intrebare": "Convertește în binar numărul zecimal 193.",
+      "raspuns": "11000001",
+      "explicatie": "Împărțiri succesive la 2: 193→96 rest 1, 96→48 rest 0, 48→24 rest 0, 24→12 rest 0, 12→6 rest 0, 6→3 rest 0, 3→1 rest 1, 1→0 rest 1. Resturile citite invers dau 11000001."
+    },
+    {
+      "id": "S0.2",
+      "tip": "text",
+      "intrebare": "Convertește în hexazecimal numărul zecimal 994.",
+      "raspuns": "3E2",
+      "explicatie": "994 : 16 = 62 rest 2; 62 : 16 = 3 rest 14, adică E; 3 : 16 = 0 rest 3. Cifrele citite invers: 3E2."
+    },
+    {
+      "id": "S0.3",
+      "tip": "numeric",
+      "intrebare": "Convertește în zecimal numărul hexazecimal 5F2A.",
+      "raspuns": 24362,
+      "explicatie": "5·16³ + 15·16² + 2·16 + 10 = 20480 + 3840 + 32 + 10 = 24362.",
+      "toleranta": 0
+    },
+    {
+      "id": "S0.4",
+      "tip": "text",
+      "intrebare": "Ce valoare zecimală are șirul de biți 01000111 interpretat (a) ca număr în binar natural, (b) ca număr în cod BCD?",
+      "raspuns": "(a) 71; (b) 47",
+      "explicatie": "(a) 64 + 4 + 2 + 1 = 71. (b) Grupat câte 4 biți: 0100 0111 înseamnă cifrele 4 și 7, deci 47. Același șir înseamnă lucruri diferite după cod — codul trebuie cunoscut înainte de interpretare."
+    },
+    {
+      "id": "S0.5",
+      "tip": "text",
+      "intrebare": "Scrie codul Gray pe 4 biți corespunzător numărului binar 1011.",
+      "raspuns": "1110",
+      "explicatie": "Bitul cel mai semnificativ se copiază (1). Fiecare bit următor este XOR între biții vecini din binar: 1⊕0=1, 0⊕1=1, 1⊕1=0, deci 1110."
+    },
+    {
+      "id": "S0.6",
+      "tip": "text",
+      "intrebare": "Scrie în cod BCD numărul zecimal 47 și explică de ce BCD nu este același lucru cu binarul natural.",
+      "raspuns": "0100 0111",
+      "explicatie": "47 în BCD: 4 → 0100, 7 → 0111, deci 0100 0111. În binar natural 47 = 101111 (6 biți), pe când BCD folosește 4 biți pe fiecare cifră zecimală, deci 8 biți aici — BCD păstrează structura zecimală, cifră cu cifră."
+    }
+  ]
+}

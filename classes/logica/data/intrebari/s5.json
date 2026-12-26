@@ -1,0 +1,68 @@
+{
+  "saptamana": "S5",
+  "intrebari": [
+    {
+      "id": "S5.1",
+      "tip": "text",
+      "intrebare": "Câte intrări de selecție trebuie să aibă un multiplexor cu 8 intrări de date? Dar unul cu 32?",
+      "raspuns": "8 intrări → 3 selecții; 32 intrări → 5 selecții",
+      "explicatie": "Numărul de selecții = log₂(numărul de intrări de date). Pentru 8 intrări → 3 selecții; pentru 32 → 5 selecții."
+    },
+    {
+      "id": "S5.2",
+      "tip": "text",
+      "intrebare": "Un MUX 4:1 are S₁S₀ = 10, I₀ = 0, I₁ = 0, I₂ = 1, I₃ = 0. Cât este Y? Dar dacă E = 1 (validare activă pe 0)?",
+      "raspuns": "Y = 1; cu E = 1, Y = 0 (blocat)",
+      "explicatie": "Selecția 10₂ = 2, deci Y = I₂ = 1. Dacă E = 1 (nevalidat), ieșirea este blocată (Y = 0), indiferent de selecții și de intrările de date."
+    },
+    {
+      "id": "S5.3",
+      "tip": "text",
+      "intrebare": "Implementează F(x₂, x₁, x₀) = Σm(1, 2, 4, 5, 7) cu un MUX 8:1.",
+      "raspuns": "I₀=0, I₁=1, I₂=1, I₃=0, I₄=1, I₅=1, I₆=0, I₇=1",
+      "explicatie": "Selecții: x₀ → A, x₁ → B, x₂ → C (cu ponderile respectate). Intrările de date se copiază din tabelul de adevăr: I₀=0, I₁=1, I₂=1, I₃=0, I₄=1, I₅=1, I₆=0, I₇=1."
+    },
+    {
+      "id": "S5.4",
+      "tip": "text",
+      "intrebare": "Implementează aceeași funcție F = Σm(1, 2, 4, 5, 7) cu un MUX 4:1, alegând selecțiile x₂ → A, x₀ → B.",
+      "raspuns": "I₀ = x₁, I₁ = x̄₁, I₂ = x₁, I₃ = 1",
+      "explicatie": "Subfuncțiile de x₁ sunt: I₀ = x₁, I₁ = x̄₁, I₂ = x₁, I₃ = 1. Se rearanjează forma canonică după variabilele de selecție și se dă factor comun fiecare combinație de selecție; coeficientul fiecărei combinații este subfuncția de pe intrarea de date respectivă."
+    },
+    {
+      "id": "S5.5",
+      "tip": "numeric",
+      "intrebare": "Câte circuite MUX 4:1 îți trebuie pentru un MUX 16:1? Desenează schema.",
+      "raspuns": 5,
+      "explicatie": "5 circuite: 4 pe etajul primar + 1 pe etajul secundar. Cuvântul S₃S₂S₁S₀ se împarte: S₃S₂ la etajul cu un singur circuit, S₁S₀ la etajul cu 4 circuite; ieșirile primului etaj intră ca date în al doilea; validările primului etaj se leagă la 0.",
+      "toleranta": 0
+    },
+    {
+      "id": "S5.6",
+      "tip": "text",
+      "intrebare": "Implementează F(a, b, c, d) = Σm(0, 3, 5, 6, 9, 10, 12, 15) cu un MUX 8:1, folosind a, b, c pe selecții.",
+      "raspuns": "I₀ = d̄, I₁ = d, I₂ = d, I₃ = d̄, I₄ = d, I₅ = d̄, I₆ = d̄, I₇ = d",
+      "explicatie": "Subfuncțiile de d, în ordinea selecțiilor 000…111: I₀ = d̄, I₁ = d, I₂ = d, I₃ = d̄, I₄ = d, I₅ = d̄, I₆ = d̄, I₇ = d. Pentru fiecare combinație abc se iau cele două valori ale funcției, pentru d = 0 și d = 1: dacă sunt 0,0 → 0; 1,1 → 1; 0,1 → d; 1,0 → d̄."
+    },
+    {
+      "id": "S5.7",
+      "tip": "mcq",
+      "intrebare": "Ai de implementat trei funcții binare diferite, toate de aceleași 3 variabile. E mai avantajos cu DCD sau cu MUX? De ce?",
+      "raspuns": "Cu DCD",
+      "explicatie": "Cu DCD: mintermenii se calculează o singură dată și se folosesc în comun de toate cele trei funcții (câte o poartă OR/NAND pe funcție). Cu MUX ar trebui câte un multiplexor pe funcție, iar mintermenii din interiorul fiecărui MUX nu se pot reutiliza. Deci DCD.",
+      "optiuni": [
+        "Cu DCD",
+        "Cu MUX",
+        "La fel, indiferent",
+        "Cu porți NAND"
+      ]
+    },
+    {
+      "id": "S5.8",
+      "tip": "text",
+      "intrebare": "Implementează funcția F(a, b, c) = Σm(0, 3, 5, 6) cu un MUX 2:1. Este posibil? Ce subfuncții apar pe intrările de date?",
+      "raspuns": "Da; I₀ = b ⊙ c, I₁ = b ⊕ c",
+      "explicatie": "Da. Cu o singură selecție, de exemplu a: pentru a = 0, F = Σm(0,3) în (b,c), deci F₀ = b̄c̄ + bc = XNOR(b, c); pentru a = 1, F = Σm(5,6) în (b,c), deci F₁ = bc̄ + b̄c = XOR(b, c). Deci I₀ = b ⊙ c, I₁ = b ⊕ c. Observație: F = ā·(b⊙c) + a·(b⊕c) — cu MUX 2:1 problema se reduce la două subfuncții de 2 variabile."
+    }
+  ]
+}

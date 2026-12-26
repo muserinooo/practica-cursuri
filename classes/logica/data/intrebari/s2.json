@@ -1,0 +1,67 @@
+{
+  "saptamana": "S2",
+  "intrebari": [
+    {
+      "id": "S2.1",
+      "tip": "short",
+      "intrebare": "Simplifică algebric F = a·b + a·b̄. Ce proprietate ai folosit?",
+      "raspuns": "a",
+      "explicatie": "F = a·(b + b̄) = a·1 = a. S-a folosit factorul comun (a) și complementarea (b + b̄ = 1). Este regula adiacenței: doi termeni care diferă printr-o singură variabilă se reduc la partea comună."
+    },
+    {
+      "id": "S2.2",
+      "tip": "short",
+      "intrebare": "Simplifică F = x·y + x̄·y + x·ȳ. (Indiciu: folosește idempotența ca să dublezi un termen.)",
+      "raspuns": "x + y",
+      "explicatie": "F = x·y + x̄·y + x·ȳ + x·y (termenul x·y se poate repeta) = y·(x + x̄) + x·(y + ȳ) = y + x. Verificare rapidă: F = 0 doar pentru x = 0, y = 0."
+    },
+    {
+      "id": "S2.3",
+      "tip": "short",
+      "intrebare": "Folosind harta Karnaugh, simplifică F(a, b, c) = Σm(0, 2, 4, 6).",
+      "raspuns": "c̄",
+      "explicatie": "Toți mintermenii au c = 0, deci F = c̄. Pe hartă, cei patru de 1 formează o suprafață de 4 celule pe coloanele cu c = 0."
+    },
+    {
+      "id": "S2.4",
+      "tip": "mcq",
+      "intrebare": "Folosind harta Karnaugh, simplifică F(a, b, c) = Σm(1, 2, 4, 7).",
+      "raspuns": "a ⊕ b ⊕ c",
+      "explicatie": "Cei patru de 1 nu se grupează în suprafețe de câte 2 cu o variabilă constantă comună — fiecare pereche diferă în 2 variabile — deci nu există implicanți de câte 2 literale; expresia minimală este XOR pe 3 variabile (paritate impară), echivalent cu F = āb̄c + ābc̄ + ab̄c̄ + abc.",
+      "optiuni": [
+        "a ⊕ b ⊕ c",
+        "a + b + c",
+        "āb̄c̄",
+        "ab + ac + bc"
+      ]
+    },
+    {
+      "id": "S2.5",
+      "tip": "short",
+      "intrebare": "Simplifică F(a, b, c, d) = Σm(0, 1, 4, 5, 8, 9, 12, 13).",
+      "raspuns": "c̄",
+      "explicatie": "Toți mintermenii au c = 0 (cele 8 celule cu c = 0 formează o suprafață de 8), deci F = c̄."
+    },
+    {
+      "id": "S2.6",
+      "tip": "text",
+      "intrebare": "Simplifică F(a, b, c, d) = Σm(1, 3, 7) + d(0, 2, 5), unde d(...) sunt valori don't care.",
+      "raspuns": "F = ā·b̄ + ā·d",
+      "explicatie": "Gruparea {0, 1, 2, 3} (folosind don't care 0 și 2) dă ā·b̄; gruparea {1, 3, 5, 7} (cu don't care 5) dă ā·d. Fără don't care-uri ar fi fost nevoie de trei termeni."
+    },
+    {
+      "id": "S2.7",
+      "tip": "text",
+      "intrebare": "Un circuit cu 4 intrări dă 1 logic pentru combinațiile de intrare divizibile cu 3 (0, 3, 6, 9, 12, 15). Se simplifică funcția cu harta Karnaugh?",
+      "raspuns": "Nu se simplifică; rămâne forma canonică cu 6 termeni",
+      "explicatie": "F = Σm(0, 3, 6, 9, 12, 15). Niciun 1 nu are vecin adiacent în mulțime (fiecare pereche diferă în cel puțin 2 biți), deci fiecare 1 rămâne izolat: F = āb̄c̄d̄ + āb̄cd + ābcd̄ + ab̄c̄d + abc̄d̄ + abcd. Lecția: nu orice funcție se simplifică — uneori forma canonică este și cea minimală. Implementarea NAND: câte o poartă NAND cu 4 intrări pe termen, plus o poartă NAND cu 6 intrări (DeMorgan)."
+    },
+    {
+      "id": "S2.8",
+      "tip": "text",
+      "intrebare": "Demonstrează egalitatea x·y + x̄·z + y·z = x·y + x̄·z (teorema consensului) și spune ce înseamnă grafic pe harta Karnaugh.",
+      "raspuns": "Termenul y·z este redundant (implicant prim neesențial)",
+      "explicatie": "y·z = y·z·(x + x̄) = x·y·z + x̄·y·z; primul termen e absorbit de x·y, al doilea de x̄·z. Grafic: termenul y·z este acoperit de reuniunea celorlalte două suprafețe — este un implicant prim neesențial (redundant)."
+    }
+  ]
+}
