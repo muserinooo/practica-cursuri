@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Practică interactivă — exerciții, quizuri și laboratoare</title>
+<meta name="description" content="Exerciții, quizuri și laboratoare interactive pentru trei cursuri: Proiectare Logică, Algebră Liniară și Analiză Matematică.">
+<link rel="stylesheet" href="css/main.css">
+<link rel="stylesheet" href="css/chrome.css">
+</head>
+<body>
+<div id="header"></div>
+
+<main class="hub-container">
+  <section class="hub-hero">
+    <h1>Practică interactivă</h1>
+    <p class="hub-hero-descriere">Exerciții, quizuri și laboratoare interactive pentru trei cursuri — logică, algebră și analiză.</p>
+    <p class="hub-hero-progres" id="progres-total">Progres total: 0%</p>
+    <div class="hub-bara-progres" role="progressbar" aria-label="Progres total" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="bara-progres-total">
+      <span class="hub-bara-progres-umplere" style="width: 0%"></span>
+    </div>
+  </section>
+
+  <section aria-labelledby="titlu-clase">
+    <h2 id="titlu-clase">Alege o clasă</h2>
+    <div class="hub-grid-clase" id="clase">
+      <p class="hub-incarcare">Se încarcă clasele…</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="titlu-continua" id="sectiune-continua">
+    <h2 id="titlu-continua">Continuă de unde ai rămas</h2>
+    <div id="ultima-activitate">
+      <p class="hub-muted">Nicio activitate înregistrată încă. Alege o clasă de mai sus ca să începi.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="titlu-widget" class="hub-widget-progres" id="widget-progres">
+    <h2 id="titlu-widget">Progresul tău</h2>
+    <dl class="hub-widget-lista">
+      <div><dt>Quizuri completate</dt><dd id="widget-quizuri">0</dd></div>
+      <div><dt>Laboratoare completate</dt><dd id="widget-laburi">0</dd></div>
+      <div><dt>Serie (zile consecutive)</dt><dd id="widget-streak">0</dd></div>
+    </dl>
+    <p><a class="hub-buton" href="pages/progres/">Vezi pagina de progres</a></p>
+  </section>
+</main>
+
+<div id="footer"></div>
+
+<script src="js/core/progress.js" defer></script>
+<script src="js/core/migrations.js" defer></script>
+<script src="js/core/prefs.js" defer></script>
+<script src="js/core/chrome.js" defer></script>
+<script src="js/core/hub.js" defer></script>
+</body>
+</html>
