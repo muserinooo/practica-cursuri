@@ -60,6 +60,9 @@ main{max-width:var(--max);margin:0 auto;padding:var(--s5) var(--gutter) var(--s8
 h1,h2,h3{font-family:var(--serif);color:var(--ink);text-wrap:balance}
 h1{font-size:clamp(1.75rem,1.35rem + 2vw,2.5rem);font-weight:600;line-height:1.15;letter-spacing:-.01em;margin:var(--s2) 0 var(--s4)}
 h2{font-size:1.375rem;font-weight:600;line-height:1.25;margin:var(--s6) 0 var(--s3)}
+h2{margin-top:var(--s7);padding-bottom:var(--s2);border-bottom:1px solid var(--rule)}
+.panel>h2,.hub-card-titlu{border:0;padding-bottom:0}
+table{font-variant-numeric:tabular-nums lining-nums}
 h3{font-size:1.125rem;font-weight:600;line-height:1.35;margin:var(--s5) 0 var(--s2)}
 p{margin:var(--s3) 0;max-width:66ch}
 ul,ol{padding-left:1.3rem} li{margin:var(--s1) 0}
@@ -110,7 +113,7 @@ a.hub-card-clasa:hover .hub-card-titlu{text-decoration:underline;text-decoration
 .hub-card-actiune{font:600 .9375rem var(--sans);color:var(--accent);margin-top:var(--s3)}
 
 .hub-bara-progres{display:block;height:4px;margin:var(--s2) 0;background:var(--rule);overflow:hidden}
-.hub-bara-progres-umplere{display:block;height:100%;width:0;background:var(--accent);transition:width .5s ease-out}
+.hub-bara-progres-umplere{display:block;height:100%;width:100%;background:var(--accent);transform:scaleX(0);transform-origin:left;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
 
 .hub-card-continuare{border-left:3px solid var(--accent);padding:var(--s1) 0 var(--s1) var(--s4)}
 .hub-card-continuare-titlu{font:600 1.125rem/1.35 var(--serif);margin:0}
@@ -137,4 +140,15 @@ a.hub-card-clasa:hover .hub-card-titlu{text-decoration:underline;text-decoration
   #header,#footer,.btnrow,.footnav,button{display:none!important}
   body{background:#fff;color:#000;font-size:11pt}
   .panel,.card,.box,.q{break-inside:avoid}
+}
+
+/* micro-interactions (AUDIT2 P4) */
+.btn,.hub-buton,.optbtn,.bit{transition:transform .12s ease-out,background-color .15s,border-color .15s}
+.btn:active:not(:disabled),.hub-buton:active,.optbtn:active,.bit:active{transform:scale(.97)}
+.fb:not(:empty){animation:fb-in .22s cubic-bezier(.2,.8,.2,1)}
+@keyframes fb-in{from{opacity:0;transform:translateY(4px)}}
+.expl:not([hidden]),.rasp:not([hidden]){animation:fb-in .22s ease-out}
+@media (prefers-reduced-motion:reduce){
+  .btn,.hub-buton,.optbtn,.bit{transition:none}
+  .fb,.expl,.rasp,.skeleton i{animation:none!important}
 }
